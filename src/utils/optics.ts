@@ -2,7 +2,9 @@ import { APERTURES, DEFAULT_COLOR_GRADING, SHUTTER_SPEEDS } from "../data";
 import { CameraSettings, ColorGrading, FilmFilter, LensPreset } from "../types";
 
 /**
- * Computes exposure offset in stops (EV) relative to baseline (1/125s, f/4.0, ISO 200, EV 0).
+ * Tính toán độ bù trừ phơi sáng theo đơn vị stop (EV) dựa trên tốc độ màn trập,
+ * khẩu độ, ISO và bù sáng EV so với mức chuẩn (1/125s, f/4.0, ISO 200).
+ * Created by: ntan - 06/12/2026
  */
 export function computeExposureStops(settings: CameraSettings): number {
   if (settings.mode === "auto") {
@@ -20,7 +22,8 @@ export function computeExposureStops(settings: CameraSettings): number {
 }
 
 /**
- * Converts exposure stops into a natural perceptual brightness multiplier.
+ * Quy đổi giá trị stop phơi sáng (EV) thành hệ số nhân độ sáng tự nhiên.
+ * Created by: ntan - 06/12/2026
  */
 export function computeBrightnessMultiplier(
   settings: CameraSettings,
@@ -32,7 +35,8 @@ export function computeBrightnessMultiplier(
 }
 
 /**
- * Computes motion blur amount (0..1) when shutter speed is slow (<= 1/15s).
+ * Tính hệ số mờ chuyển động (motion blur) khi người dùng đặt tốc độ màn trập chậm (<= 1/15s).
+ * Created by: ntan - 06/12/2026
  */
 export function computeSlowShutterFactor(settings: CameraSettings): number {
   if (settings.mode === "auto") return 0;
@@ -45,7 +49,8 @@ export function computeSlowShutterFactor(settings: CameraSettings): number {
 }
 
 /**
- * Computes effective edge blur (0..1) from lens preset + aperture depth of field.
+ * Tính mức độ làm mờ rìa ảnh (độ sâu trường ảnh nông) kết hợp giữa ống kính và khẩu độ.
+ * Created by: ntan - 06/12/2026
  */
 export function computeEffectiveEdgeBlur(lens: LensPreset, settings: CameraSettings): number {
   let apertureBlur = 0;
@@ -59,7 +64,8 @@ export function computeEffectiveEdgeBlur(lens: LensPreset, settings: CameraSetti
 }
 
 /**
- * Computes film grain alpha/intensity from ISO + film filter + Lightroom grain slider.
+ * Tính cường độ hạt phim (film grain) dựa trên bộ lọc màu, ISO và thanh Grain Lightroom.
+ * Created by: ntan - 06/12/2026
  */
 export function computeGrainIntensity(
   filter: FilmFilter,
@@ -76,7 +82,8 @@ export function computeGrainIntensity(
 }
 
 /**
- * Computes RGB tint overlay for Kelvin color temperature (5500K neutral).
+ * Tính lớp phủ màu theo nhiệt độ màu Kelvin (5500K là trung tính).
+ * Created by: ntan - 06/12/2026
  */
 export function computeKelvinTint(kelvin: number): { color: string; opacity: number } | null {
   const diff = kelvin - 5500;
@@ -91,7 +98,8 @@ export function computeKelvinTint(kelvin: number): { color: string; opacity: num
 }
 
 /**
- * Computes live CSS overlay approximations for Lightroom Temp, Tint, Blacks fade, and Haze.
+ * Tính các lớp phủ mô phỏng nhanh cho Temp, Tint, Blacks fade và Dehaze khi xem trước camera trực tiếp.
+ * Created by: ntan - 06/12/2026
  */
 export function computeGradingOverlays(grading: ColorGrading) {
   let tempOverlay: string | null = null;
@@ -126,8 +134,8 @@ export function computeGradingOverlays(grading: ColorGrading) {
 }
 
 /**
- * Builds a combined CSS filter string for live video preview.
- * Note: canvas rendering applies pixel-accurate Lightroom grading separately so it doesn't double-apply.
+ * Kết hợp chuỗi CSS filter từ preset màu, thông số phơi sáng và tinh chỉnh Lightroom cho xem trước video.
+ * Created by: ntan - 06/12/2026
  */
 export function buildCombinedCssFilter(
   filter: FilmFilter,
@@ -140,7 +148,6 @@ export function buildCombinedCssFilter(
   }
 
   const brightness = computeBrightnessMultiplier(settings, grading);
-  // Approximate highlights/whites/shadows in live preview brightness
   const lrToneBrightness = grading
     ? 1 + (grading.highlights * 0.0012 + grading.shadows * 0.0014 + grading.whites * 0.001)
     : 1;
@@ -175,7 +182,8 @@ export function buildCombinedCssFilter(
 }
 
 /**
- * Checks whether any Lightroom grading parameter is non-zero.
+ * Kiểm tra xem người dùng đã thay đổi thông số chỉnh màu Lightroom nào chưa.
+ * Created by: ntan - 06/12/2026
  */
 export function hasActiveColorGrading(grading: ColorGrading): boolean {
   return (
@@ -197,7 +205,9 @@ export function hasActiveColorGrading(grading: ColorGrading): boolean {
 }
 
 /**
- * Applies pixel-accurate Lightroom-style Light, Tone Curve, Color, and Clarity grading to a Canvas.
+ * Áp dụng chỉnh màu chuẩn Lightroom (Exposure, Contrast, Highlights, Shadows, Whites, Blacks,
+ * Temperature, Tint, Vibrance, Saturation, Clarity, Dehaze) trực tiếp từng pixel lên canvas.
+ * Created by: ntan - 06/12/2026
  */
 export function applyLightroomGradingToCanvas(
   canvas: HTMLCanvasElement,
@@ -210,7 +220,6 @@ export function applyLightroomGradingToCanvas(
   const h = canvas.height;
   if (w === 0 || h === 0) return;
 
-  // Clarity local micro-contrast / soft-focus pre-pass using blurred copy
   let blurData: Uint8ClampedArray | null = null;
   if (Math.abs(grading.clarity) >= 4) {
     const blurCanvas = document.createElement("canvas");
@@ -227,7 +236,6 @@ export function applyLightroomGradingToCanvas(
   const imgData = ctx.getImageData(0, 0, w, h);
   const data = imgData.data;
 
-  // 1. Build 256-entry Tonal Curve LUT (Exposure, Whites, Blacks, Highlights, Shadows, Contrast, Dehaze)
   const lut = new Uint8Array(256);
   const expMul = Math.pow(2, grading.exposure * 0.48);
   const contrastGain = Math.max(0.4, 1 + (grading.contrast + grading.dehaze * 0.45) / 115);
@@ -240,7 +248,6 @@ export function applyLightroomGradingToCanvas(
   for (let i = 0; i < 256; i++) {
     let v = (i / 255) * expMul;
 
-    // Dehaze black-point tightening / milky veil lift
     if (dh > 0) {
       v = Math.max(0, v - dh * 0.055) / Math.max(0.75, 1 - dh * 0.055);
     } else if (dh < 0) {
@@ -248,7 +255,6 @@ export function applyLightroomGradingToCanvas(
       v = veil + v * (1 - veil);
     }
 
-    // Blacks lift (film fade) or crush
     if (bl > 0) {
       const lift = bl * 0.16;
       v = lift + v * (1 - lift);
@@ -257,33 +263,27 @@ export function applyLightroomGradingToCanvas(
       v = Math.max(0, (v - crush) / (1 - crush));
     }
 
-    // Whites upper push/pull
     if (wh !== 0) {
       const clampedV = Math.min(1.5, Math.max(0, v));
       v += wh * 0.22 * (clampedV * clampedV);
     }
 
-    // Shadows (smooth low-midtone curve)
     if (sh !== 0) {
       const clampedV = Math.min(1, Math.max(0, v));
       const shadowWeight = Math.pow(1 - clampedV, 1.85) * Math.min(1, clampedV * 4.2 + 0.12);
       v += sh * 0.34 * shadowWeight;
     }
 
-    // Highlights (smooth upper-midtone curve)
     if (hl !== 0) {
       const clampedV = Math.min(1, Math.max(0, v));
       const hlWeight = Math.pow(clampedV, 1.75) * (1 - clampedV * 0.12);
       v += hl * 0.34 * hlWeight;
     }
 
-    // Contrast S-curve around 0.5
     v = (v - 0.5) * contrastGain + 0.5;
-
     lut[i] = Math.max(0, Math.min(255, Math.round(v * 255)));
   }
 
-  // Color multipliers
   const tempShift = grading.temperature * 0.42;
   const tintShift = grading.tint * 0.34;
   const satGain = Math.max(0, 1 + grading.saturation / 100);
@@ -295,7 +295,6 @@ export function applyLightroomGradingToCanvas(
     let g = lut[data[p + 1]];
     let b = lut[data[p + 2]];
 
-    // Clarity micro-contrast against blurred neighborhood
     if (blurData) {
       const br = lut[blurData[p]];
       const bg = lut[blurData[p + 1]];
@@ -305,26 +304,22 @@ export function applyLightroomGradingToCanvas(
       b = b + (b - bb) * clarityAmt;
     }
 
-    // Temperature (warm amber <-> cool blue) & Tint (green <-> magenta)
     if (tempShift !== 0 || tintShift !== 0) {
       r += tempShift + tintShift * 0.45;
       g -= tintShift * 0.85;
       b -= tempShift - tintShift * 0.45;
     }
 
-    // Clamp intermediate before saturation/vibrance
     r = Math.max(0, Math.min(255, r));
     g = Math.max(0, Math.min(255, g));
     b = Math.max(0, Math.min(255, b));
 
-    // Vibrance + Saturation
     if (satGain !== 1 || vibStrength !== 0) {
       const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
       const maxC = Math.max(r, g, b);
       const minC = Math.min(r, g, b);
       const pixelSat = (maxC - minC) / 255;
 
-      // Vibrance boosts muted colors more and protects already-saturated/skin tones
       const vibBoost = vibStrength * (1 - pixelSat);
       const totalSat = Math.max(0, satGain + vibBoost);
 
@@ -342,7 +337,8 @@ export function applyLightroomGradingToCanvas(
 }
 
 /**
- * Formats exposure meter label, e.g. "+0.7 EV", "0.0 EV", "-1.3 EV".
+ * Định dạng chuỗi hiển thị chỉ số đo sáng EV (ví dụ: "+0.7 EV", "0.0 EV").
+ * Created by: ntan - 06/12/2026
  */
 export function formatExposureStops(stops: number): string {
   const rounded = Math.round(stops * 10) / 10;
@@ -351,7 +347,8 @@ export function formatExposureStops(stops: number): string {
 }
 
 /**
- * Applies real radial barrel / fisheye distortion directly onto a Canvas 2D context.
+ * Áp dụng hiệu ứng méo cầu lồi cho ống kính góc rộng 24mm hoặc mắt cá 8mm Fisheye lên canvas.
+ * Created by: ntan - 06/12/2026
  */
 export function applyLensDistortionToCanvas(
   canvas: HTMLCanvasElement,
@@ -410,7 +407,8 @@ export function applyLensDistortionToCanvas(
 }
 
 /**
- * Computes EXIF summary label.
+ * Tạo chuỗi tóm tắt thông số EXIF hiện tại (ống kính, tốc độ màn trập, khẩu độ, ISO).
+ * Created by: ntan - 06/12/2026
  */
 export function getCameraExifSummary(lens: LensPreset, settings: CameraSettings): string {
   if (settings.mode === "auto") {

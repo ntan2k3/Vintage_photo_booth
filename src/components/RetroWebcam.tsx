@@ -27,6 +27,11 @@ interface RetroWebcamProps {
   onCancel: () => void;
 }
 
+/**
+ * Giao diện buồng chụp ảnh trực tiếp qua webcam kèm xem trước hiệu ứng quang học, âm thanh màn trập và tải ảnh từ máy.
+ * @param props Cấu hình bố cục, bộ lọc, ống kính, thông số máy ảnh, bảng màu và callback hoàn tất chụp
+ * Created by: ntan - 06/12/2026
+ */
 export default function RetroWebcam({
   layout,
   filter,
@@ -64,6 +69,10 @@ export default function RetroWebcam({
   const [uploadedFiles, setUploadedFiles] = useState<string[]>([]);
   const [isDragging, setIsDragging] = useState<boolean>(false);
 
+  /**
+   * Dừng toàn bộ track video hiện tại và giải phóng kết nối camera khỏi thẻ video.
+   * Created by: ntan - 06/12/2026
+   */
   const stopCamera = () => {
     if (streamRef.current) {
       streamRef.current.getTracks().forEach((track) => track.stop());
@@ -75,6 +84,12 @@ export default function RetroWebcam({
     setIsCameraActive(false);
   };
 
+  /**
+   * Chờ phần tử video nạp xong dữ liệu khung hình đầu tiên trước khi cho phép chụp ảnh.
+   * @param video Phần tử HTMLVideoElement đang phát luồng camera
+   * @returns Promise hoàn tất khi video đã có kích thước khung hình hợp lệ
+   * Created by: ntan - 06/12/2026
+   */
   const waitForVideoReady = (video: HTMLVideoElement): Promise<void> => {
     return new Promise((resolve) => {
       if (video.readyState >= 2 && video.videoWidth > 0) {
@@ -100,6 +115,11 @@ export default function RetroWebcam({
     });
   };
 
+  /**
+   * Khởi tạo luồng camera từ trình duyệt, gắn vào thẻ video và liệt kê danh sách thiết bị khả dụng.
+   * @param preferredDeviceId ID camera ưu tiên nếu người dùng chuyển đổi ống kính
+   * Created by: ntan - 06/12/2026
+   */
   const startCamera = async (preferredDeviceId?: string) => {
     stopCamera();
     setStreamError(null);
@@ -200,6 +220,10 @@ export default function RetroWebcam({
     };
   }, []);
 
+  /**
+   * Chuyển đổi vòng tròn sang camera tiếp theo khi thiết bị có nhiều hơn một camera.
+   * Created by: ntan - 06/12/2026
+   */
   const switchCamera = () => {
     if (devices.length < 2 || capturing) return;
     const currentIndex = devices.findIndex((d) => d.deviceId === selectedDeviceId);
@@ -209,6 +233,11 @@ export default function RetroWebcam({
     startCamera(nextDeviceId);
   };
 
+  /**
+   * Lấy hoặc khởi tạo Web AudioContext dùng chung để phát tiếng bíp đếm ngược và tiếng màn trập.
+   * @returns Đối tượng AudioContext hoặc null nếu tắt âm/không hỗ trợ
+   * Created by: ntan - 06/12/2026
+   */
   const getAudioContext = (): AudioContext | null => {
     if (!soundEnabled) return null;
     try {
@@ -228,6 +257,10 @@ export default function RetroWebcam({
     }
   };
 
+  /**
+   * Tổng hợp và phát hiệu ứng âm thanh tiếng màn trập cơ học khi chụp ảnh.
+   * Created by: ntan - 06/12/2026
+   */
   const playShutterSound = () => {
     const audioCtx = getAudioContext();
     if (!audioCtx) return;
@@ -261,6 +294,10 @@ export default function RetroWebcam({
     }
   };
 
+  /**
+   * Phát tiếng bíp ngắn mỗi giây trong quá trình đếm ngược trước khi chụp.
+   * Created by: ntan - 06/12/2026
+   */
   const playCountdownBeep = () => {
     const audioCtx = getAudioContext();
     if (!audioCtx) return;
@@ -284,6 +321,15 @@ export default function RetroWebcam({
     }
   };
 
+  /**
+   * Vẽ một khung hình video đã lật gương theo chiều ngang lên canvas chụp ảnh.
+   * @param ctx Ngữ cảnh vẽ 2D của canvas chụp
+   * @param video Phần tử video nguồn
+   * @param width Chiều rộng canvas
+   * @param height Chiều cao canvas
+   * @param alpha Độ trong suốt dùng khi chồng ảnh tốc độ màn trập chậm
+   * Created by: ntan - 06/12/2026
+   */
   const drawMirroredVideoFrame = (
     ctx: CanvasRenderingContext2D,
     video: HTMLVideoElement,
@@ -299,6 +345,10 @@ export default function RetroWebcam({
     ctx.restore();
   };
 
+  /**
+   * Thực thi chuỗi chụp ảnh tự động theo số ô của bố cục, gồm đếm ngược 3 giây, chớp flash và phơi sáng chậm.
+   * Created by: ntan - 06/12/2026
+   */
   const triggerCaptureSession = async () => {
     if (capturing || !isCameraActive || !videoRef.current || !streamRef.current) return;
 
@@ -405,16 +455,29 @@ export default function RetroWebcam({
     }
   };
 
-  // Fallback files drag-and-drop
+  /**
+   * Xử lý sự kiện kéo tập tin ảnh vào vùng thả ảnh dự phòng.
+   * @param e Sự kiện kéo React DragEvent
+   * Created by: ntan - 06/12/2026
+   */
   const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault();
     setIsDragging(true);
   };
 
+  /**
+   * Tắt trạng thái nổi bật khi con trỏ kéo tập tin rời khỏi vùng thả ảnh.
+   * Created by: ntan - 06/12/2026
+   */
   const handleDragLeave = () => {
     setIsDragging(false);
   };
 
+  /**
+   * Xử lý sự kiện thả các tập tin ảnh từ máy tính vào buồng chụp.
+   * @param e Sự kiện thả React DragEvent chứa danh sách tệp
+   * Created by: ntan - 06/12/2026
+   */
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
     setIsDragging(false);
@@ -422,6 +485,11 @@ export default function RetroWebcam({
     processFiles(files);
   };
 
+  /**
+   * Đọc danh sách ảnh khi người dùng chọn tệp qua hộp thoại input file.
+   * @param e Sự kiện thay đổi của input file
+   * Created by: ntan - 06/12/2026
+   */
   const handleFileInput = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files) {
       const files = Array.from(e.target.files) as File[];
@@ -430,6 +498,11 @@ export default function RetroWebcam({
     }
   };
 
+  /**
+   * Lọc các tệp ảnh hợp lệ, chuyển sang Data URL và tự động chuyển sang bước chỉnh khung khi đủ số lượng ô ảnh.
+   * @param files Mảng tệp tin được chọn hoặc kéo thả
+   * Created by: ntan - 06/12/2026
+   */
   const processFiles = (files: File[]) => {
     const validImageFiles = files.filter((file) => file.type.startsWith("image/"));
     if (validImageFiles.length === 0) return;
@@ -454,6 +527,10 @@ export default function RetroWebcam({
     });
   };
 
+  /**
+   * Xóa toàn bộ danh sách ảnh đã tải lên thủ công để người dùng chọn lại từ đầu.
+   * Created by: ntan - 06/12/2026
+   */
   const clearUploadedFiles = () => {
     setUploadedFiles([]);
   };

@@ -11,7 +11,10 @@ import {
 } from "./optics";
 
 /**
- * Creates a helper promise that loads a base64 or url image into an HTMLImageElement
+ * Tải ảnh từ URL hoặc chuỗi base64 và trả về đối tượng HTMLImageElement sẵn sàng để vẽ lên canvas.
+ * @param src Đường dẫn ảnh hoặc Data URL
+ * @returns Promise trả về phần tử ảnh đã tải xong
+ * Created by: ntan - 06/12/2026
  */
 export function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -26,7 +29,15 @@ export function loadImage(src: string): Promise<HTMLImageElement> {
 }
 
 /**
- * Draws an image into a target rectangle using center-crop ("cover") behavior with optional focal zoom
+ * Vẽ ảnh lấp đầy vùng chữ nhật đích theo kiểu center-crop ("cover") có hỗ trợ thu phóng tiêu cự ống kính.
+ * @param ctx Ngữ cảnh vẽ 2D của canvas
+ * @param img Ảnh nguồn cần vẽ
+ * @param dx Tọa độ X đích
+ * @param dy Tọa độ Y đích
+ * @param dw Chiều rộng vùng đích
+ * @param dh Chiều cao vùng đích
+ * @param zoom Hệ số zoom theo tiêu cự ống kính
+ * Created by: ntan - 06/12/2026
  */
 function drawImageCover(
   ctx: CanvasRenderingContext2D,
@@ -59,7 +70,12 @@ function drawImageCover(
 }
 
 /**
- * Generates an in-memory film grain pattern scaled by ISO, film stock & Lightroom grain
+ * Tạo mẫu hạt phim (film grain) trong bộ nhớ theo cường độ ISO, loại phim và thanh trượt Lightroom.
+ * @param ctx Ngữ cảnh vẽ 2D của canvas
+ * @param width Chiều rộng vùng phủ hạt
+ * @param height Chiều cao vùng phủ hạt
+ * @param intensity Cường độ hạt phim
+ * Created by: ntan - 06/12/2026
  */
 function createGrainPattern(
   ctx: CanvasRenderingContext2D,
@@ -96,7 +112,15 @@ function createGrainPattern(
 }
 
 /**
- * Draws a radial dark or light vignette effect on a specific bounding box
+ * Vẽ hiệu ứng tối hoặc sáng dần bốn góc (vignette) dạng tỏa tròn lên vùng khung ảnh chỉ định.
+ * @param ctx Ngữ cảnh vẽ 2D của canvas
+ * @param x Tọa độ X bắt đầu
+ * @param y Tọa độ Y bắt đầu
+ * @param w Chiều rộng vùng vẽ
+ * @param h Chiều cao vùng vẽ
+ * @param strength Độ mạnh hiệu ứng (0..1)
+ * @param isLight Cờ xác định viền sáng hay viền tối
+ * Created by: ntan - 06/12/2026
  */
 function drawVignette(
   ctx: CanvasRenderingContext2D,
@@ -134,7 +158,20 @@ function drawVignette(
 }
 
 /**
- * Renders a single photo slot with film filter, Lightroom grading, lens optics, and camera exposure effects
+ * Kết xuất một ô ảnh hoàn chỉnh với bộ lọc phim, chỉnh màu Lightroom, quang học ống kính, phơi sáng và hạt phim.
+ * @param mainCtx Ngữ cảnh 2D của canvas khung ảnh chính
+ * @param img Ảnh gốc của ô ảnh
+ * @param dx Tọa độ X trên khung chính
+ * @param dy Tọa độ Y trên khung chính
+ * @param dw Chiều rộng ô ảnh
+ * @param dh Chiều cao ô ảnh
+ * @param filter Preset màu phim đang chọn
+ * @param lens Preset ống kính đang chọn
+ * @param settings Thông số máy ảnh (Shutter, Aperture, ISO, EV, Kelvin)
+ * @param grading Thông số chỉnh màu Lightroom
+ * @param borderColor Màu viền khung ô ảnh
+ * @param borderWidth Độ dày viền khung ô ảnh
+ * Created by: ntan - 06/12/2026
  */
 function renderStyledPhotoSlot(
   mainCtx: CanvasRenderingContext2D,
@@ -326,6 +363,17 @@ function renderStyledPhotoSlot(
   mainCtx.restore();
 }
 
+/**
+ * Vẽ tem thư cổ điển kèm dấu bưu điện lượn sóng và con dấu tròn lên khung Bưu Thiếp (Postcard).
+ * @param ctx Ngữ cảnh vẽ 2D của canvas
+ * @param stampX Tọa độ X của tem thư
+ * @param stampY Tọa độ Y của tem thư
+ * @param stampW Chiều rộng tem thư
+ * @param stampH Chiều cao tem thư
+ * @param dateText Chuỗi ngày tháng in trên dấu bưu điện
+ * @param cardBg Màu nền bưu thiếp để khoét răng cưa tem
+ * Created by: ntan - 06/12/2026
+ */
 function drawPostageStampAndPostmark(
   ctx: CanvasRenderingContext2D,
   stampX: number,
@@ -398,8 +446,19 @@ function drawPostageStampAndPostmark(
 }
 
 /**
- * Compiles individual camera captures into a highly styled vintage photographic frame
- * supporting dynamic FrameSize dimensions and Lightroom ColorGrading
+ * Ghép các ảnh đã chụp hoặc tải lên thành khung ảnh Vintage hoàn chỉnh với bố cục, kích thước, màu phim và chữ viết tay.
+ * @param images Danh sách ảnh đầu vào dạng Data URL
+ * @param filter Preset màu phim áp dụng
+ * @param layout Bố cục khung ảnh (Polaroid, Filmstrip, Postcard, ...)
+ * @param captionText Nội dung chú thích hiển thị trên khung
+ * @param captionFont Phông chữ cho chú thích và ngày tháng
+ * @param dateText Chuỗi ngày tháng kỷ niệm
+ * @param lens Preset ống kính áp dụng
+ * @param cameraSettings Thông số máy ảnh thủ công/tự động
+ * @param colorGrading Thông số chỉnh màu Lightroom
+ * @param frameSize Tùy chọn tỷ lệ và kích thước xuất ảnh
+ * @returns Promise trả về Data URL PNG của khung ảnh hoàn chỉnh
+ * Created by: ntan - 06/12/2026
  */
 export async function compileRetroFrame(
   images: string[],

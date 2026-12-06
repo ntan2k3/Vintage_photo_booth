@@ -45,6 +45,11 @@ const CATEGORY_TABS: { id: "all" | FilterCategory; label: string }[] = [
   { id: "all", label: "Tất cả" },
 ];
 
+/**
+ * Bảng điều khiển tổng hợp cho phép chọn preset màu phim, chỉnh màu kiểu Lightroom, chọn ống kính và chỉnh thông số máy ảnh.
+ * @param props Các callback và trạng thái hiện tại của bộ lọc, ống kính, máy ảnh và bảng màu
+ * Created by: ntan - 06/12/2026
+ */
 export default function CameraControlsPanel({
   selectedFilter,
   onSelectFilter,
@@ -71,6 +76,12 @@ export default function CameraControlsPanel({
   const exposureStops = computeExposureStops(cameraSettings);
   const meterPercent = Math.max(0, Math.min(100, ((exposureStops + 2.5) / 5) * 100));
 
+  /**
+   * Cập nhật một trường đơn lẻ trong cấu hình thông số máy ảnh hiện tại.
+   * @param key Tên thuộc tính trong CameraSettings cần thay đổi
+   * @param value Giá trị mới của thuộc tính
+   * Created by: ntan - 06/12/2026
+   */
   const updateSetting = <K extends keyof CameraSettings>(
     key: K,
     value: CameraSettings[K]
@@ -81,6 +92,12 @@ export default function CameraControlsPanel({
     });
   };
 
+  /**
+   * Cập nhật thông số phơi sáng và tự động chuyển máy ảnh sang chế độ Manual (M).
+   * @param key Tên thuộc tính phơi sáng cần thay đổi
+   * @param value Giá trị mới được chọn
+   * Created by: ntan - 06/12/2026
+   */
   const updateManualSetting = <K extends keyof CameraSettings>(
     key: K,
     value: CameraSettings[K]
@@ -92,6 +109,12 @@ export default function CameraControlsPanel({
     });
   };
 
+  /**
+   * Cập nhật một thanh trượt chỉnh màu trong bảng Lightroom ColorGrading.
+   * @param key Tên thông số Lightroom cần chỉnh
+   * @param value Giá trị số mới của thanh trượt
+   * Created by: ntan - 06/12/2026
+   */
   const updateGrading = <K extends keyof ColorGrading>(key: K, value: number) => {
     onChangeColorGrading({
       ...colorGrading,
@@ -99,19 +122,46 @@ export default function CameraControlsPanel({
     });
   };
 
+  /**
+   * Khôi phục toàn bộ thông số máy ảnh về cấu hình mặc định ban đầu.
+   * Created by: ntan - 06/12/2026
+   */
   const resetExposure = () => {
     onChangeCameraSettings(DEFAULT_CAMERA_SETTINGS);
   };
 
+  /**
+   * Khôi phục toàn bộ các thanh trượt chỉnh màu Lightroom về giá trị 0 mặc định.
+   * Created by: ntan - 06/12/2026
+   */
   const resetColorGrading = () => {
     onChangeColorGrading(DEFAULT_COLOR_GRADING);
   };
 
+  /**
+   * Định dạng giá trị hiển thị cho thanh trượt Lightroom (thêm dấu + với số dương).
+   * @param val Giá trị số cần hiển thị
+   * @param decimals Số chữ số thập phân
+   * @returns Chuỗi giá trị đã định dạng
+   * Created by: ntan - 06/12/2026
+   */
   const formatLrVal = (val: number, decimals = 0) => {
     const fixed = decimals > 0 ? val.toFixed(decimals) : String(Math.round(val));
     return val > 0 ? `+${fixed}` : fixed;
   };
 
+  /**
+   * Hiển thị một thanh trượt chỉnh màu Lightroom kèm nút đặt lại nhanh khi nhấp vào nhãn.
+   * @param key Khóa thuộc tính trong ColorGrading
+   * @param label Nhãn hiển thị tiếng Việt/Anh
+   * @param min Giá trị nhỏ nhất
+   * @param max Giá trị lớn nhất
+   * @param step Bước nhảy thanh trượt
+   * @param decimals Số chữ số thập phân khi hiển thị
+   * @param trackGradient Dải màu nền tùy chọn cho thanh trượt
+   * @returns Phần tử JSX của thanh trượt
+   * Created by: ntan - 06/12/2026
+   */
   const renderSlider = (
     key: keyof ColorGrading,
     label: string,

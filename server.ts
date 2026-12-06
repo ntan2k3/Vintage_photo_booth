@@ -19,7 +19,10 @@ if (!fs.existsSync(SHARE_DIR)) {
 // In-memory cache for fast access
 const sharedCache = new Map<string, { image: string; createdAt: number }>();
 
-// Clean up old cached entries (older than 24 hours) every hour
+/**
+ * Tác vụ định kỳ mỗi giờ dùng để dọn dẹp các ảnh chia sẻ quá 24 giờ trong bộ nhớ và trên ổ đĩa.
+ * Created by: ntan - 06/12/2026
+ */
 setInterval(() => {
   const oneDayAgo = Date.now() - 24 * 60 * 60 * 1000;
   for (const [id, value] of sharedCache.entries()) {
@@ -42,7 +45,12 @@ setInterval(() => {
 app.use(express.json({ limit: "15mb" }));
 app.use(express.urlencoded({ limit: "15mb", extended: true }));
 
-// API endpoint to save/share a retro photo strip
+/**
+ * API POST /api/share: Lưu bức ảnh base64 vào cache và ổ đĩa tạm, trả về mã ID chia sẻ 8 ký tự.
+ * @param req Yêu cầu HTTP chứa trường image dạng chuỗi
+ * @param res Phản hồi HTTP trả về JSON chứa mã id
+ * Created by: ntan - 06/12/2026
+ */
 app.post("/api/share", (req, res) => {
   const { image } = req.body;
   if (!image || typeof image !== "string") {
@@ -67,7 +75,12 @@ app.post("/api/share", (req, res) => {
   return res.json({ id });
 });
 
-// API endpoint to fetch a shared photo
+/**
+ * API GET /api/share/:id: Truy xuất ảnh chia sẻ từ bộ nhớ đệm hoặc đọc lại từ ổ đĩa theo mã ID.
+ * @param req Yêu cầu HTTP chứa tham số id trên URL
+ * @param res Phản hồi HTTP trả về dữ liệu ảnh hoặc lỗi 404 nếu hết hạn
+ * Created by: ntan - 06/12/2026
+ */
 app.get("/api/share/:id", (req, res) => {
   const { id } = req.params;
 
@@ -93,6 +106,10 @@ app.get("/api/share/:id", (req, res) => {
   return res.status(404).json({ error: "Photo not found or expired" });
 });
 
+/**
+ * Khởi tạo máy chủ Express tích hợp Vite dev middleware (khi phát triển) hoặc phục vụ tệp tĩnh dist (khi production).
+ * Created by: ntan - 06/12/2026
+ */
 async function startServer() {
   // Vite dev mode vs production mode static serving
   if (process.env.NODE_ENV !== "production") {
@@ -105,7 +122,13 @@ async function startServer() {
     const distPath = path.join(process.cwd(), "dist");
     app.use(express.static(distPath));
 
-    // Handle SPA routing: serve index.html for all non-API paths
+    /**
+     * Điều hướng SPA fallback: trả về index.html cho mọi đường dẫn giao diện không thuộc /api/*.
+     * @param req Yêu cầu HTTP
+     * @param res Phản hồi HTTP gửi tệp index.html
+     * @param next Hàm chuyển tiếp middleware nếu là route API
+     * Created by: ntan - 06/12/2026
+     */
     app.get("*", (req, res, next) => {
       if (req.path.startsWith("/api/")) {
         return next();

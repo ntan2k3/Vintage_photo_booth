@@ -8,6 +8,10 @@ interface VintageShowcaseProps {
   dateText?: string;
 }
 
+/**
+ * Component hiển thị khung ảnh thành phẩm với tỷ lệ kích thước động và hiệu ứng giấy ảnh cổ điển.
+ * Created by: ntan - 06/12/2026
+ */
 export default function VintageShowcase({
   imageSrc,
   layout,
@@ -17,7 +21,6 @@ export default function VintageShowcase({
   const targetH = frameSize && frameSize.height > 0 ? frameSize.height : layout.height;
   const ratio = targetW / targetH;
 
-  // Keep tall filmstrips compact and wide cinema frames nicely sized
   let maxWidthPx = 360;
   if (ratio <= 0.45) maxWidthPx = 220;
   else if (ratio <= 0.62) maxWidthPx = 260;

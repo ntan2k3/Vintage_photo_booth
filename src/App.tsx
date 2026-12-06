@@ -35,6 +35,10 @@ import CameraControlsPanel from "./components/CameraControlsPanel";
 import { compileRetroFrame } from "./utils/canvas";
 import { getCameraExifSummary } from "./utils/optics";
 
+/**
+ * Component gốc của ứng dụng Vintage Photo Booth, quản lý luồng Kiosk -> Chụp ảnh -> Hậu kỳ và trang xem ảnh chia sẻ.
+ * Created by: ntan - 06/12/2026
+ */
 export default function App() {
   // --- STATE-BASED ROUTER FOR SHARE PAGE ---
   const [isSharePage, setIsSharePage] = useState<boolean>(false);
@@ -83,6 +87,11 @@ export default function App() {
     setDate(`${dd} / ${mm} / ${yyyy}`);
   }, []);
 
+  /**
+   * Tải dữ liệu bức ảnh đã được chia sẻ từ máy chủ theo mã định danh trên đường dẫn URL.
+   * @param id Mã chia sẻ duy nhất của bức ảnh
+   * Created by: ntan - 06/12/2026
+   */
   const fetchSharedPhoto = async (id: string) => {
     setLoadingShare(true);
     setShareError(null);
@@ -124,6 +133,10 @@ export default function App() {
     capturedImages,
   ]);
 
+  /**
+   * Tổng hợp lại ảnh thành phẩm mỗi khi thông số màu, ống kính, khung kích thước hoặc chú thích thay đổi.
+   * Created by: ntan - 06/12/2026
+   */
   const triggerFrameCompilation = async () => {
     setIsCompiling(true);
     try {
@@ -147,12 +160,21 @@ export default function App() {
     }
   };
 
+  /**
+   * Nhận bộ ảnh vừa chụp hoặc tải lên xong và chuyển sang bước tùy chỉnh hậu kỳ.
+   * @param photos Mảng chuỗi ảnh Data URL đã thu thập
+   * Created by: ntan - 06/12/2026
+   */
   const handleCapturesComplete = (photos: string[]) => {
     if (!photos || photos.length === 0) return;
     setCapturedImages(photos);
     setStep("customize");
   };
 
+  /**
+   * Đặt lại phiên chụp hiện tại và đưa người dùng quay về màn hình cấu hình Kiosk ban đầu.
+   * Created by: ntan - 06/12/2026
+   */
   const startNewSession = () => {
     setCapturedImages([]);
     setFinalImage("");
@@ -160,6 +182,10 @@ export default function App() {
     setStep("kiosk");
   };
 
+  /**
+   * Kích hoạt tải xuống bức ảnh kỷ niệm trên trang liên kết chia sẻ.
+   * Created by: ntan - 06/12/2026
+   */
   const handleDownloadShared = () => {
     if (!sharedImage) return;
     const link = document.createElement("a");

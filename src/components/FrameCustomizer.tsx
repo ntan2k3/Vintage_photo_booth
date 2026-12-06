@@ -10,6 +10,10 @@ interface FrameCustomizerProps {
   isGenerating: boolean;
 }
 
+/**
+ * Component tùy biến ghi chú, phông chữ hoài cổ và ngày tháng trên khung ảnh thành phẩm.
+ * Created by: ntan - 06/12/2026
+ */
 export default function FrameCustomizer({
   initialCaption,
   initialFont,
@@ -22,7 +26,6 @@ export default function FrameCustomizer({
   const [font, setFont] = useState<"caveat" | "special-elite" | "playfair" | "space-grotesk">(initialFont);
   const [date, setDate] = useState(initialDate);
 
-  // Trigger change handler
   useEffect(() => {
     onChange(caption, font, date);
   }, [caption, font, date]);
@@ -56,7 +59,6 @@ export default function FrameCustomizer({
 
   return (
     <div className="w-full bg-[#fdfaf2] border-2 border-[#e6dcce] rounded-2xl p-6 shadow-xl text-[#2d241e] relative paper-texture">
-      {/* Tape decoration on corner */}
       <div className="absolute -top-3 left-6 w-24 h-7 bg-amber-100/60 border-l border-r border-dashed border-amber-200/50 shadow-sm rotate-[-4deg] pointer-events-none" />
 
       <h3 className="text-lg font-space-grotesk font-bold tracking-tight mb-4 text-[#634832] uppercase border-b border-[#e5dcce] pb-2 flex items-center gap-2">
@@ -65,7 +67,6 @@ export default function FrameCustomizer({
       </h3>
 
       <div className="space-y-5">
-        {/* Caption input */}
         <div className="space-y-1.5">
           <label className="text-xs font-mono font-bold uppercase tracking-wider text-amber-900 flex items-center gap-1.5">
             <Type className="w-3.5 h-3.5 text-[#845e41]" />
@@ -81,7 +82,6 @@ export default function FrameCustomizer({
           />
         </div>
 
-        {/* Font Style Selection */}
         <div className="space-y-2">
           <label className="text-xs font-mono font-bold uppercase tracking-wider text-amber-900 flex items-center gap-1.5">
             <Type className="w-3.5 h-3.5 text-[#845e41]" />
@@ -108,7 +108,6 @@ export default function FrameCustomizer({
           </div>
         </div>
 
-        {/* Date input */}
         <div className="space-y-1.5">
           <label className="text-xs font-mono font-bold uppercase tracking-wider text-amber-900 flex items-center gap-1.5">
             <Calendar className="w-3.5 h-3.5 text-[#845e41]" />
@@ -124,7 +123,6 @@ export default function FrameCustomizer({
           />
         </div>
 
-        {/* Render Trigger */}
         <button
           onClick={onGenerate}
           disabled={isGenerating}

@@ -3,18 +3,25 @@ import { Printer, Download, Share2, Copy, Check, QrCode, RefreshCw } from "lucid
 import QRCode from "qrcode";
 
 interface ShareSectionProps {
-  finalImage: string; // Compiled image base64
+  finalImage: string;
   onReset: () => void;
 }
 
+/**
+ * Component xử lý tải ảnh xuống, in trực tiếp và tạo mã QR chia sẻ ảnh qua máy chủ.
+ * Created by: ntan - 06/12/2026
+ */
 export default function ShareSection({ finalImage, onReset }: ShareSectionProps) {
   const [shareId, setShareId] = useState<string | null>(null);
   const [qrCodeDataUrl, setQrCodeDataUrl] = useState<string | null>(null);
   const [isUploading, setIsUploading] = useState<boolean>(false);
   const [copied, setCopied] = useState<boolean>(false);
 
-  // Upload image to backend for sharing
   useEffect(() => {
+    /**
+     * Tải ảnh hoàn chỉnh lên máy chủ và sinh ảnh mã QR cho đường dẫn chia sẻ.
+     * Created by: ntan - 06/12/2026
+     */
     async function uploadAndGetQR() {
       setIsUploading(true);
       try {
@@ -30,14 +37,13 @@ export default function ShareSection({ finalImage, onReset }: ShareSectionProps)
           const data = await response.json();
           setShareId(data.id);
 
-          // Generate QR code for the share URL
           const shareUrl = `${window.location.origin}/share/${data.id}`;
           const qrDataUrl = await QRCode.toDataURL(shareUrl, {
             margin: 1.5,
             width: 250,
             color: {
-              dark: "#2d241e", // Vintage charcoal
-              light: "#FAF8F5", // Warm paper
+              dark: "#2d241e",
+              light: "#FAF8F5",
             },
           });
           setQrCodeDataUrl(qrDataUrl);
@@ -56,6 +62,10 @@ export default function ShareSection({ finalImage, onReset }: ShareSectionProps)
     }
   }, [finalImage]);
 
+  /**
+   * Mở hộp thoại in trình duyệt để in trực tiếp ảnh thành phẩm thông qua iframe ẩn.
+   * Created by: ntan - 06/12/2026
+   */
   const handlePrint = () => {
     const iframe = document.createElement("iframe");
     iframe.style.position = "fixed";
@@ -87,12 +97,15 @@ export default function ShareSection({ finalImage, onReset }: ShareSectionProps)
       doc.close();
     }
 
-    // Clean up iframe after print dialog is handled
     setTimeout(() => {
       document.body.removeChild(iframe);
     }, 2000);
   };
 
+  /**
+   * Sao chép liên kết chia sẻ ảnh vào clipboard và hiển thị trạng thái đã sao chép.
+   * Created by: ntan - 06/12/2026
+   */
   const handleCopyLink = () => {
     if (!shareId) return;
     const shareUrl = `${window.location.origin}/share/${shareId}`;
@@ -102,6 +115,10 @@ export default function ShareSection({ finalImage, onReset }: ShareSectionProps)
     });
   };
 
+  /**
+   * Tải ảnh thành phẩm về thiết bị dưới định dạng PNG.
+   * Created by: ntan - 06/12/2026
+   */
   const handleDownload = () => {
     const link = document.createElement("a");
     link.download = `vintage-photobooth-${Date.now()}.png`;
@@ -113,7 +130,6 @@ export default function ShareSection({ finalImage, onReset }: ShareSectionProps)
 
   return (
     <div className="w-full bg-[#fdfaf2] border-2 border-[#e6dcce] rounded-2xl p-6 shadow-xl text-[#2d241e] relative paper-texture">
-      {/* Tape decoration */}
       <div className="absolute -top-3 right-8 w-20 h-7 bg-amber-100/60 border-l border-r border-dashed border-amber-200/50 shadow-sm rotate-[3deg] pointer-events-none" />
 
       <h3 className="text-lg font-space-grotesk font-bold tracking-tight mb-4 text-[#634832] uppercase border-b border-[#e5dcce] pb-2 flex items-center gap-2">
@@ -122,7 +138,6 @@ export default function ShareSection({ finalImage, onReset }: ShareSectionProps)
       </h3>
 
       <div className="space-y-6">
-        {/* Actions Button Grid */}
         <div className="grid grid-cols-2 gap-3">
           <button
             onClick={handleDownload}
@@ -141,7 +156,6 @@ export default function ShareSection({ finalImage, onReset }: ShareSectionProps)
           </button>
         </div>
 
-        {/* QR Code Sharing Display Box */}
         <div className="bg-[#FAF8F5] border border-[#e1d3bf] rounded-xl p-4 flex flex-col items-center justify-center text-center shadow-inner">
           <h4 className="text-xs font-mono font-bold uppercase tracking-widest text-[#845e41] mb-3 flex items-center gap-1.5">
             <QrCode className="w-4 h-4 text-amber-600" />
@@ -166,7 +180,6 @@ export default function ShareSection({ finalImage, onReset }: ShareSectionProps)
                 Quét mã này bằng camera điện thoại của bạn (hoặc ứng dụng Zalo, Viber) để xem ảnh và tải trực tiếp xuống thiết bị di động!
               </p>
 
-              {/* Copy link bar */}
               <div className="w-full flex items-center gap-2 bg-white border border-[#ebdcb9] p-2 rounded-xl mt-1.5">
                 <input
                   type="text"
@@ -185,12 +198,11 @@ export default function ShareSection({ finalImage, onReset }: ShareSectionProps)
             </div>
           ) : (
             <div className="py-8 text-xs text-red-500">
-              Không thể khởi tạo cổng chia sẻ. Hãy chắc chắn rằng bạn có kết nối mạng ổn định.
+              Không thể khởi tạo cổng chia sẻ. Hãy chắc chắn rằng bạn có kết nối mạng ổn định hoặc máy chủ backend đang hoạt động.
             </div>
           )}
         </div>
 
-        {/* Start New Session Trigger */}
         <button
           onClick={onReset}
           className="w-full py-3.5 px-4 bg-gradient-to-r from-emerald-800 to-teal-800 hover:from-emerald-700 hover:to-teal-700 text-white font-space-grotesk font-bold text-sm tracking-widest rounded-xl shadow-md transition-all flex items-center justify-center gap-2"
