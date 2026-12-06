@@ -1,0 +1,10 @@
+{
+  "name": "Vintage Photo Booth",
+  "description": "Retro camera photo booth with authentic film color filters, vintage frames, instant printing, and instant QR code sharing.",
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
