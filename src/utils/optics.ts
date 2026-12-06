@@ -49,18 +49,19 @@ export function computeSlowShutterFactor(settings: CameraSettings): number {
 }
 
 /**
- * Tính mức độ làm mờ rìa ảnh (độ sâu trường ảnh nông) kết hợp giữa ống kính và khẩu độ.
+ * Tính mức độ làm mờ rìa ảnh (độ sâu trường ảnh nông) dựa trên quang học thực tế của tiêu cự ống kính (focalMm), khẩu độ danh định và khẩu độ chỉnh tay.
  * Created by: ntan - 06/12/2026
  */
 export function computeEffectiveEdgeBlur(lens: LensPreset, settings: CameraSettings): number {
-  let apertureBlur = 0;
-  if (settings.mode === "manual") {
-    if (settings.aperture <= 1.4) apertureBlur = 0.45;
-    else if (settings.aperture <= 1.8) apertureBlur = 0.35;
-    else if (settings.aperture <= 2.8) apertureBlur = 0.18;
-    else if (settings.aperture >= 11) apertureBlur = -0.15;
-  }
-  return Math.max(0, Math.min(1, lens.edgeBlur + apertureBlur));
+  const effectiveAperture =
+    settings.mode === "manual" ? settings.aperture : lens.nativeAperture;
+  // Khẩu mở lớn hơn so với f/2.8 và tiêu cự dài hơn 35mm làm tăng độ xóa phông rìa
+  const apertureRatio = 2.8 / Math.max(1.2, effectiveAperture);
+  const focalFactor = Math.min(1.6, Math.max(0.55, lens.focalMm / 50));
+  const opticalBonus = (apertureRatio - 1) * 0.22 * focalFactor;
+  const closedDownReduction = effectiveAperture >= 8 ? -0.18 : 0;
+
+  return Math.max(0, Math.min(1, lens.edgeBlur + opticalBonus + closedDownReduction));
 }
 
 /**
@@ -178,6 +179,11 @@ export function buildCombinedCssFilter(
     parts.push(`saturate(${sat.toFixed(3)})`);
   }
 
+  if (grading && grading.sharpness < -6) {
+    const softBlur = Math.min(2.4, (Math.abs(grading.sharpness) / 100) * 2.2);
+    parts.push(`blur(${softBlur.toFixed(2)}px)`);
+  }
+
   return parts.length > 0 ? parts.join(" ") : "none";
 }
 
@@ -197,6 +203,7 @@ export function hasActiveColorGrading(grading: ColorGrading): boolean {
     grading.tint !== 0 ||
     grading.vibrance !== 0 ||
     grading.saturation !== 0 ||
+    grading.sharpness !== 0 ||
     grading.clarity !== 0 ||
     grading.dehaze !== 0 ||
     grading.vignette !== 0 ||
@@ -334,6 +341,81 @@ export function applyLightroomGradingToCanvas(
   }
 
   ctx.putImageData(imgData, 0, 0);
+
+  if (grading.sharpness !== 0) {
+    applySharpnessToCanvas(canvas, grading.sharpness);
+  }
+}
+
+/**
+ * Điều chỉnh độ nét ảnh trên canvas theo từng pixel: giá trị dương dùng bộ lọc Unsharp Mask 3×3 kèm ngưỡng khử nhiễu mịn; giá trị âm làm mịn dịu chân dung.
+ * @param canvas Phần tử canvas cần xử lý độ nét
+ * @param sharpness Giá trị độ nét từ -100 đến +100
+ * Created by: ntan - 06/12/2026
+ */
+export function applySharpnessToCanvas(canvas: HTMLCanvasElement, sharpness: number): void {
+  if (Math.abs(sharpness) < 1) return;
+
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  const w = canvas.width;
+  const h = canvas.height;
+  if (w < 3 || h < 3) return;
+
+  const srcData = ctx.getImageData(0, 0, w, h);
+  const src = srcData.data;
+  const dstData = ctx.createImageData(w, h);
+  const dst = dstData.data;
+
+  const isSharpen = sharpness > 0;
+  const amount = isSharpen
+    ? (sharpness / 100) * 1.65
+    : (Math.abs(sharpness) / 100) * 0.78;
+  const threshold = 2.5;
+  const rowStride = w * 4;
+
+  dst.set(src);
+
+  for (let y = 1; y < h - 1; y++) {
+    const rowOffset = y * rowStride;
+    for (let x = 1; x < w - 1; x++) {
+      const idx = rowOffset + x * 4;
+      const top = idx - rowStride;
+      const bot = idx + rowStride;
+
+      for (let c = 0; c < 3; c++) {
+        const center = src[idx + c];
+        const blurred =
+          (src[top - 4 + c] +
+            src[top + c] * 2 +
+            src[top + 4 + c] +
+            src[idx - 4 + c] * 2 +
+            center * 4 +
+            src[idx + 4 + c] * 2 +
+            src[bot - 4 + c] +
+            src[bot + c] * 2 +
+            src[bot + 4 + c]) *
+          0.0625;
+
+        if (isSharpen) {
+          const detail = center - blurred;
+          if (Math.abs(detail) > threshold) {
+            const sharpened = center + detail * amount;
+            dst[idx + c] = sharpened < 0 ? 0 : sharpened > 255 ? 255 : Math.round(sharpened);
+          } else {
+            dst[idx + c] = center;
+          }
+        } else {
+          const softened = center + (blurred - center) * amount;
+          dst[idx + c] = softened < 0 ? 0 : softened > 255 ? 255 : Math.round(softened);
+        }
+      }
+      dst[idx + 3] = src[idx + 3];
+    }
+  }
+
+  ctx.putImageData(dstData, 0, 0);
 }
 
 /**
@@ -347,14 +429,14 @@ export function formatExposureStops(stops: number): string {
 }
 
 /**
- * Áp dụng hiệu ứng méo cầu lồi cho ống kính góc rộng 24mm hoặc mắt cá 8mm Fisheye lên canvas.
+ * Áp dụng hiệu ứng méo quang học (méo thùng barrel cho góc rộng/mắt cá, méo gối pincushion cho tele) và quang sai sắc rìa (chromatic aberration) lên canvas.
  * Created by: ntan - 06/12/2026
  */
 export function applyLensDistortionToCanvas(
   canvas: HTMLCanvasElement,
   lens: LensPreset
 ): void {
-  if (lens.distortion === 0 && !lens.circularMask) return;
+  if (lens.distortion === 0 && !lens.circularMask && lens.chromaticAberration === 0) return;
 
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
@@ -364,41 +446,78 @@ export function applyLensDistortionToCanvas(
   if (w === 0 || h === 0) return;
 
   const srcData = ctx.getImageData(0, 0, w, h);
+  const src = srcData.data;
   const dstData = ctx.createImageData(w, h);
-  const src32 = new Uint32Array(srcData.data.buffer);
-  const dst32 = new Uint32Array(dstData.data.buffer);
+  const dst = dstData.data;
 
   const cx = w / 2;
   const cy = h / 2;
   const normScale = lens.circularMask ? Math.min(cx, cy) : Math.max(cx, cy);
   const k = Math.abs(lens.distortion);
+  const isPincushion = lens.distortion > 0;
   const rMaxSq = (cx * cx + cy * cy) / (normScale * normScale);
+  const caShift = lens.chromaticAberration * Math.max(2, normScale * 0.014);
 
   for (let y = 0; y < h; y++) {
     const ny = (y - cy) / normScale;
     const nySq = ny * ny;
-    const rowOffset = y * w;
+    const rowOffset = y * w * 4;
 
     for (let x = 0; x < w; x++) {
       const nx = (x - cx) / normScale;
       const rSq = nx * nx + nySq;
+      const outIdx = rowOffset + x * 4;
+
+      let baseX = x;
+      let baseY = y;
 
       if (lens.circularMask) {
         const r = Math.sqrt(rSq);
         if (r > 1.0) {
-          dst32[rowOffset + x] = 0xff0a0908;
+          dst[outIdx] = 10;
+          dst[outIdx + 1] = 9;
+          dst[outIdx + 2] = 8;
+          dst[outIdx + 3] = 255;
           continue;
         }
         const mappedR = r === 0 ? 0 : Math.pow(r, 1 + k * 1.25);
         const scale = r === 0 ? 1 : mappedR / r;
-        const sx = Math.min(w - 1, Math.max(0, Math.round(cx + nx * scale * normScale)));
-        const sy = Math.min(h - 1, Math.max(0, Math.round(cy + ny * scale * normScale)));
-        dst32[rowOffset + x] = src32[sy * w + sx];
+        baseX = cx + nx * scale * normScale;
+        baseY = cy + ny * scale * normScale;
+      } else if (lens.distortion !== 0) {
+        const normR = rSq / rMaxSq;
+        const factor = isPincushion
+          ? 1 + k * normR * 1.15
+          : 1 - k * (1 - normR);
+        baseX = cx + nx * factor * normScale;
+        baseY = cy + ny * factor * normScale;
+      }
+
+      if (caShift > 0.25 && rSq > 0.02) {
+        const radialWeight = Math.min(1, rSq / rMaxSq);
+        const r = Math.sqrt(rSq) || 1;
+        const dx = (nx / r) * caShift * radialWeight;
+        const dy = (ny / r) * caShift * radialWeight;
+
+        const rx = Math.min(w - 1, Math.max(0, Math.round(baseX + dx)));
+        const ry = Math.min(h - 1, Math.max(0, Math.round(baseY + dy)));
+        const gx = Math.min(w - 1, Math.max(0, Math.round(baseX)));
+        const gy = Math.min(h - 1, Math.max(0, Math.round(baseY)));
+        const bx = Math.min(w - 1, Math.max(0, Math.round(baseX - dx)));
+        const by = Math.min(h - 1, Math.max(0, Math.round(baseY - dy)));
+
+        dst[outIdx] = src[(ry * w + rx) * 4];
+        dst[outIdx + 1] = src[(gy * w + gx) * 4 + 1];
+        dst[outIdx + 2] = src[(by * w + bx) * 4 + 2];
+        dst[outIdx + 3] = 255;
       } else {
-        const factor = 1 - k * (1 - rSq / rMaxSq);
-        const sx = Math.min(w - 1, Math.max(0, Math.round(cx + nx * factor * normScale)));
-        const sy = Math.min(h - 1, Math.max(0, Math.round(cy + ny * factor * normScale)));
-        dst32[rowOffset + x] = src32[sy * w + sx];
+        const sx = Math.min(w - 1, Math.max(0, Math.round(baseX)));
+        const sy = Math.min(h - 1, Math.max(0, Math.round(baseY)));
+        const srcIdx = (sy * w + sx) * 4;
+        dst[outIdx] = src[srcIdx];
+        dst[outIdx + 1] = src[srcIdx + 1];
+        dst[outIdx + 2] = src[srcIdx + 2];
+        dst[outIdx + 3] = src[srcIdx + 3];
       }
     }
   }
@@ -407,13 +526,13 @@ export function applyLensDistortionToCanvas(
 }
 
 /**
- * Tạo chuỗi tóm tắt thông số EXIF hiện tại (ống kính, tốc độ màn trập, khẩu độ, ISO).
+ * Tạo chuỗi tóm tắt thông số EXIF hiện tại (tiêu cự ống kính, khẩu độ, góc nhìn/tốc độ màn trập, ISO).
  * Created by: ntan - 06/12/2026
  */
 export function getCameraExifSummary(lens: LensPreset, settings: CameraSettings): string {
   if (settings.mode === "auto") {
-    return `${lens.focalLabel} · AUTO · ${settings.kelvin}K`;
+    return `${lens.focalMm}mm f/${lens.nativeAperture.toFixed(1)} · ${lens.fovDegrees}° · ${settings.kelvin}K`;
   }
   const ap = APERTURES.includes(settings.aperture) ? settings.aperture.toFixed(1) : settings.aperture;
-  return `${lens.id.toUpperCase()} · ${settings.shutterSpeed}s · f/${ap} · ISO ${settings.iso}`;
+  return `${lens.focalMm}mm · ${settings.shutterSpeed}s · f/${ap} · ISO ${settings.iso}`;
 }

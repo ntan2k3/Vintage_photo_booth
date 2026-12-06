@@ -211,8 +211,8 @@ function renderStyledPhotoSlot(
     applyLightroomGradingToCanvas(slotCanvas, grading);
   }
 
-  // 3. Apply optical lens distortion (8mm Fisheye / 24mm Wide Angle)
-  if (lens.distortion !== 0 || lens.circularMask) {
+  // 3. Apply optical lens distortion (barrel/pincushion) & radial chromatic aberration
+  if (lens.distortion !== 0 || lens.circularMask || lens.chromaticAberration !== 0) {
     applyLensDistortionToCanvas(slotCanvas, lens);
   }
 
@@ -272,7 +272,15 @@ function renderStyledPhotoSlot(
     }
   }
 
-  // 6. Film split-tone tint overlay & matte shadow fade
+  // 6. Optical lens coating & film split-tone tint overlay & matte shadow fade
+  if (lens.coatingTint) {
+    sCtx.save();
+    sCtx.globalCompositeOperation = "soft-light";
+    sCtx.fillStyle = lens.coatingTint;
+    sCtx.fillRect(0, 0, safeW, safeH);
+    sCtx.restore();
+  }
+
   if (filter.tintColor) {
     sCtx.save();
     sCtx.globalCompositeOperation = filter.tintBlend || "soft-light";
@@ -467,7 +475,7 @@ export async function compileRetroFrame(
   captionText: string,
   captionFont: "caveat" | "special-elite" | "playfair" | "space-grotesk",
   dateText: string,
-  lens: LensPreset = LENSES[0],
+  lens: LensPreset = LENSES.find((l) => l.id === "35mm") || LENSES[0],
   cameraSettings: CameraSettings = DEFAULT_CAMERA_SETTINGS,
   colorGrading: ColorGrading = DEFAULT_COLOR_GRADING,
   frameSize: FrameSizeOption = FRAME_SIZES[0]

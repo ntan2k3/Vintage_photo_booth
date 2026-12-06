@@ -287,7 +287,9 @@ export default function CameraControlsPanel({
 
           <div
             className={`grid gap-2 ${
-              compact ? "grid-cols-2 max-h-64 overflow-y-auto pr-1" : "grid-cols-2"
+              compact
+                ? "grid-cols-2 max-h-64 overflow-y-auto pr-1"
+                : "grid-cols-2 max-h-[330px] overflow-y-auto pr-1"
             }`}
           >
             {visibleFilters.map((filter) => {
@@ -338,7 +340,7 @@ export default function CameraControlsPanel({
                 [
                   { id: "light", label: "Ánh sáng" },
                   { id: "color", label: "Màu sắc" },
-                  { id: "effects", label: "Hiệu ứng" },
+                  { id: "effects", label: "Chi tiết" },
                 ] as const
               ).map((sub) => (
                 <button
@@ -407,6 +409,7 @@ export default function CameraControlsPanel({
 
           {lrSubTab === "effects" && (
             <div className="space-y-3.5 bg-[#161210] border border-[#3b3026] rounded-xl p-3.5">
+              {renderSlider("sharpness", "Độ nét / Làm mịn (Sharpness)", -100, 100, 1)}
               {renderSlider("clarity", "Độ sắc khối (Clarity)", -100, 100, 1)}
               {renderSlider("dehaze", "Khử sương mù (Dehaze)", -100, 100, 1)}
               {renderSlider("vignette", "Tối / Sáng 4 góc (Vignette)", -100, 100, 1)}
@@ -415,7 +418,7 @@ export default function CameraControlsPanel({
           )}
 
           <p className="text-[11px] text-zinc-500">
-            Mẹo: Nhấp vào tên thông số bất kỳ để đưa nhanh về 0.
+            Mẹo: Nhấp vào tên thông số bất kỳ để đưa nhanh về 0. Kéo Độ nét sang phải để tăng sắc nét, sang trái để làm mịn da dịu nhẹ.
           </p>
         </div>
       )}
@@ -425,7 +428,9 @@ export default function CameraControlsPanel({
         <div className="space-y-3">
           <div
             className={`grid gap-2 ${
-              compact ? "grid-cols-2 max-h-64 overflow-y-auto pr-1" : "grid-cols-2"
+              compact
+                ? "grid-cols-2 max-h-64 overflow-y-auto pr-1"
+                : "grid-cols-2 max-h-[300px] overflow-y-auto pr-1"
             }`}
           >
             {LENSES.map((lens) => {
@@ -435,13 +440,13 @@ export default function CameraControlsPanel({
                   key={lens.id}
                   type="button"
                   onClick={() => onSelectLens(lens)}
-                  className={`min-h-[60px] p-3 rounded-xl border text-left transition flex flex-col justify-between ${
+                  className={`min-h-[62px] p-2.5 sm:p-3 rounded-xl border text-left transition flex flex-col justify-between ${
                     isSelected
                       ? "border-amber-500 bg-amber-500/12 text-[#fcf9f2]"
                       : "border-[#3b3026] hover:border-[#634e3e] bg-[#161210] text-zinc-300"
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-2 w-full">
+                  <div className="flex items-center justify-between gap-1.5 w-full">
                     <span className="text-xs font-semibold truncate">
                       {lens.vietnameseName}
                     </span>
@@ -454,10 +459,43 @@ export default function CameraControlsPanel({
             })}
           </div>
 
-          <p className="text-xs text-zinc-400 leading-relaxed pt-1 border-t border-[#3b3026]/80">
-            <span className="text-amber-400 font-medium">{selectedLens.name}:</span>{" "}
-            {selectedLens.description}
-          </p>
+          <div className="bg-[#14100e] border border-[#3b3026] rounded-xl p-3 space-y-2">
+            <div className="grid grid-cols-4 gap-1.5 text-center font-mono">
+              <div className="bg-[#1c1613] rounded-lg py-1.5 px-1 border border-[#3b3026]/60">
+                <span className="block text-[9px] text-zinc-500 uppercase">Tiêu cự</span>
+                <span className="text-[11px] font-semibold text-amber-300 tabular-nums">
+                  {selectedLens.focalMm}mm
+                </span>
+              </div>
+              <div className="bg-[#1c1613] rounded-lg py-1.5 px-1 border border-[#3b3026]/60">
+                <span className="block text-[9px] text-zinc-500 uppercase">Khẩu max</span>
+                <span className="text-[11px] font-semibold text-amber-300 tabular-nums">
+                  f/{selectedLens.nativeAperture.toFixed(1)}
+                </span>
+              </div>
+              <div className="bg-[#1c1613] rounded-lg py-1.5 px-1 border border-[#3b3026]/60">
+                <span className="block text-[9px] text-zinc-500 uppercase">Góc nhìn</span>
+                <span className="text-[11px] font-semibold text-[#f4ebd0] tabular-nums">
+                  {selectedLens.fovDegrees}°
+                </span>
+              </div>
+              <div className="bg-[#1c1613] rounded-lg py-1.5 px-1 border border-[#3b3026]/60">
+                <span className="block text-[9px] text-zinc-500 uppercase">Méo hình</span>
+                <span className="text-[11px] font-semibold text-[#f4ebd0] tabular-nums">
+                  {selectedLens.distortion === 0
+                    ? "0%"
+                    : `${selectedLens.distortion > 0 ? "+" : ""}${Math.round(
+                        selectedLens.distortion * 100
+                      )}%`}
+                </span>
+              </div>
+            </div>
+
+            <p className="text-xs text-zinc-400 leading-relaxed pt-1">
+              <span className="text-amber-400 font-medium">{selectedLens.name}:</span>{" "}
+              {selectedLens.description}
+            </p>
+          </div>
         </div>
       )}
 

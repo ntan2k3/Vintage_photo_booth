@@ -42,7 +42,9 @@ export default function App() {
   const [selectedLayout, setSelectedLayout] = useState<FrameLayout>(LAYOUTS[0]);
   const [selectedFrameSize, setSelectedFrameSize] = useState<FrameSizeOption>(FRAME_SIZES[0]);
   const [selectedFilter, setSelectedFilter] = useState<FilmFilter>(FILTERS[1]); // Kodak Portra 400
-  const [selectedLens, setSelectedLens] = useState<LensPreset>(LENSES[0]); // 35mm Classic Prime
+  const [selectedLens, setSelectedLens] = useState<LensPreset>(
+    () => LENSES.find((l) => l.id === "35mm") || LENSES[0]
+  );
   const [cameraSettings, setCameraSettings] = useState<CameraSettings>(DEFAULT_CAMERA_SETTINGS);
   const [colorGrading, setColorGrading] = useState<ColorGrading>(DEFAULT_COLOR_GRADING);
 
@@ -147,33 +149,57 @@ export default function App() {
 
   // --- MAIN RETRO PHOTO BOOTH VIEW ---
   return (
-    <div className="min-h-screen bg-[#1c1613] text-[#ebdcb9] flex flex-col items-center justify-between p-4 md:p-8 relative retro-grain">
+    <div className="min-h-screen bg-[#1c1613] text-[#ebdcb9] flex flex-col items-center justify-between p-3 sm:p-4 md:p-8 relative retro-grain">
       {/* Sound toggle */}
-      <div className="absolute top-4 right-4 flex items-center gap-3 z-30">
+      <div className="absolute top-3 right-3 sm:top-4 sm:right-4 flex items-center gap-3 z-30">
         <button
           onClick={() => setSoundEnabled(!soundEnabled)}
-          className="p-2.5 bg-[#2d241e] hover:bg-[#3d3128] border border-[#523e33] text-zinc-300 rounded-lg transition"
+          className="p-2 sm:p-2.5 bg-[#2d241e] hover:bg-[#3d3128] border border-[#523e33] text-zinc-300 rounded-lg transition"
           title={soundEnabled ? "Tắt Âm Click Shutter" : "Bật Âm Click Shutter"}
         >
-          {soundEnabled ? <Volume2 className="w-4.5 h-4.5" /> : <VolumeX className="w-4.5 h-4.5" />}
+          {soundEnabled ? <Volume2 className="w-4 h-4 sm:w-4.5 sm:h-4.5" /> : <VolumeX className="w-4 h-4 sm:w-4.5 sm:h-4.5" />}
         </button>
       </div>
 
       {/* Header */}
-      <header className="text-center max-w-2xl mx-auto my-4">
-        <p className="text-xs font-mono text-[#d4af37] tracking-widest uppercase mb-2">
+      <header
+        className={`text-center max-w-2xl mx-auto ${
+          step === "kiosk" ? "my-3 sm:my-4" : "my-1.5 sm:my-4"
+        }`}
+      >
+        <p
+          className={`text-[10px] sm:text-xs font-mono text-[#d4af37] tracking-widest uppercase mb-1 sm:mb-2 ${
+            step === "kiosk" ? "block" : "hidden sm:block"
+          }`}
+        >
           Phòng Tráng Phim Cổ Điển · Analog &amp; Lightroom Booth
         </p>
-        <h1 className="text-3xl md:text-5xl font-playfair font-bold tracking-tight text-[#f4ebd0] mb-2 leading-none">
+        <h1
+          className={`font-playfair font-bold tracking-tight text-[#f4ebd0] leading-none ${
+            step === "kiosk"
+              ? "text-2xl sm:text-3xl md:text-5xl mb-2"
+              : "text-xl sm:text-3xl md:text-5xl mb-1 sm:mb-2"
+          }`}
+        >
           VINTAGE PHOTO BOOTH
         </h1>
-        <p className="text-xs md:text-sm text-[#a68973] font-sans max-w-lg mx-auto leading-relaxed">
+        <p
+          className={`text-xs md:text-sm text-[#a68973] font-sans max-w-lg mx-auto leading-relaxed ${
+            step === "kiosk" ? "block" : "hidden sm:block"
+          }`}
+        >
           Chọn bố cục và khổ ảnh, gắn ống kính, chỉnh màu chuyên sâu như Lightroom, tinh chỉnh màn trập, khẩu độ, ISO và xuất ảnh lấy ngay.
         </p>
       </header>
 
       {/* Main interactive compartment */}
-      <main className="flex-1 w-full max-w-6xl flex flex-col items-center justify-center my-6">
+      <main
+        className={`flex-1 w-full max-w-6xl flex flex-col items-center ${
+          step === "kiosk"
+            ? "justify-center my-4 sm:my-6"
+            : "justify-start lg:justify-center my-2 sm:my-4 lg:my-6"
+        }`}
+      >
         {step === "kiosk" ? (
           /* ================= STEP 1: CONFIGURATION KIOSK ================= */
           <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
@@ -399,20 +425,35 @@ export default function App() {
           />
         ) : (
           /* ================= STEP 3: CUSTOMIZE LABEL, LIGHTROOM, SIZE & SHARE ================= */
-          <div className="w-full flex flex-col lg:flex-row gap-8 items-start justify-center">
-            {/* Visualizer Frame Preview */}
-            <div className="flex-1 max-w-md w-full bg-[#231d19] border border-[#3b3026] p-4 rounded-2xl shadow-xl flex items-center justify-center lg:sticky lg:top-6">
+          <div className="w-full flex flex-col lg:flex-row gap-4 lg:gap-8 items-start justify-center">
+            {/* Visualizer Frame Preview — Sticky on mobile so edits below show live immediately */}
+            <div className="w-full lg:flex-1 lg:max-w-md bg-[#231d19]/95 backdrop-blur-md border border-[#3b3026] p-2.5 sm:p-4 rounded-2xl shadow-[0_14px_34px_rgba(0,0,0,0.6)] flex flex-col items-center justify-center sticky top-2 z-30 lg:top-6">
+              <div className="w-full flex items-center justify-between text-[10px] font-mono text-zinc-400 px-1 mb-1 lg:hidden">
+                <span className="text-amber-400 uppercase tracking-wider">Xem trước trực tiếp</span>
+                <span className="tabular-nums">
+                  {isCompiling ? "Đang cập nhật..." : selectedFrameSize.ratioLabel}
+                </span>
+              </div>
+
               {isCompiling && !finalImage ? (
-                <div className="w-full aspect-[1/1.2] flex flex-col items-center justify-center text-center gap-3">
+                <div className="w-full h-[26vh] lg:h-auto lg:aspect-[1/1.2] flex flex-col items-center justify-center text-center gap-3">
                   <RefreshCw className="w-8 h-8 animate-spin text-amber-500" />
                   <p className="text-xs font-mono text-zinc-400">Đang rọi màu phim và lồng ghép...</p>
                 </div>
               ) : (
-                <VintageShowcase
-                  imageSrc={finalImage}
-                  layout={selectedLayout}
-                  frameSize={selectedFrameSize}
-                />
+                <div className="relative w-full flex justify-center">
+                  <VintageShowcase
+                    imageSrc={finalImage}
+                    layout={selectedLayout}
+                    frameSize={selectedFrameSize}
+                  />
+                  {isCompiling && finalImage && (
+                    <div className="absolute top-2 right-2 px-2 py-1 rounded-md bg-black/75 border border-amber-500/40 text-[10px] font-mono text-amber-300 flex items-center gap-1 pointer-events-none">
+                      <RefreshCw className="w-3 h-3 animate-spin" />
+                      <span className="hidden sm:inline">Đang xử lý...</span>
+                    </div>
+                  )}
+                </div>
               )}
             </div>
 

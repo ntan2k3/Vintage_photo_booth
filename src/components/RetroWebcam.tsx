@@ -554,12 +554,12 @@ export default function RetroWebcam({
   const exifSummary = getCameraExifSummary(lens, cameraSettings);
 
   return (
-    <div className="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      {/* LEFT / PRIMARY VIEWFINDER COLUMN */}
-      <div className="lg:col-span-7 flex flex-col items-center w-full bg-[#231d19] border border-[#3b3026] rounded-2xl p-5 md:p-6 shadow-[0_20px_50px_rgba(0,0,0,0.65)] relative overflow-hidden">
+    <div className="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start">
+      {/* 1. PRIMARY STICKY VIEWFINDER + CAPTURE BAR (Pinned at top on mobile while tuning controls below) */}
+      <div className="lg:col-span-7 flex flex-col items-center w-full bg-[#231d19]/95 backdrop-blur-md border border-[#3b3026] rounded-2xl p-3.5 sm:p-5 md:p-6 shadow-[0_20px_50px_rgba(0,0,0,0.65)] sticky top-2 z-30 lg:static overflow-hidden">
         {/* Clean Top Viewfinder Metadata Strip */}
-        <div className="w-full flex items-center justify-between gap-3 mb-3 text-xs font-mono text-zinc-400">
-          <div className="flex items-center gap-2">
+        <div className="w-full flex items-center justify-between gap-3 mb-2 sm:mb-3 text-[11px] sm:text-xs font-mono text-zinc-400">
+          <div className="flex items-center gap-2 shrink-0">
             <span
               className={`w-2 h-2 rounded-full ${
                 isCameraActive ? "bg-red-500 animate-pulse" : "bg-zinc-600"
@@ -571,7 +571,7 @@ export default function RetroWebcam({
         </div>
 
         {/* Main retro cabinet viewport wrapper */}
-        <div className="w-full relative aspect-[4/3] bg-[#14100e] border-4 border-[#1a1410] rounded-xl overflow-hidden shadow-[inset_0_4px_12px_rgba(0,0,0,0.9)] flex flex-col justify-center items-center">
+        <div className="w-full relative aspect-[16/10] sm:aspect-[4/3] max-h-[28vh] sm:max-h-[36vh] lg:max-h-none bg-[#14100e] border-4 border-[#1a1410] rounded-xl overflow-hidden shadow-[inset_0_4px_12px_rgba(0,0,0,0.9)] flex flex-col justify-center items-center">
           {/* Flash overlay screen */}
           {showFlash && (
             <div className="absolute inset-0 bg-white z-50 shutter-flash pointer-events-none" />
@@ -597,6 +597,14 @@ export default function RetroWebcam({
           {/* Live Optical Previews (only when camera is active) */}
           {isCameraActive && !streamError && (
             <>
+              {/* Optical lens multi-coating cast */}
+              {lens.coatingTint && (
+                <div
+                  className="absolute inset-0 pointer-events-none z-10"
+                  style={{ backgroundColor: lens.coatingTint, mixBlendMode: "soft-light" }}
+                />
+              )}
+
               {/* Film color split-tone & matte shadow fade overlay */}
               {filter.tintColor && (
                 <div
@@ -824,135 +832,51 @@ export default function RetroWebcam({
         )}
 
         {/* Capture trigger actions */}
-        <div className="w-full mt-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div className="w-full mt-3 sm:mt-5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 sm:gap-3">
           <div className="flex items-center gap-2">
             {devices.length > 1 && !capturing && (
               <button
                 onClick={switchCamera}
-                className="p-3 bg-[#332720] border border-[#523e33] hover:border-[#845e41] text-zinc-300 rounded-xl transition"
+                className="p-2.5 sm:p-3 bg-[#332720] border border-[#523e33] hover:border-[#845e41] text-zinc-300 rounded-xl transition"
                 title="Đổi Camera"
               >
-                <RefreshCw className="w-5 h-5" />
+                <RefreshCw className="w-4 h-4 sm:w-5 sm:h-5" />
               </button>
             )}
-            <span className="text-xs font-mono text-zinc-400 whitespace-nowrap">
+            <span className="text-[11px] sm:text-xs font-mono text-zinc-400 whitespace-nowrap">
               {layout.vietnameseName} · {layout.photoSlots} ảnh
             </span>
           </div>
 
-          <button
-            onClick={triggerCaptureSession}
-            disabled={capturing || !isCameraActive}
-            className="relative px-7 py-3.5 bg-gradient-to-b from-[#e5c158] to-[#967009] border-2 border-[#5a4303] text-[#1c1402] font-space-grotesk font-bold text-base tracking-wider rounded-xl shadow-[0_4px_0_#4c3802,0_8px_16px_rgba(0,0,0,0.4)] hover:brightness-110 active:translate-y-0.5 transition-all disabled:opacity-50 disabled:pointer-events-none flex items-center gap-2 whitespace-nowrap"
-          >
-            <Sparkles className="w-4 h-4 text-[#3a2c00]" />
-            <span>{capturing ? "ĐANG CHỤP..." : "BẮT ĐẦU CHỤP ẢNH"}</span>
-          </button>
-
-          <button
-            onClick={onCancel}
-            disabled={capturing}
-            className="px-4 py-2.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white rounded-xl text-sm font-sans transition whitespace-nowrap"
-          >
-            Quay lại
-          </button>
-        </div>
-
-        {/* Alternative Drag & Drop File Upload Section */}
-        {!capturing && (
-          <div className="w-full mt-5 pt-5 border-t border-[#3b3026]">
-            <div className="flex items-center justify-between mb-2.5">
-              <h4 className="text-xs font-mono text-zinc-400 uppercase tracking-wider flex items-center gap-2">
-                <Upload className="w-3.5 h-3.5 text-amber-500" /> Hoặc tải ảnh từ thiết bị
-              </h4>
-              {uploadedFiles.length > 0 && (
-                <button
-                  onClick={clearUploadedFiles}
-                  className="text-xs text-red-400 hover:text-red-300 flex items-center gap-1 transition"
-                >
-                  <Trash2 className="w-3.5 h-3.5" /> Xóa ảnh đã chọn
-                </button>
-              )}
-            </div>
-
-            <div
-              onDragOver={handleDragOver}
-              onDragLeave={handleDragLeave}
-              onDrop={handleDrop}
-              onClick={() => document.getElementById("vintage-file-input")?.click()}
-              className={`w-full py-4 px-4 border-2 border-dashed rounded-xl cursor-pointer transition text-center ${
-                isDragging
-                  ? "border-[#d4af37] bg-[#d4af37]/5"
-                  : uploadedFiles.length > 0
-                  ? "border-zinc-700 bg-zinc-900/20"
-                  : "border-[#4e3c2f] bg-zinc-950/20 hover:border-[#6e5543]"
-              }`}
+          <div className="flex items-center gap-2 ml-auto">
+            <button
+              onClick={onCancel}
+              disabled={capturing}
+              className="px-3 sm:px-4 py-2.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white rounded-xl text-xs sm:text-sm font-sans transition whitespace-nowrap"
             >
-              <input
-                id="vintage-file-input"
-                type="file"
-                accept="image/*"
-                multiple
-                className="hidden"
-                onChange={handleFileInput}
-              />
+              Quay lại
+            </button>
 
-              {uploadedFiles.length === 0 ? (
-                <p className="text-xs text-zinc-400 font-sans">
-                  Kéo thả ảnh hoặc <span className="text-[#d4af37] hover:underline">chọn tập tin</span> ({layout.photoSlots} ảnh)
-                </p>
-              ) : (
-                <div className="flex flex-col items-center gap-2.5">
-                  <div className="flex items-center gap-1.5 flex-wrap justify-center">
-                    {uploadedFiles.map((src, idx) => (
-                      <div
-                        key={idx}
-                        className="w-12 h-12 rounded-lg overflow-hidden border-2 border-[#d4af37] shadow-md relative"
-                      >
-                        <img src={src} alt="Uploaded preview" className="w-full h-full object-cover" />
-                        <span className="absolute top-0 right-0 bg-black/80 rounded-bl text-[8px] font-mono text-white px-1">
-                          {idx + 1}
-                        </span>
-                      </div>
-                    ))}
-                    {Array.from({ length: Math.max(0, layout.photoSlots - uploadedFiles.length) }).map(
-                      (_, idx) => (
-                        <div
-                          key={idx}
-                          className="w-12 h-12 rounded-lg border-2 border-dashed border-zinc-700 bg-zinc-950 flex items-center justify-center text-[10px] text-zinc-600 font-mono"
-                        >
-                          +{idx + 1}
-                        </div>
-                      )
-                    )}
-                  </div>
-                  <p className="text-xs text-zinc-300 font-sans flex items-center gap-1.5">
-                    {uploadedFiles.length >= layout.photoSlots ? (
-                      <>
-                        <CheckCircle className="w-4 h-4 text-green-500" />
-                        <span className="text-green-400 font-medium">Đang xử lý ảnh phim...</span>
-                      </>
-                    ) : (
-                      <span>
-                        Đã chọn {uploadedFiles.length}/{layout.photoSlots} ảnh
-                      </span>
-                    )}
-                  </p>
-                </div>
-              )}
-            </div>
+            <button
+              onClick={triggerCaptureSession}
+              disabled={capturing || !isCameraActive}
+              className="relative px-4 sm:px-6 py-2.5 sm:py-3 bg-gradient-to-b from-[#e5c158] to-[#967009] border-2 border-[#5a4303] text-[#1c1402] font-space-grotesk font-bold text-xs sm:text-sm tracking-wider rounded-xl shadow-[0_3px_0_#4c3802,0_6px_14px_rgba(0,0,0,0.4)] hover:brightness-110 active:translate-y-0.5 transition-all disabled:opacity-50 disabled:pointer-events-none flex items-center gap-1.5 whitespace-nowrap"
+            >
+              <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#3a2c00]" />
+              <span>{capturing ? "ĐANG CHỤP..." : "CHỤP ẢNH"}</span>
+            </button>
           </div>
-        )}
+        </div>
       </div>
 
-      {/* RIGHT / LIVE CAMERA DIALS, LENS & PRESET PANEL */}
-      <div className="lg:col-span-5 w-full bg-[#231d19] border border-[#3b3026] rounded-2xl p-5 md:p-6 shadow-xl">
+      {/* 2. RIGHT / LIVE CAMERA DIALS, LENS & PRESET PANEL */}
+      <div className="lg:col-span-5 lg:col-start-8 lg:row-start-1 lg:row-span-2 w-full bg-[#231d19] border border-[#3b3026] rounded-2xl p-4 sm:p-5 md:p-6 shadow-xl">
         <div className="mb-4 pb-3 border-b border-[#3b3026]">
           <h2 className="text-base font-space-grotesk font-bold text-[#f4ebd0] tracking-tight">
             Tinh Chỉnh Trực Tiếp
           </h2>
           <p className="text-xs text-zinc-400 mt-0.5">
-            Đổi preset màu, kiểu ống kính và thông số phơi sáng ngay trên khung ngắm.
+            Đổi preset màu, thông số ống kính và phơi sáng ngay trên khung ngắm.
           </p>
         </div>
 
@@ -968,6 +892,92 @@ export default function RetroWebcam({
           compact
         />
       </div>
+
+      {/* 3. ALTERNATIVE FILE UPLOAD SECTION (Placed cleanly below viewfinder on desktop, below controls on mobile) */}
+      {!capturing && (
+        <div className="lg:col-span-7 w-full bg-[#231d19] border border-[#3b3026] rounded-2xl p-4 sm:p-5 shadow-xl">
+          <div className="flex items-center justify-between mb-2.5">
+            <h4 className="text-xs font-mono text-zinc-400 uppercase tracking-wider flex items-center gap-2">
+              <Upload className="w-3.5 h-3.5 text-amber-500" /> Hoặc tải ảnh từ thiết bị
+            </h4>
+            {uploadedFiles.length > 0 && (
+              <button
+                onClick={clearUploadedFiles}
+                className="text-xs text-red-400 hover:text-red-300 flex items-center gap-1 transition"
+              >
+                <Trash2 className="w-3.5 h-3.5" /> Xóa ảnh đã chọn
+              </button>
+            )}
+          </div>
+
+          <div
+            onDragOver={handleDragOver}
+            onDragLeave={handleDragLeave}
+            onDrop={handleDrop}
+            onClick={() => document.getElementById("vintage-file-input")?.click()}
+            className={`w-full py-4 px-4 border-2 border-dashed rounded-xl cursor-pointer transition text-center ${
+              isDragging
+                ? "border-[#d4af37] bg-[#d4af37]/5"
+                : uploadedFiles.length > 0
+                ? "border-zinc-700 bg-zinc-900/20"
+                : "border-[#4e3c2f] bg-zinc-950/20 hover:border-[#6e5543]"
+            }`}
+          >
+            <input
+              id="vintage-file-input"
+              type="file"
+              accept="image/*"
+              multiple
+              className="hidden"
+              onChange={handleFileInput}
+            />
+
+            {uploadedFiles.length === 0 ? (
+              <p className="text-xs text-zinc-400 font-sans">
+                Kéo thả ảnh hoặc <span className="text-[#d4af37] hover:underline">chọn tập tin</span> ({layout.photoSlots} ảnh)
+              </p>
+            ) : (
+              <div className="flex flex-col items-center gap-2.5">
+                <div className="flex items-center gap-1.5 flex-wrap justify-center">
+                  {uploadedFiles.map((src, idx) => (
+                    <div
+                      key={idx}
+                      className="w-12 h-12 rounded-lg overflow-hidden border-2 border-[#d4af37] shadow-md relative"
+                    >
+                      <img src={src} alt="Uploaded preview" className="w-full h-full object-cover" />
+                      <span className="absolute top-0 right-0 bg-black/80 rounded-bl text-[8px] font-mono text-white px-1">
+                        {idx + 1}
+                      </span>
+                    </div>
+                  ))}
+                  {Array.from({ length: Math.max(0, layout.photoSlots - uploadedFiles.length) }).map(
+                    (_, idx) => (
+                      <div
+                        key={idx}
+                        className="w-12 h-12 rounded-lg border-2 border-dashed border-zinc-700 bg-zinc-950 flex items-center justify-center text-[10px] text-zinc-600 font-mono"
+                      >
+                        +{idx + 1}
+                      </div>
+                    )
+                  )}
+                </div>
+                <p className="text-xs text-zinc-300 font-sans flex items-center gap-1.5">
+                  {uploadedFiles.length >= layout.photoSlots ? (
+                    <>
+                      <CheckCircle className="w-4 h-4 text-green-500" />
+                      <span className="text-green-400 font-medium">Đang xử lý ảnh phim...</span>
+                    </>
+                  ) : (
+                    <span>
+                      Đã chọn {uploadedFiles.length}/{layout.photoSlots} ảnh
+                    </span>
+                  )}
+                </p>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
