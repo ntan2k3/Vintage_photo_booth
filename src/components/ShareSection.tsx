@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   Printer,
   Download,
@@ -52,24 +52,37 @@ function buildDownloadFilename(): string {
 }
 
 /**
- * Kiểm tra xem trình duyệt hiện tại có nằm trong ứng dụng di động nhúng (Zalo, Facebook, Messenger, Instagram, TikTok) hay thiết bị iOS không.
- * @returns Đối tượng cho biết thiết bị có phải iOS hoặc trình duyệt nhúng trong app
+ * Nhận diện môi trường thiết bị và trình duyệt hiện tại (iOS, Android, trình duyệt nhúng trong app, hoặc iframe) để chọn cơ chế lưu ảnh phù hợp nhất.
+ * @returns Các cờ nhận diện môi trường trình duyệt
  * Created by: ntan - 06/12/2026
  */
-function detectMobileEnvironment(): { isIOS: boolean; isInAppBrowser: boolean } {
-  if (typeof navigator === "undefined") {
-    return { isIOS: false, isInAppBrowser: false };
+function detectEnvironment(): {
+  isIOS: boolean;
+  isAndroid: boolean;
+  isInAppBrowser: boolean;
+  isInIframe: boolean;
+} {
+  if (typeof navigator === "undefined" || typeof window === "undefined") {
+    return { isIOS: false, isAndroid: false, isInAppBrowser: false, isInIframe: false };
   }
   const ua = navigator.userAgent || "";
   const isIOS =
     /iPad|iPhone|iPod/.test(ua) ||
     (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  const isInAppBrowser = /Zalo|FBAN|FBAV|Instagram|Line|MicroMessenger|TikTok/i.test(ua);
-  return { isIOS, isInAppBrowser };
+  const isAndroid = /Android/i.test(ua);
+  const isInAppBrowser =
+    /Zalo|FBAN|FBAV|FB_IAB|Instagram|Line|MicroMessenger|TikTok|Telegram|GSA/i.test(ua);
+  let isInIframe = false;
+  try {
+    isInIframe = window.self !== window.top;
+  } catch {
+    isInIframe = true;
+  }
+  return { isIOS, isAndroid, isInAppBrowser, isInIframe };
 }
 
 /**
- * Component xuất ảnh, hỗ trợ tải tệp Blob trên mọi trình duyệt, lưu trực tiếp vào Thư viện ảnh di động qua Web Share API, chạm giữ để lưu và in ảnh không cần backend.
+ * Component xuất ảnh thuần phía trình duyệt, hỗ trợ tải tệp trực tiếp qua thẻ neo Blob URL, lưu vào Thư viện ảnh di động qua Web Share API, chạm giữ để lưu và in ảnh.
  * @param props Chứa ảnh thành phẩm finalImage và hàm đặt lại phiên chụp onReset
  * Created by: ntan - 06/12/2026
  */
@@ -80,23 +93,28 @@ export default function ShareSection({ finalImage, onReset }: ShareSectionProps)
   const [downloadFeedback, setDownloadFeedback] = useState<string | null>(null);
   const [isMobilePreviewOpen, setIsMobilePreviewOpen] = useState<boolean>(false);
 
+  const downloadFilename = useMemo(() => buildDownloadFilename(), [finalImage]);
+
   useEffect(() => {
     if (!finalImage) {
       setBlobUrl("");
       setImageBlob(null);
+      setCanNativeFileShare(false);
       return;
     }
 
-    let activeUrl = "";
+    let createdUrl = "";
     try {
       const blob = dataUrlToBlob(finalImage);
-      activeUrl = URL.createObjectURL(blob);
+      createdUrl = URL.createObjectURL(blob);
       setImageBlob(blob);
-      setBlobUrl(activeUrl);
+      setBlobUrl(createdUrl);
 
       if (typeof navigator !== "undefined" && typeof navigator.canShare === "function") {
         try {
-          const testFile = new File([blob], "vintage-photobooth.png", { type: blob.type || "image/png" });
+          const testFile = new File([blob], "vintage-photobooth.png", {
+            type: blob.type || "image/png",
+          });
           setCanNativeFileShare(navigator.canShare({ files: [testFile] }));
         } catch {
           setCanNativeFileShare(false);
@@ -108,8 +126,10 @@ export default function ShareSection({ finalImage, onReset }: ShareSectionProps)
     }
 
     return () => {
-      if (activeUrl && activeUrl.startsWith("blob:")) {
-        URL.revokeObjectURL(activeUrl);
+      if (createdUrl && createdUrl.startsWith("blob:")) {
+        setTimeout(() => {
+          URL.revokeObjectURL(createdUrl);
+        }, 15000);
       }
     };
   }, [finalImage]);
@@ -123,7 +143,7 @@ export default function ShareSection({ finalImage, onReset }: ShareSectionProps)
     setDownloadFeedback(message);
     setTimeout(() => {
       setDownloadFeedback((prev) => (prev === message ? null : prev));
-    }, 4500);
+    }, 5500);
   };
 
   /**
@@ -169,68 +189,119 @@ export default function ShareSection({ finalImage, onReset }: ShareSectionProps)
   };
 
   /**
-   * Tải ảnh thành phẩm về thiết bị dưới dạng tệp PNG thông qua Blob URL; tự động mở chế độ chạm-giữ trên trình duyệt nhúng di động nếu bị chặn tải tệp.
+   * Xử lý sự kiện nhấn trực tiếp lên thẻ liên kết tải ảnh: ưu tiên Web Share API trên iOS (để lưu thẳng vào Ảnh), mở hộp xem ảnh chạm-giữ trong app nhúng, hoặc giữ nguyên hành vi tải Blob mặc định trên Android/máy tính.
+   * @param e Sự kiện click chuột/chạm của thẻ neo tải xuống
    * Created by: ntan - 06/12/2026
    */
-  const handleDownload = async () => {
-    if (!finalImage) return;
-    const filename = buildDownloadFilename();
-    const { isIOS, isInAppBrowser } = detectMobileEnvironment();
-
-    if (isInAppBrowser) {
-      setIsMobilePreviewOpen(true);
-      showTemporaryFeedback("Hãy chạm giữ trực tiếp vào ảnh và chọn 'Lưu ảnh' (Save Image).");
+  const handleDownloadClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (!finalImage) {
+      e.preventDefault();
       return;
     }
 
-    const downloadHref = blobUrl || finalImage;
-    const link = document.createElement("a");
-    link.href = downloadHref;
-    link.download = filename;
-    link.rel = "noopener";
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    const { isIOS, isInAppBrowser, isInIframe } = detectEnvironment();
+    const isIOSThirdPartyBrowser =
+      isIOS && typeof navigator !== "undefined" && /CriOS|FxiOS|EdgiOS|OPiOS/i.test(navigator.userAgent);
 
-    if (isIOS) {
+    // 1. Trình duyệt nhúng (Zalo, Messenger, Facebook, TikTok...) hoặc Chrome/Firefox trên iOS chặn thẻ a[download]
+    if (isInAppBrowser || isIOSThirdPartyBrowser) {
+      e.preventDefault();
+      if (canNativeFileShare && imageBlob && typeof navigator.share === "function") {
+        const file = new File([imageBlob], downloadFilename, {
+          type: imageBlob.type || "image/png",
+        });
+        navigator
+          .share({
+            files: [file],
+            title: "Vintage Photo Booth",
+          })
+          .then(() => showTemporaryFeedback("Đã mở bảng chia sẻ để lưu vào Thư viện Ảnh!"))
+          .catch((err: unknown) => {
+            if (err instanceof Error && err.name === "AbortError") return;
+            setIsMobilePreviewOpen(true);
+            showTemporaryFeedback("Hãy chạm giữ trực tiếp vào ảnh và chọn 'Lưu vào Ảnh'.");
+          });
+        return;
+      }
+      setIsMobilePreviewOpen(true);
+      showTemporaryFeedback("Hãy chạm giữ trực tiếp vào ảnh 2 giây để chọn 'Lưu vào Ảnh'.");
+      return;
+    }
+
+    // 2. Trên iPhone/iPad Safari: gọi Web Share API đồng bộ trong user gesture để lưu thẳng vào Camera Roll
+    if (isIOS && canNativeFileShare && imageBlob && typeof navigator.share === "function") {
+      e.preventDefault();
+      const file = new File([imageBlob], downloadFilename, {
+        type: imageBlob.type || "image/png",
+      });
+      navigator
+        .share({
+          files: [file],
+          title: "Vintage Photo Booth",
+        })
+        .then(() => showTemporaryFeedback("Chọn 'Lưu hình ảnh (Save Image)' để lưu vào Ảnh!"))
+        .catch((err: unknown) => {
+          if (err instanceof Error && err.name === "AbortError") return;
+          setIsMobilePreviewOpen(true);
+          showTemporaryFeedback("Bạn có thể chạm giữ trực tiếp vào ảnh để Lưu vào Ảnh.");
+        });
+      return;
+    }
+
+    // 3. Nếu trên iOS cũ không hỗ trợ Web Share files -> mở lightbox chạm giữ để lưu chắc chắn
+    if (isIOS && !canNativeFileShare) {
+      e.preventDefault();
+      setIsMobilePreviewOpen(true);
+      showTemporaryFeedback("Trên iPhone, hãy chạm giữ ảnh 2 giây rồi chọn 'Lưu vào Ảnh'.");
+      return;
+    }
+
+    // 4. Desktop & Android Chrome: để trình duyệt thực thi <a href={blobUrl} download={filename}> tự nhiên
+    if (isInIframe) {
       showTemporaryFeedback(
-        "Đã gửi lệnh tải! Trên iPhone bạn cũng có thể bấm 'Lưu Vào Ảnh' hoặc chạm giữ ảnh để lưu vào Thư viện."
+        "Đang tải ảnh về máy. Nếu trình duyệt xem trước chặn tải tự động, hãy bấm 'Mở Ảnh Lớn' để lưu trực tiếp."
       );
     } else {
-      showTemporaryFeedback("Đã bắt đầu tải ảnh về máy!");
+      showTemporaryFeedback("Đang tải tệp ảnh PNG về thiết bị của bạn...");
     }
   };
 
   /**
-   * Gọi Web Share API của hệ điều hành di động (iOS/Android) để người dùng lưu thẳng vào Thư viện Ảnh hoặc gửi qua ứng dụng khác.
+   * Gọi Web Share API đồng bộ trong thao tác chạm để lưu trực tiếp vào Thư viện Ảnh trên điện thoại hoặc gửi qua ứng dụng khác.
    * Created by: ntan - 06/12/2026
    */
-  const handleNativeSaveOrShare = async () => {
+  const handleNativeSaveOrShare = () => {
     if (!finalImage) return;
     const blob = imageBlob || dataUrlToBlob(finalImage);
-    const filename = buildDownloadFilename();
 
     if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
       try {
-        const file = new File([blob], filename, { type: blob.type || "image/png" });
+        const file = new File([blob], downloadFilename, {
+          type: blob.type || "image/png",
+        });
         if (!navigator.canShare || navigator.canShare({ files: [file] })) {
-          await navigator.share({
-            files: [file],
-            title: "Vintage Photo Booth",
-            text: "Ảnh chụp từ Vintage Photo Booth",
-          });
-          showTemporaryFeedback("Đã mở bảng chia sẻ & lưu vào Thư viện Ảnh!");
+          navigator
+            .share({
+              files: [file],
+              title: "Vintage Photo Booth",
+              text: "Ảnh chụp từ Vintage Photo Booth",
+            })
+            .then(() => showTemporaryFeedback("Đã mở bảng chia sẻ & lưu vào Thư viện Ảnh!"))
+            .catch((err: unknown) => {
+              if (err instanceof Error && err.name === "AbortError") return;
+              setIsMobilePreviewOpen(true);
+            });
           return;
         }
-      } catch (err: unknown) {
-        if (err instanceof Error && err.name === "AbortError") {
-          return;
-        }
+      } catch {
+        // Fallback below
       }
     }
 
     setIsMobilePreviewOpen(true);
   };
+
+  const activeDownloadHref = blobUrl || finalImage;
 
   return (
     <div className="w-full bg-[#fdfaf2] border-2 border-[#e6dcce] rounded-2xl p-6 shadow-xl text-[#2d241e] relative paper-texture">
@@ -242,16 +313,17 @@ export default function ShareSection({ finalImage, onReset }: ShareSectionProps)
       </h3>
 
       <div className="space-y-4">
-        {/* Primary Desktop + Android + iOS File Download */}
+        {/* Native anchor tag download for maximum browser compatibility */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <button
-            type="button"
-            onClick={handleDownload}
-            className="flex items-center justify-center gap-2 py-3.5 px-4 bg-[#634832] hover:bg-[#78573c] text-amber-50 rounded-xl font-sans font-semibold shadow-md transition active:scale-[0.99]"
+          <a
+            href={activeDownloadHref}
+            download={downloadFilename}
+            onClick={handleDownloadClick}
+            className="flex items-center justify-center gap-2 py-3.5 px-4 bg-[#634832] hover:bg-[#78573c] text-amber-50 rounded-xl font-sans font-semibold shadow-md transition active:scale-[0.99] no-underline cursor-pointer"
           >
             <Download className="w-4 h-4" />
             <span>Tải Ảnh Về Máy</span>
-          </button>
+          </a>
 
           <button
             type="button"
@@ -292,14 +364,14 @@ export default function ShareSection({ finalImage, onReset }: ShareSectionProps)
               }`}
             >
               <Maximize2 className="w-3.5 h-3.5" />
-              <span>Mở Ảnh Lớn Để Chạm Giữ Lưu</span>
+              <span>Mở Ảnh Lớn (Chạm Giữ Lưu)</span>
             </button>
           </div>
 
           <p className="text-[11px] text-zinc-600 leading-relaxed">
-            Mẹo cho iPhone &amp; Zalo/Messenger: Nếu trình duyệt chặn nút tải trực tiếp, hãy bấm{" "}
-            <strong className="text-[#634832]">Mở Ảnh Lớn</strong> rồi chạm giữ vào ảnh 2 giây để
-            chọn <strong className="text-[#634832]">Lưu vào Ảnh (Save Image)</strong>.
+            Mẹo cho iPhone, Zalo &amp; khung xem trước: Bạn có thể bấm{" "}
+            <strong className="text-[#634832]">Mở Ảnh Lớn</strong> rồi chạm giữ vào ảnh (hoặc nhấp
+            chuột phải trên máy tính) để lưu trực tiếp ảnh gốc.
           </p>
         </div>
 
@@ -320,13 +392,13 @@ export default function ShareSection({ finalImage, onReset }: ShareSectionProps)
         </button>
       </div>
 
-      {/* Fullscreen Long-Press Save Lightbox for iOS Safari / In-App Mobile Browsers */}
+      {/* Fullscreen Long-Press Save Lightbox for iOS / In-App Mobile Browsers / Iframe */}
       {isMobilePreviewOpen && (
         <div
           className="fixed inset-0 z-50 bg-black/92 backdrop-blur-sm flex flex-col items-center justify-between p-4 sm:p-6"
           role="dialog"
           aria-modal="true"
-          aria-label="Xem ảnh lớn để lưu về điện thoại"
+          aria-label="Xem ảnh lớn để lưu về thiết bị"
         >
           <div className="w-full max-w-lg flex items-center justify-between text-amber-100">
             <span className="text-xs font-mono tracking-wider uppercase text-amber-300">
@@ -344,24 +416,25 @@ export default function ShareSection({ finalImage, onReset }: ShareSectionProps)
 
           <div className="flex-1 w-full flex items-center justify-center overflow-auto my-3">
             <img
-              src={blobUrl || finalImage}
+              src={activeDownloadHref}
               alt="Vintage Photo Booth Output"
-              className="max-h-[75vh] max-w-full w-auto object-contain rounded shadow-2xl select-auto"
+              className="max-h-[72vh] max-w-full w-auto object-contain rounded shadow-2xl select-auto"
               style={{ WebkitTouchCallout: "default" }}
             />
           </div>
 
           <div className="w-full max-w-sm flex flex-col gap-2">
-            <button
-              type="button"
-              onClick={handleDownload}
-              className="w-full py-3 px-4 bg-amber-600 hover:bg-amber-500 text-white font-space-grotesk font-bold text-sm rounded-xl flex items-center justify-center gap-2 transition"
+            <a
+              href={activeDownloadHref}
+              download={downloadFilename}
+              className="w-full py-3 px-4 bg-amber-600 hover:bg-amber-500 text-white font-space-grotesk font-bold text-sm rounded-xl flex items-center justify-center gap-2 transition no-underline"
             >
               <Download className="w-4 h-4" />
               <span>Tải File PNG Về Máy</span>
-            </button>
+            </a>
             <p className="text-[11px] text-center text-zinc-400">
-              Nếu đang dùng iPhone, chạm giữ vào bức ảnh ở trên để lưu thẳng vào Camera Roll.
+              Điện thoại: chạm giữ vào ảnh 2 giây → Lưu ảnh · Máy tính: chuột phải vào ảnh → Lưu hình
+              ảnh thành...
             </p>
           </div>
         </div>
