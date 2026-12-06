@@ -4,9 +4,7 @@ import {
   Layers,
   Volume2,
   VolumeX,
-  Download,
   Heart,
-  ArrowLeft,
   RefreshCw,
   Sliders,
   Maximize2,
@@ -36,17 +34,10 @@ import { compileRetroFrame } from "./utils/canvas";
 import { getCameraExifSummary } from "./utils/optics";
 
 /**
- * Component gốc của ứng dụng Vintage Photo Booth, quản lý luồng Kiosk -> Chụp ảnh -> Hậu kỳ và trang xem ảnh chia sẻ.
+ * Component gốc của ứng dụng Vintage Photo Booth, quản lý luồng Kiosk -> Chụp ảnh -> Hậu kỳ thuần phía trình duyệt.
  * Created by: ntan - 06/12/2026
  */
 export default function App() {
-  // --- STATE-BASED ROUTER FOR SHARE PAGE ---
-  const [isSharePage, setIsSharePage] = useState<boolean>(false);
-  const [sharedId, setSharedId] = useState<string | null>(null);
-  const [sharedImage, setSharedImage] = useState<string | null>(null);
-  const [loadingShare, setLoadingShare] = useState<boolean>(false);
-  const [shareError, setShareError] = useState<string | null>(null);
-
   // --- PHOTO BOOTH CORE STATES ---
   const [selectedLayout, setSelectedLayout] = useState<FrameLayout>(LAYOUTS[0]);
   const [selectedFrameSize, setSelectedFrameSize] = useState<FrameSizeOption>(FRAME_SIZES[0]);
@@ -70,45 +61,12 @@ export default function App() {
   const [showPostOptics, setShowPostOptics] = useState<boolean>(true);
 
   useEffect(() => {
-    const path = window.location.pathname;
-    if (path.startsWith("/share/")) {
-      const id = path.split("/share/")[1];
-      if (id) {
-        setIsSharePage(true);
-        setSharedId(id);
-        fetchSharedPhoto(id);
-      }
-    }
-
     const today = new Date();
     const dd = String(today.getDate()).padStart(2, "0");
     const mm = String(today.getMonth() + 1).padStart(2, "0");
     const yyyy = today.getFullYear();
     setDate(`${dd} / ${mm} / ${yyyy}`);
   }, []);
-
-  /**
-   * Tải dữ liệu bức ảnh đã được chia sẻ từ máy chủ theo mã định danh trên đường dẫn URL.
-   * @param id Mã chia sẻ duy nhất của bức ảnh
-   * Created by: ntan - 06/12/2026
-   */
-  const fetchSharedPhoto = async (id: string) => {
-    setLoadingShare(true);
-    setShareError(null);
-    try {
-      const res = await fetch(`/api/share/${id}`);
-      if (res.ok) {
-        const data = await res.json();
-        setSharedImage(data.image);
-      } else {
-        setShareError("Bức ảnh này không tồn tại hoặc đã hết hạn lưu trữ sau 24 giờ.");
-      }
-    } catch {
-      setShareError("Không thể kết nối tới máy chủ. Vui lòng thử lại sau.");
-    } finally {
-      setLoadingShare(false);
-    }
-  };
 
   // Trigger compilation whenever frame parameters change (debounced slightly for smooth Lightroom dragging)
   useEffect(() => {
@@ -182,91 +140,10 @@ export default function App() {
     setStep("kiosk");
   };
 
-  /**
-   * Kích hoạt tải xuống bức ảnh kỷ niệm trên trang liên kết chia sẻ.
-   * Created by: ntan - 06/12/2026
-   */
-  const handleDownloadShared = () => {
-    if (!sharedImage) return;
-    const link = document.createElement("a");
-    link.download = `shared-vintage-photo-${sharedId}.png`;
-    link.href = sharedImage;
-    link.click();
-  };
-
   const activeDimensionsLabel =
     selectedFrameSize.width > 0
       ? `${selectedFrameSize.ratioLabel} (${selectedFrameSize.width} × ${selectedFrameSize.height}px)`
       : `Mặc định (${selectedLayout.width} × ${selectedLayout.height}px)`;
-
-  // --- RENDERING SHARED PAGE ---
-  if (isSharePage) {
-    return (
-      <div className="min-h-screen bg-[#1c1613] text-[#ebdcb9] flex flex-col justify-between items-center p-4 md:p-8 retro-grain">
-        <header className="text-center max-w-xl mx-auto my-6">
-          <h1 className="text-2xl md:text-3xl font-playfair font-bold tracking-tight text-[#f4ebd0] mb-1">
-            VINTAGE PHOTO BOOTH
-          </h1>
-          <p className="text-xs font-mono uppercase tracking-widest text-[#845e41]">
-            Hồi Ức Được Gửi Từ Quá Khứ
-          </p>
-        </header>
-
-        <main className="flex-1 w-full max-w-lg flex flex-col items-center justify-center my-4">
-          {loadingShare ? (
-            <div className="text-center py-12 flex flex-col items-center gap-3">
-              <RefreshCw className="w-10 h-10 animate-spin text-amber-500" />
-              <p className="font-mono text-xs text-zinc-400">Đang tráng rọi phim từ máy chủ...</p>
-            </div>
-          ) : shareError ? (
-            <div className="bg-[#2d241e] border border-red-900/40 p-8 rounded-2xl text-center shadow-lg">
-              <h3 className="font-bold font-space-grotesk text-red-400 text-lg mb-2">Ống Kính Đã Mờ</h3>
-              <p className="text-sm text-zinc-300 leading-relaxed max-w-sm mb-6">{shareError}</p>
-              <a
-                href="/"
-                className="inline-flex items-center gap-2 px-6 py-3 bg-amber-800 hover:bg-amber-700 text-white rounded-xl text-sm font-space-grotesk font-bold transition-all shadow-md"
-              >
-                <ArrowLeft className="w-4 h-4" /> Tạo Bức Ảnh Khác
-              </a>
-            </div>
-          ) : sharedImage ? (
-            <div className="w-full flex flex-col items-center gap-6">
-              <div className="relative w-full max-w-[340px] bg-[#FAF8F5] p-3 md:p-4 rounded-lg shadow-[0_20px_50px_rgba(0,0,0,0.6)] border border-[#e2d4be]/60 rotate-[-1deg]">
-                <div className="absolute inset-0 pointer-events-none rounded-lg z-20 retro-grain opacity-40" />
-                <img
-                  src={sharedImage}
-                  alt="Shared photobooth memories"
-                  className="w-full object-contain rounded-sm"
-                />
-              </div>
-
-              <div className="w-full max-w-xs space-y-3">
-                <button
-                  onClick={handleDownloadShared}
-                  className="w-full flex items-center justify-center gap-2 py-4 px-6 bg-gradient-to-r from-amber-700 to-amber-900 hover:brightness-110 text-[#fcf9f2] font-space-grotesk font-bold text-base rounded-xl shadow-lg active:scale-95 transition"
-                >
-                  <Download className="w-5 h-5" /> TẢI ẢNH VỀ ĐIỆN THOẠI
-                </button>
-
-                <a
-                  href="/"
-                  className="w-full flex items-center justify-center gap-2 py-3 px-6 bg-[#2d241e] hover:bg-[#3d3128] border border-[#523e33] text-[#ebdcb9] font-space-grotesk font-medium text-sm rounded-xl transition"
-                >
-                  <Camera className="w-4 h-4" /> TỰ CHỤP ẢNH RETRO
-                </a>
-              </div>
-            </div>
-          ) : null}
-        </main>
-
-        <footer className="py-6 text-center text-[10px] font-mono text-[#5c493b] flex items-center gap-1">
-          <span>Made with</span>
-          <Heart className="w-3 h-3 text-red-800 fill-red-800" />
-          <span>at Antique Photo Booth</span>
-        </footer>
-      </div>
-    );
-  }
 
   // --- MAIN RETRO PHOTO BOOTH VIEW ---
   return (

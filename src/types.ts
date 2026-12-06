@@ -91,9 +91,3 @@ export interface CapturedPhoto {
   dataUrl: string;
   timestamp: number;
 }
-
-export interface SharedMemories {
-  id: string;
-  image: string;
-  createdAt: number;
-}

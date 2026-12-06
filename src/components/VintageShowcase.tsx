@@ -44,9 +44,10 @@ export default function VintageShowcase({
             <img
               src={imageSrc}
               alt="Compiled Retro Masterpiece"
-              className="w-full h-full object-contain rounded-sm"
+              className="w-full h-full object-contain rounded-sm select-auto"
               style={{
                 filter: "drop-shadow(0px 2px 4px rgba(0,0,0,0.06))",
+                WebkitTouchCallout: "default",
               }}
             />
           ) : (
