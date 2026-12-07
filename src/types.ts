@@ -1,4 +1,13 @@
-export type FilterCategory = "popular" | "fuji" | "retro" | "warm" | "cool" | "bw" | "creative";
+export type FilterCategory =
+  | "popular"
+  | "shared"
+  | "vsco"
+  | "fuji"
+  | "retro"
+  | "warm"
+  | "cool"
+  | "bw"
+  | "creative";
 
 export interface FilmFilter {
   id: string;
@@ -18,6 +27,7 @@ export interface FilmFilter {
   grainMultiplier?: number;
   halation?: boolean;
   sepiaOverlay?: boolean;
+  lightroomPreset?: Partial<ColorGrading>;
 }
 
 export interface CameraSettings {

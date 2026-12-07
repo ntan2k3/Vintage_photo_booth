@@ -12,7 +12,6 @@ import {
 } from "lucide-react";
 import {
   DEFAULT_CAMERA_SETTINGS,
-  DEFAULT_COLOR_GRADING,
   DEFAULT_FRAME_APPEARANCE,
   FILTERS,
   FRAME_COLOR_PRESETS,
@@ -35,7 +34,7 @@ import ShareSection from "./components/ShareSection";
 import VintageShowcase from "./components/VintageShowcase";
 import CameraControlsPanel from "./components/CameraControlsPanel";
 import { compileRetroFrame } from "./utils/canvas";
-import { getCameraExifSummary } from "./utils/optics";
+import { buildGradingFromPreset, getCameraExifSummary } from "./utils/optics";
 
 /**
  * Component gốc của ứng dụng Vintage Photo Booth, quản lý luồng Kiosk -> Chụp ảnh -> Hậu kỳ thuần phía trình duyệt.
@@ -48,7 +47,9 @@ export default function App() {
   const [frameAppearance, setFrameAppearance] = useState<FrameAppearance>(DEFAULT_FRAME_APPEARANCE);
   const [selectedFilter, setSelectedFilter] = useState<FilmFilter>(FILTERS[1]); // Kodak Portra 400
   const [cameraSettings, setCameraSettings] = useState<CameraSettings>(DEFAULT_CAMERA_SETTINGS);
-  const [colorGrading, setColorGrading] = useState<ColorGrading>(DEFAULT_COLOR_GRADING);
+  const [colorGrading, setColorGrading] = useState<ColorGrading>(() =>
+    buildGradingFromPreset(FILTERS[1])
+  );
 
   const [step, setStep] = useState<"kiosk" | "shooting" | "customize">("kiosk");
   const [capturedImages, setCapturedImages] = useState<string[]>([]);
@@ -132,6 +133,16 @@ export default function App() {
     if (!photos || photos.length === 0) return;
     setCapturedImages(photos);
     setStep("customize");
+  };
+
+  /**
+   * Chọn preset màu phim mới và tự động đồng bộ toàn bộ thanh thông số Lightroom tương ứng với preset đó.
+   * @param filter Preset màu vừa được chọn
+   * Created by: ntan - 06/12/2026
+   */
+  const handleSelectFilter = (filter: FilmFilter) => {
+    setSelectedFilter(filter);
+    setColorGrading(buildGradingFromPreset(filter));
   };
 
   /**
@@ -354,7 +365,7 @@ export default function App() {
 
                   <CameraControlsPanel
                     selectedFilter={selectedFilter}
-                    onSelectFilter={setSelectedFilter}
+                    onSelectFilter={handleSelectFilter}
                     cameraSettings={cameraSettings}
                     onChangeCameraSettings={setCameraSettings}
                     colorGrading={colorGrading}
@@ -431,7 +442,7 @@ export default function App() {
           <RetroWebcam
             layout={selectedLayout}
             filter={selectedFilter}
-            onSelectFilter={setSelectedFilter}
+            onSelectFilter={handleSelectFilter}
             cameraSettings={cameraSettings}
             onChangeCameraSettings={setCameraSettings}
             colorGrading={colorGrading}
@@ -549,7 +560,7 @@ export default function App() {
 
                     <CameraControlsPanel
                       selectedFilter={selectedFilter}
-                      onSelectFilter={setSelectedFilter}
+                      onSelectFilter={handleSelectFilter}
                       cameraSettings={cameraSettings}
                       onChangeCameraSettings={setCameraSettings}
                       colorGrading={colorGrading}

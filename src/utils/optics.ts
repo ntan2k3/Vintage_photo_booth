@@ -184,6 +184,19 @@ export function buildCombinedCssFilter(
 }
 
 /**
+ * Tạo đầy đủ bộ thông số Lightroom (ColorGrading) tương ứng với cấu hình của preset màu được chọn.
+ * @param filter Preset màu vừa được chọn
+ * @returns Đối tượng ColorGrading đầy đủ 15 thông số đã đồng bộ theo preset
+ * Created by: ntan - 06/12/2026
+ */
+export function buildGradingFromPreset(filter: FilmFilter): ColorGrading {
+  return {
+    ...DEFAULT_COLOR_GRADING,
+    ...(filter.lightroomPreset || {}),
+  };
+}
+
+/**
  * Kiểm tra xem người dùng đã thay đổi thông số chỉnh màu Lightroom nào chưa.
  * Created by: ntan - 06/12/2026
  */

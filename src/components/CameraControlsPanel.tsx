@@ -32,6 +32,8 @@ type LightroomSubTab = "light" | "color" | "effects";
 
 const CATEGORY_TABS: { id: "all" | FilterCategory; label: string }[] = [
   { id: "popular", label: "Phổ biến" },
+  { id: "shared", label: "Preset Chia Sẻ" },
+  { id: "vsco", label: "VSCO Film" },
   { id: "fuji", label: "Fujifilm" },
   { id: "retro", label: "Retro / Vintage" },
   { id: "warm", label: "Ấm áp" },
@@ -232,6 +234,9 @@ export default function CameraControlsPanel({
         >
           <SunMedium className="w-3.5 h-3.5 shrink-0 text-amber-400" />
           <span>Lightroom</span>
+          {lrModified && (
+            <span className="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0" />
+          )}
         </button>
         <button
           type="button"
@@ -306,10 +311,15 @@ export default function CameraControlsPanel({
             })}
           </div>
 
-          <p className="text-xs text-zinc-400 leading-relaxed pt-1 border-t border-[#3b3026]/80">
-            <span className="text-amber-400 font-medium">{selectedFilter.vietnameseName}:</span>{" "}
-            {selectedFilter.description}
-          </p>
+          <div className="pt-1.5 border-t border-[#3b3026]/80 space-y-1">
+            <p className="text-xs text-zinc-400 leading-relaxed">
+              <span className="text-amber-400 font-medium">{selectedFilter.vietnameseName}:</span>{" "}
+              {selectedFilter.description}
+            </p>
+            <p className="text-[11px] text-zinc-500">
+              Chọn preset sẽ tự động điều chỉnh các thanh thông số trong tab <span className="text-amber-400/90">Lightroom</span> tương ứng để bạn tùy biến tiếp.
+            </p>
+          </div>
         </div>
       )}
 
