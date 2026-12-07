@@ -1,23 +1,30 @@
 import { useState, useEffect } from "react";
 import { Type, Calendar, AlignLeft, Sparkles } from "lucide-react";
+import { FrameAppearance } from "../types";
+import FrameStylePicker from "./FrameStylePicker";
 
 interface FrameCustomizerProps {
   initialCaption: string;
   initialFont: "caveat" | "special-elite" | "playfair" | "space-grotesk";
   initialDate: string;
+  frameAppearance: FrameAppearance;
+  onChangeFrameAppearance: (next: FrameAppearance) => void;
   onChange: (caption: string, font: "caveat" | "special-elite" | "playfair" | "space-grotesk", date: string) => void;
   onGenerate: () => void;
   isGenerating: boolean;
 }
 
 /**
- * Component tùy biến ghi chú, phông chữ hoài cổ và ngày tháng trên khung ảnh thành phẩm.
+ * Component tùy biến màu sắc, style khung ảnh, ghi chú, phông chữ hoài cổ và ngày tháng trên khung ảnh thành phẩm.
+ * @param props Trạng thái hiện tại và callback cập nhật nhãn, màu và style khung ảnh
  * Created by: ntan - 06/12/2026
  */
 export default function FrameCustomizer({
   initialCaption,
   initialFont,
   initialDate,
+  frameAppearance,
+  onChangeFrameAppearance,
   onChange,
   onGenerate,
   isGenerating,
@@ -63,10 +70,18 @@ export default function FrameCustomizer({
 
       <h3 className="text-lg font-space-grotesk font-bold tracking-tight mb-4 text-[#634832] uppercase border-b border-[#e5dcce] pb-2 flex items-center gap-2">
         <AlignLeft className="w-5 h-5 text-amber-700" />
-        Tùy biến nhãn ảnh Retro
+        Tùy biến Khung, Màu &amp; Nhãn Retro
       </h3>
 
       <div className="space-y-5">
+        <div className="pb-4 border-b border-[#e5dcce]">
+          <FrameStylePicker
+            appearance={frameAppearance}
+            onChange={onChangeFrameAppearance}
+            variant="paper"
+          />
+        </div>
+
         <div className="space-y-1.5">
           <label className="text-xs font-mono font-bold uppercase tracking-wider text-amber-900 flex items-center gap-1.5">
             <Type className="w-3.5 h-3.5 text-[#845e41]" />

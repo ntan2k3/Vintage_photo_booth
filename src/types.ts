@@ -60,6 +60,34 @@ export interface FrameSizeOption {
   category: "auto" | "social" | "print" | "cinema";
 }
 
+export type FramePatternStyle =
+  | "classic"
+  | "double-border"
+  | "film-margin"
+  | "photo-corners"
+  | "checkered"
+  | "polka"
+  | "rounded-matte";
+
+export interface FrameAppearance {
+  colorId: string;
+  backgroundColor: string; // "auto" hoặc mã màu hex
+  style: FramePatternStyle;
+}
+
+export interface FrameColorPreset {
+  id: string;
+  name: string;
+  color: string;
+  swatch: string;
+}
+
+export interface FrameStylePreset {
+  id: FramePatternStyle;
+  name: string;
+  description: string;
+}
+
 export interface FrameLayout {
   id: string;
   name: string;

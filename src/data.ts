@@ -1,4 +1,13 @@
-import { CameraSettings, ColorGrading, FilmFilter, FrameLayout, FrameSizeOption } from "./types";
+import {
+  CameraSettings,
+  ColorGrading,
+  FilmFilter,
+  FrameAppearance,
+  FrameColorPreset,
+  FrameLayout,
+  FrameSizeOption,
+  FrameStylePreset,
+} from "./types";
 
 export const FILTERS: FilmFilter[] = [
   {
@@ -986,3 +995,63 @@ export const LAYOUTS: FrameLayout[] = [
     hasBorder: true,
   },
 ];
+
+export const FRAME_COLOR_PRESETS: FrameColorPreset[] = [
+  { id: "auto", name: "Mặc định", color: "auto", swatch: "#FAF8F5" },
+  { id: "ivory", name: "Trắng Kem", color: "#FAF8F5", swatch: "#FAF8F5" },
+  { id: "cream", name: "Giấy Ngà", color: "#F2E6D0", swatch: "#F2E6D0" },
+  { id: "butter", name: "Vàng Bơ", color: "#F6E2A2", swatch: "#F6E2A2" },
+  { id: "blush", name: "Hồng Phấn", color: "#F6D6D8", swatch: "#F6D6D8" },
+  { id: "sky", name: "Xanh Bầu Trời", color: "#D6EAFA", swatch: "#D6EAFA" },
+  { id: "lavender", name: "Tím Lavender", color: "#E5DCF8", swatch: "#E5DCF8" },
+  { id: "sage", name: "Xanh Bơ Nhạt", color: "#CFE0D1", swatch: "#CFE0D1" },
+  { id: "charcoal", name: "Đen Nhám", color: "#171615", swatch: "#171615" },
+  { id: "espresso", name: "Nâu Cà Phê", color: "#422E21", swatch: "#422E21" },
+  { id: "matcha", name: "Xanh Rêu", color: "#2E4337", swatch: "#2E4337" },
+  { id: "burgundy", name: "Đỏ Rượu Vang", color: "#5B1E26", swatch: "#5B1E26" },
+  { id: "navy", name: "Xanh Đêm", color: "#1B2A41", swatch: "#1B2A41" },
+];
+
+export const FRAME_STYLE_PRESETS: FrameStylePreset[] = [
+  {
+    id: "classic",
+    name: "Cổ điển",
+    description: "Giấy ảnh mịn tối giản nguyên bản",
+  },
+  {
+    id: "double-border",
+    name: "Viền kép",
+    description: "Khung viền đôi thanh lịch quanh mép",
+  },
+  {
+    id: "film-margin",
+    name: "Rìa phim 35mm",
+    description: "Ký hiệu cuộn phim & số thứ tự khung hình",
+  },
+  {
+    id: "photo-corners",
+    name: "Góc Album",
+    description: "4 góc gài ảnh kiểu sổ lưu niệm cổ",
+  },
+  {
+    id: "checkered",
+    name: "Ca-rô Retro",
+    description: "Họa tiết ca-rô Y2K chạy viền khung",
+  },
+  {
+    id: "polka",
+    name: "Chấm bi",
+    description: "Họa tiết chấm bi nhẹ nhàng trên nền khung",
+  },
+  {
+    id: "rounded-matte",
+    name: "Bo góc mềm",
+    description: "Ô ảnh bo tròn kèm bóng đổ nổi khối",
+  },
+];
+
+export const DEFAULT_FRAME_APPEARANCE: FrameAppearance = {
+  colorId: "auto",
+  backgroundColor: "auto",
+  style: "classic",
+};

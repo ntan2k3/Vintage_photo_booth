@@ -1,5 +1,18 @@
-import { DEFAULT_CAMERA_SETTINGS, DEFAULT_COLOR_GRADING, FRAME_SIZES } from "../data";
-import { CameraSettings, ColorGrading, FilmFilter, FrameLayout, FrameSizeOption } from "../types";
+import {
+  DEFAULT_CAMERA_SETTINGS,
+  DEFAULT_COLOR_GRADING,
+  DEFAULT_FRAME_APPEARANCE,
+  FRAME_SIZES,
+} from "../data";
+import {
+  CameraSettings,
+  ColorGrading,
+  FilmFilter,
+  FrameAppearance,
+  FrameLayout,
+  FramePatternStyle,
+  FrameSizeOption,
+} from "../types";
 import {
   applyLightroomGradingToCanvas,
   buildCombinedCssFilter,
@@ -8,6 +21,221 @@ import {
   computeKelvinTint,
   hasActiveColorGrading,
 } from "./optics";
+
+interface ResolvedFramePalette {
+  bgColor: string;
+  isDark: boolean;
+  textColor: string;
+  subTextColor: string;
+  accentColor: string;
+  slotBorderColor: string;
+  patternColor: string;
+  sprocketColor: string;
+  cornerColor: string;
+}
+
+/**
+ * Tính độ sáng tương đối (0..1) từ mã màu hex để tự động chọn màu chữ tương phản trên khung ảnh.
+ * @param hex Mã màu hex dạng #RRGGBB
+ * @returns Giá trị độ sáng từ 0 (tối) đến 1 (sáng)
+ * Created by: ntan - 06/12/2026
+ */
+function getHexLuminance(hex: string): number {
+  const clean = hex.replace("#", "");
+  if (clean.length !== 6) return 0.9;
+  const r = parseInt(clean.slice(0, 2), 16) / 255;
+  const g = parseInt(clean.slice(2, 4), 16) / 255;
+  const b = parseInt(clean.slice(4, 6), 16) / 255;
+  return 0.299 * r + 0.587 * g + 0.114 * b;
+}
+
+/**
+ * Xác định bảng màu chữ, viền, họa tiết và lỗ phim tương ứng với bố cục và màu khung người dùng chọn.
+ * @param layoutId ID của bố cục khung ảnh
+ * @param appearance Cấu hình màu sắc và kiểu khung hiện tại
+ * @returns Bảng màu đầy đủ để vẽ khung ảnh trên canvas
+ * Created by: ntan - 06/12/2026
+ */
+function resolveFramePalette(
+  layoutId: string,
+  appearance: FrameAppearance
+): ResolvedFramePalette {
+  const defaultBg =
+    layoutId === "filmstrip" ? "#161616" : layoutId === "postcard" ? "#f4ebd0" : "#FAF8F5";
+  const bgColor =
+    appearance.backgroundColor && appearance.backgroundColor !== "auto"
+      ? appearance.backgroundColor
+      : defaultBg;
+
+  const isDark = getHexLuminance(bgColor) < 0.45;
+  const isPostcardWarm = layoutId === "postcard" && !isDark;
+
+  if (isDark) {
+    return {
+      bgColor,
+      isDark: true,
+      textColor: "#f4ebd0",
+      subTextColor: "rgba(244, 235, 208, 0.7)",
+      accentColor: "rgba(212, 175, 55, 0.72)",
+      slotBorderColor: "rgba(255, 255, 255, 0.16)",
+      patternColor: "rgba(255, 255, 255, 0.1)",
+      sprocketColor: "#fcf9f2",
+      cornerColor: "#d4af37",
+    };
+  }
+
+  return {
+    bgColor,
+    isDark: false,
+    textColor: isPostcardWarm ? "#634832" : "#2d241e",
+    subTextColor: isPostcardWarm ? "rgba(99, 72, 50, 0.72)" : "rgba(45, 36, 30, 0.62)",
+    accentColor: isPostcardWarm ? "rgba(99, 72, 50, 0.5)" : "rgba(99, 72, 50, 0.48)",
+    slotBorderColor: "rgba(0, 0, 0, 0.12)",
+    patternColor: "rgba(45, 36, 30, 0.09)",
+    sprocketColor: "#231d19",
+    cornerColor: "#4a3728",
+  };
+}
+
+/**
+ * Vẽ nền khung ảnh kèm các họa tiết nền (chấm bi, ca-rô viền, viền kép hoặc ký hiệu rìa phim 35mm).
+ * @param ctx Ngữ cảnh vẽ 2D của canvas chính
+ * @param W Chiều rộng khung ảnh
+ * @param H Chiều cao khung ảnh
+ * @param style Kiểu trang trí khung được chọn
+ * @param palette Bảng màu đã tính theo nền khung
+ * Created by: ntan - 06/12/2026
+ */
+function drawFrameBackgroundAndDecorations(
+  ctx: CanvasRenderingContext2D,
+  W: number,
+  H: number,
+  style: FramePatternStyle,
+  palette: ResolvedFramePalette
+) {
+  const minDim = Math.min(W, H);
+
+  ctx.fillStyle = palette.bgColor;
+  ctx.fillRect(0, 0, W, H);
+
+  // Vân giấy mịn tinh tế
+  ctx.fillStyle = palette.isDark ? "rgba(255,255,255,0.025)" : "rgba(0,0,0,0.025)";
+  for (let i = 0; i < 420; i++) {
+    ctx.fillRect(Math.random() * W, Math.random() * H, 1.2, 1.2);
+  }
+
+  if (style === "polka") {
+    ctx.save();
+    ctx.fillStyle = palette.patternColor;
+    const spacing = Math.max(22, Math.round(minDim * 0.048));
+    const dotR = Math.max(2, Math.round(spacing * 0.13));
+    for (let row = 0, y = spacing * 0.5; y < H; row++, y += spacing) {
+      const offsetX = row % 2 === 0 ? 0 : spacing * 0.5;
+      for (let x = offsetX; x < W + spacing; x += spacing) {
+        ctx.beginPath();
+        ctx.arc(x, y, dotR, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  } else if (style === "checkered") {
+    ctx.save();
+    const cell = Math.max(10, Math.round(minDim * 0.02));
+    ctx.fillStyle = palette.patternColor;
+    for (let y = 0, r = 0; y < H; y += cell, r++) {
+      for (let x = 0, c = 0; x < W; x += cell, c++) {
+        const nearEdge =
+          x < cell * 1.6 ||
+          x + cell > W - cell * 1.6 ||
+          y < cell * 1.6 ||
+          y + cell > H - cell * 1.6;
+        if (nearEdge && (r + c) % 2 === 0) {
+          ctx.fillRect(x, y, cell, cell);
+        }
+      }
+    }
+    ctx.restore();
+  } else if (style === "double-border") {
+    ctx.save();
+    const inset1 = Math.max(8, Math.round(minDim * 0.018));
+    const inset2 = inset1 + Math.max(4, Math.round(minDim * 0.008));
+    ctx.strokeStyle = palette.accentColor;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(inset1, inset1, W - inset1 * 2, H - inset1 * 2);
+    ctx.lineWidth = 1;
+    ctx.strokeRect(inset2, inset2, W - inset2 * 2, H - inset2 * 2);
+    ctx.restore();
+  } else if (style === "film-margin") {
+    ctx.save();
+    ctx.fillStyle = palette.accentColor;
+    ctx.font = `bold ${Math.max(8, Math.round(minDim * 0.017))}px monospace`;
+    ctx.textAlign = "left";
+    ctx.fillText("KODAK 400TX · DX", Math.round(minDim * 0.03), Math.max(14, Math.round(minDim * 0.028)));
+    ctx.textAlign = "right";
+    ctx.fillText("▲ 01A  ▲ 02A", W - Math.round(minDim * 0.03), Math.max(14, Math.round(minDim * 0.028)));
+    ctx.textAlign = "left";
+    ctx.fillText("SAFETY FILM 5063", Math.round(minDim * 0.03), H - Math.max(8, Math.round(minDim * 0.015)));
+    ctx.restore();
+  }
+}
+
+/**
+ * Vẽ 4 góc gài ảnh kiểu album lưu niệm cổ điển lên các góc của một ô ảnh.
+ * @param ctx Ngữ cảnh vẽ 2D của canvas chính
+ * @param dx Tọa độ X của ô ảnh
+ * @param dy Tọa độ Y của ô ảnh
+ * @param sw Chiều rộng ô ảnh
+ * @param sh Chiều cao ô ảnh
+ * @param color Màu sắc của góc gài ảnh
+ * Created by: ntan - 06/12/2026
+ */
+function drawPhotoCornerMounts(
+  ctx: CanvasRenderingContext2D,
+  dx: number,
+  dy: number,
+  sw: number,
+  sh: number,
+  color: string
+) {
+  const size = Math.max(12, Math.round(Math.min(sw, sh) * 0.068));
+  const offset = 2;
+  ctx.save();
+  ctx.fillStyle = color;
+
+  // Top-left
+  ctx.beginPath();
+  ctx.moveTo(dx - offset, dy - offset);
+  ctx.lineTo(dx + size, dy - offset);
+  ctx.lineTo(dx - offset, dy + size);
+  ctx.closePath();
+  ctx.fill();
+
+  // Top-right
+  ctx.beginPath();
+  ctx.moveTo(dx + sw + offset, dy - offset);
+  ctx.lineTo(dx + sw - size, dy - offset);
+  ctx.lineTo(dx + sw + offset, dy + size);
+  ctx.closePath();
+  ctx.fill();
+
+  // Bottom-left
+  ctx.beginPath();
+  ctx.moveTo(dx - offset, dy + sh + offset);
+  ctx.lineTo(dx + size, dy + sh + offset);
+  ctx.lineTo(dx - offset, dy + sh - size);
+  ctx.closePath();
+  ctx.fill();
+
+  // Bottom-right
+  ctx.beginPath();
+  ctx.moveTo(dx + sw + offset, dy + sh + offset);
+  ctx.lineTo(dx + sw - size, dy + sh + offset);
+  ctx.lineTo(dx + sw + offset, dy + sh - size);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.restore();
+}
 
 /**
  * Tải ảnh từ URL hoặc chuỗi base64 và trả về đối tượng HTMLImageElement sẵn sàng để vẽ lên canvas.
@@ -164,6 +392,8 @@ function drawVignette(
  * @param grading Thông số chỉnh màu Lightroom
  * @param borderColor Màu viền khung ô ảnh
  * @param borderWidth Độ dày viền khung ô ảnh
+ * @param frameStyle Phong cách trang trí khung ảnh (bo góc mềm, góc album...)
+ * @param cornerColor Màu sắc góc gài ảnh nếu dùng phong cách photo-corners
  * Created by: ntan - 06/12/2026
  */
 function renderStyledPhotoSlot(
@@ -177,7 +407,9 @@ function renderStyledPhotoSlot(
   settings: CameraSettings,
   grading: ColorGrading,
   borderColor: string,
-  borderWidth: number
+  borderWidth: number,
+  frameStyle: FramePatternStyle = "classic",
+  cornerColor: string = "#4a3728"
 ) {
   const safeW = Math.max(16, Math.round(dw));
   const safeH = Math.max(16, Math.round(dh));
@@ -303,13 +535,43 @@ function renderStyledPhotoSlot(
   createGrainPattern(sCtx, safeW, safeH, grainIntensity);
 
   // Composite finished slot onto main frame
+  const isRounded = frameStyle === "rounded-matte";
+  const radius = isRounded ? Math.max(10, Math.round(Math.min(safeW, safeH) * 0.045)) : 0;
+
+  mainCtx.save();
+  if (isRounded) {
+    mainCtx.shadowColor = "rgba(0, 0, 0, 0.22)";
+    mainCtx.shadowBlur = 14;
+    mainCtx.shadowOffsetY = 5;
+    mainCtx.beginPath();
+    mainCtx.roundRect(dx, dy, safeW, safeH, radius);
+    mainCtx.fillStyle = "#000000";
+    mainCtx.fill();
+    mainCtx.shadowColor = "transparent";
+
+    mainCtx.beginPath();
+    mainCtx.roundRect(dx, dy, safeW, safeH, radius);
+    mainCtx.clip();
+  }
+
   mainCtx.drawImage(slotCanvas, dx, dy);
+  mainCtx.restore();
 
   mainCtx.save();
   mainCtx.strokeStyle = borderColor;
   mainCtx.lineWidth = borderWidth;
-  mainCtx.strokeRect(dx, dy, safeW, safeH);
+  if (isRounded) {
+    mainCtx.beginPath();
+    mainCtx.roundRect(dx, dy, safeW, safeH, radius);
+    mainCtx.stroke();
+  } else {
+    mainCtx.strokeRect(dx, dy, safeW, safeH);
+  }
   mainCtx.restore();
+
+  if (frameStyle === "photo-corners") {
+    drawPhotoCornerMounts(mainCtx, dx, dy, safeW, safeH, cornerColor);
+  }
 }
 
 /**
@@ -321,6 +583,7 @@ function renderStyledPhotoSlot(
  * @param stampH Chiều cao tem thư
  * @param dateText Chuỗi ngày tháng in trên dấu bưu điện
  * @param cardBg Màu nền bưu thiếp để khoét răng cưa tem
+ * @param inkColor Màu mực in trên tem và dấu bưu điện
  * Created by: ntan - 06/12/2026
  */
 function drawPostageStampAndPostmark(
@@ -330,7 +593,8 @@ function drawPostageStampAndPostmark(
   stampW: number,
   stampH: number,
   dateText: string,
-  cardBg: string
+  cardBg: string,
+  inkColor: string = "#634832"
 ) {
   ctx.save();
   ctx.fillStyle = "#ebdcb9";
@@ -366,7 +630,9 @@ function drawPostageStampAndPostmark(
   ctx.font = `bold ${Math.max(8, Math.round(stampW * 0.095))}px monospace`;
   ctx.fillText("500đ", stampX + stampW / 2, stampY + stampH - Math.round(stampH * 0.17));
 
-  ctx.strokeStyle = "rgba(40, 30, 20, 0.4)";
+  ctx.strokeStyle = inkColor;
+  ctx.fillStyle = inkColor;
+  ctx.globalAlpha = 0.52;
   ctx.lineWidth = 1.5;
   for (let k = 0; k < 4; k++) {
     ctx.beginPath();
@@ -395,7 +661,7 @@ function drawPostageStampAndPostmark(
 }
 
 /**
- * Ghép các ảnh đã chụp hoặc tải lên thành khung ảnh Vintage hoàn chỉnh với bố cục, kích thước, màu phim và chữ viết tay.
+ * Ghép các ảnh đã chụp hoặc tải lên thành khung ảnh Vintage hoàn chỉnh với bố cục, kích thước, màu khung, style viền, màu phim và chữ viết tay.
  * @param images Danh sách ảnh đầu vào dạng Data URL
  * @param filter Preset màu phim áp dụng
  * @param layout Bố cục khung ảnh (Polaroid, Filmstrip, Postcard, ...)
@@ -405,6 +671,7 @@ function drawPostageStampAndPostmark(
  * @param cameraSettings Thông số máy ảnh thủ công/tự động
  * @param colorGrading Thông số chỉnh màu Lightroom
  * @param frameSize Tùy chọn tỷ lệ và kích thước xuất ảnh
+ * @param frameAppearance Tùy chọn màu nền và kiểu trang trí khung ảnh
  * @returns Promise trả về Data URL PNG của khung ảnh hoàn chỉnh
  * Created by: ntan - 06/12/2026
  */
@@ -417,7 +684,8 @@ export async function compileRetroFrame(
   dateText: string,
   cameraSettings: CameraSettings = DEFAULT_CAMERA_SETTINGS,
   colorGrading: ColorGrading = DEFAULT_COLOR_GRADING,
-  frameSize: FrameSizeOption = FRAME_SIZES[0]
+  frameSize: FrameSizeOption = FRAME_SIZES[0],
+  frameAppearance: FrameAppearance = DEFAULT_FRAME_APPEARANCE
 ): Promise<string> {
   const W = frameSize.width > 0 ? frameSize.width : layout.width;
   const H = frameSize.height > 0 ? frameSize.height : layout.height;
@@ -438,6 +706,9 @@ export async function compileRetroFrame(
   else if (captionFont === "playfair") fontName = "Playfair Display, serif";
   else if (captionFont === "space-grotesk") fontName = "Space Grotesk, sans-serif";
 
+  const palette = resolveFramePalette(layout.id, frameAppearance);
+  const frameStyle = frameAppearance.style;
+
   // 1. Load Images
   const loadedImages: HTMLImageElement[] = [];
   for (const imgUrl of images) {
@@ -449,17 +720,16 @@ export async function compileRetroFrame(
     }
   }
 
-  // 2. Render Layout + Background tailored to (W, H)
-  if (layout.id === "filmstrip") {
-    ctx.fillStyle = "#161616";
-    ctx.fillRect(0, 0, W, H);
+  // 2. Render Background & Frame Style Decorations tailored to (W, H)
+  drawFrameBackgroundAndDecorations(ctx, W, H, frameStyle, palette);
 
+  if (layout.id === "filmstrip") {
     const isHorizontal = W > H * 1.15;
 
     if (!isHorizontal) {
       // Vertical Filmstrip (sprockets on left & right)
       const railW = Math.max(32, Math.round(W * 0.1));
-      ctx.strokeStyle = "#2c2c2c";
+      ctx.strokeStyle = palette.patternColor;
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(railW, 0);
@@ -468,7 +738,7 @@ export async function compileRetroFrame(
       ctx.lineTo(W - railW, H);
       ctx.stroke();
 
-      ctx.fillStyle = "#fcf9f2";
+      ctx.fillStyle = palette.sprocketColor;
       const spW = Math.max(10, Math.round(railW * 0.36));
       const spH = Math.max(14, Math.round(spW * 1.45));
       const spGap = Math.max(24, Math.round(spH * 1.8));
@@ -503,24 +773,26 @@ export async function compileRetroFrame(
             filter,
             cameraSettings,
             colorGrading,
-            "rgba(255,255,255,0.12)",
-            1
+            palette.slotBorderColor,
+            1,
+            frameStyle,
+            palette.cornerColor
           );
         }
       }
 
       ctx.textAlign = "center";
-      ctx.fillStyle = "#d4d4d4";
+      ctx.fillStyle = palette.textColor;
       ctx.font = `${Math.max(18, Math.round(W * 0.055))}px ${fontName}`;
       ctx.fillText(captionText || "SOUVENIR", W / 2, H - footerH * 0.56);
 
-      ctx.fillStyle = "#8a8a8a";
+      ctx.fillStyle = palette.subTextColor;
       ctx.font = `${Math.max(12, Math.round(W * 0.036))}px ${fontName}`;
       ctx.fillText(dateText, W / 2, H - footerH * 0.22);
     } else {
       // Horizontal Cinema Filmstrip (sprockets on top & bottom)
       const railH = Math.max(36, Math.round(H * 0.12));
-      ctx.strokeStyle = "#2c2c2c";
+      ctx.strokeStyle = palette.patternColor;
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(0, railH);
@@ -529,7 +801,7 @@ export async function compileRetroFrame(
       ctx.lineTo(W, H - railH);
       ctx.stroke();
 
-      ctx.fillStyle = "#fcf9f2";
+      ctx.fillStyle = palette.sprocketColor;
       const spH = Math.max(12, Math.round(railH * 0.38));
       const spW = Math.max(16, Math.round(spH * 1.45));
       const spGap = Math.max(28, Math.round(spW * 1.85));
@@ -564,36 +836,30 @@ export async function compileRetroFrame(
             filter,
             cameraSettings,
             colorGrading,
-            "rgba(255,255,255,0.12)",
-            1
+            palette.slotBorderColor,
+            1,
+            frameStyle,
+            palette.cornerColor
           );
         }
       }
 
-      ctx.fillStyle = "#c4c4c4";
+      ctx.fillStyle = palette.textColor;
       ctx.font = `${Math.max(14, Math.round(H * 0.032))}px ${fontName}`;
       ctx.textAlign = "left";
       ctx.fillText(captionText || "SOUVENIR", sidePad, H - railH - Math.round(footerStripH * 0.18));
       ctx.textAlign = "right";
-      ctx.fillStyle = "#8a8a8a";
+      ctx.fillStyle = palette.subTextColor;
       ctx.fillText(dateText, W - sidePad, H - railH - Math.round(footerStripH * 0.18));
     }
   } else if (layout.id === "postcard") {
-    ctx.fillStyle = "#f4ebd0";
-    ctx.fillRect(0, 0, W, H);
-
-    ctx.fillStyle = "rgba(100, 75, 45, 0.04)";
-    for (let i = 0; i < 500; i++) {
-      ctx.fillRect(Math.random() * W, Math.random() * H, Math.random() * 2 + 1, Math.random() * 2 + 1);
-    }
-
     const isPortraitCard = H > W * 0.92;
     const pad = Math.round(minDim * 0.065);
 
     if (!isPortraitCard) {
       // Landscape classic postcard
       const divX = Math.round(W * 0.6);
-      ctx.strokeStyle = "rgba(99, 72, 50, 0.3)";
+      ctx.strokeStyle = palette.accentColor;
       ctx.lineWidth = 2;
       ctx.setLineDash([6, 6]);
       ctx.beginPath();
@@ -602,14 +868,14 @@ export async function compileRetroFrame(
       ctx.stroke();
       ctx.setLineDash([]);
 
-      ctx.fillStyle = "#634832";
+      ctx.fillStyle = palette.textColor;
       ctx.font = `${Math.max(14, Math.round(minDim * 0.03))}px 'Playfair Display', serif`;
       ctx.letterSpacing = "5px";
       ctx.textAlign = "center";
       ctx.fillText("CARTE POSTALE", divX / 2, pad + 18);
       ctx.letterSpacing = "0px";
 
-      ctx.strokeStyle = "#634832";
+      ctx.strokeStyle = palette.textColor;
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(divX * 0.32, pad + 28);
@@ -635,8 +901,10 @@ export async function compileRetroFrame(
             filter,
             cameraSettings,
             colorGrading,
-            "rgba(0, 0, 0, 0.12)",
-            2
+            palette.slotBorderColor,
+            2,
+            frameStyle,
+            palette.cornerColor
           );
         }
       }
@@ -646,9 +914,9 @@ export async function compileRetroFrame(
       const stampH = Math.round(stampW * 1.24);
       const stampX = W - pad - stampW;
       const stampY = pad + 8;
-      drawPostageStampAndPostmark(ctx, stampX, stampY, stampW, stampH, dateText, "#f4ebd0");
+      drawPostageStampAndPostmark(ctx, stampX, stampY, stampW, stampH, dateText, palette.bgColor, palette.textColor);
 
-      ctx.strokeStyle = "rgba(99, 72, 50, 0.25)";
+      ctx.strokeStyle = palette.accentColor;
       ctx.lineWidth = 1.5;
       const addrStartY = stampY + stampH + Math.round(H * 0.15);
       for (let k = 0; k < 4; k++) {
@@ -663,15 +931,15 @@ export async function compileRetroFrame(
 
       ctx.textAlign = "center";
       ctx.font = `${Math.max(22, Math.round(minDim * 0.052))}px ${fontName}`;
-      ctx.fillStyle = "#634832";
+      ctx.fillStyle = palette.textColor;
       ctx.fillText(captionText || "Greetings", divX / 2, H - footerH * 0.52);
 
       ctx.font = `${Math.max(13, Math.round(minDim * 0.028))}px ${fontName}`;
-      ctx.fillStyle = "rgba(99, 72, 50, 0.72)";
+      ctx.fillStyle = palette.subTextColor;
       ctx.fillText(dateText, divX / 2, H - footerH * 0.2);
     } else {
       // Portrait / Square Postcard layout
-      ctx.fillStyle = "#634832";
+      ctx.fillStyle = palette.textColor;
       ctx.font = `${Math.max(15, Math.round(W * 0.026))}px 'Playfair Display', serif`;
       ctx.letterSpacing = "5px";
       ctx.textAlign = "center";
@@ -696,14 +964,16 @@ export async function compileRetroFrame(
             filter,
             cameraSettings,
             colorGrading,
-            "rgba(0,0,0,0.12)",
-            2
+            palette.slotBorderColor,
+            2,
+            frameStyle,
+            palette.cornerColor
           );
         }
       }
 
       const divY = photoTop + slotH + Math.round(H * 0.04);
-      ctx.strokeStyle = "rgba(99, 72, 50, 0.3)";
+      ctx.strokeStyle = palette.accentColor;
       ctx.lineWidth = 2;
       ctx.setLineDash([6, 6]);
       ctx.beginPath();
@@ -714,18 +984,18 @@ export async function compileRetroFrame(
 
       const stampW = Math.max(76, Math.round(W * 0.12));
       const stampH = Math.round(stampW * 1.24);
-      drawPostageStampAndPostmark(ctx, W - pad - stampW, divY + 26, stampW, stampH, dateText, "#f4ebd0");
+      drawPostageStampAndPostmark(ctx, W - pad - stampW, divY + 26, stampW, stampH, dateText, palette.bgColor, palette.textColor);
 
       ctx.textAlign = "left";
       ctx.font = `${Math.max(26, Math.round(W * 0.048))}px ${fontName}`;
-      ctx.fillStyle = "#634832";
+      ctx.fillStyle = palette.textColor;
       ctx.fillText(captionText || "Greetings", pad, divY + Math.round(H * 0.12));
 
       ctx.font = `${Math.max(14, Math.round(W * 0.024))}px ${fontName}`;
-      ctx.fillStyle = "rgba(99, 72, 50, 0.72)";
+      ctx.fillStyle = palette.subTextColor;
       ctx.fillText(dateText, pad, divY + Math.round(H * 0.17));
 
-      ctx.strokeStyle = "rgba(99, 72, 50, 0.25)";
+      ctx.strokeStyle = palette.accentColor;
       ctx.lineWidth = 1.5;
       for (let k = 0; k < 3; k++) {
         const ly = divY + stampH + 56 + k * 42;
@@ -738,15 +1008,7 @@ export async function compileRetroFrame(
       }
     }
   } else {
-    // Warm off-white photographic paper for Polaroid, Single, Strip3, Grid2x2
-    ctx.fillStyle = "#FAF8F5";
-    ctx.fillRect(0, 0, W, H);
-
-    ctx.fillStyle = "rgba(0,0,0,0.02)";
-    for (let i = 0; i < 350; i++) {
-      ctx.fillRect(Math.random() * W, Math.random() * H, 1, 1);
-    }
-
+    // Polaroid, Single, Strip3, Grid2x2
     if (layout.id === "polaroid") {
       const pad = Math.round(minDim * 0.072);
       const footerH = Math.max(96, Math.round(H * 0.175));
@@ -764,22 +1026,24 @@ export async function compileRetroFrame(
           filter,
           cameraSettings,
           colorGrading,
-          "rgba(0, 0, 0, 0.12)",
-          2
+          palette.slotBorderColor,
+          2,
+          frameStyle,
+          palette.cornerColor
         );
       }
 
-      ctx.fillStyle = "#2d241e";
+      ctx.fillStyle = palette.textColor;
       ctx.textAlign = "center";
       ctx.font = `${Math.max(26, Math.round(minDim * 0.055))}px ${fontName}`;
       ctx.fillText(captionText || "Retro Memories", W / 2, pad + slotH + footerH * 0.52);
 
-      ctx.fillStyle = "rgba(45, 36, 30, 0.62)";
+      ctx.fillStyle = palette.subTextColor;
       ctx.font = `${Math.max(13, Math.round(minDim * 0.024))}px ${fontName}`;
       ctx.textAlign = "right";
       ctx.fillText(dateText, W - pad, H - Math.max(20, pad * 0.6));
     } else if (layout.id === "single") {
-      const pad = Math.round(minDim * 0.045);
+      const pad = Math.round(minDim * 0.052);
       const footerH = Math.max(64, Math.round(H * 0.088));
       const slotW = W - pad * 2;
       const slotH = Math.max(120, H - pad - footerH);
@@ -795,23 +1059,25 @@ export async function compileRetroFrame(
           filter,
           cameraSettings,
           colorGrading,
-          "rgba(0, 0, 0, 0.1)",
-          1.5
+          palette.slotBorderColor,
+          1.5,
+          frameStyle,
+          palette.cornerColor
         );
       }
 
       const textY = pad + slotH + footerH * 0.58;
-      ctx.fillStyle = "#2d241e";
+      ctx.fillStyle = palette.textColor;
       ctx.textAlign = "left";
       ctx.font = `${Math.max(22, Math.round(minDim * 0.04))}px ${fontName}`;
       ctx.fillText(captionText || "Studio Frame", pad, textY);
 
-      ctx.fillStyle = "rgba(45, 36, 30, 0.6)";
+      ctx.fillStyle = palette.subTextColor;
       ctx.textAlign = "right";
       ctx.font = `${Math.max(13, Math.round(minDim * 0.022))}px ${fontName}`;
       ctx.fillText(dateText, W - pad, textY);
     } else if (layout.id === "strip3") {
-      const pad = Math.round(minDim * 0.065);
+      const pad = Math.round(minDim * 0.068);
       const footerH = Math.max(76, Math.round(H * 0.1));
       const gap = Math.round(minDim * 0.032);
       const isHorizontal = W > H * 1.15;
@@ -832,8 +1098,10 @@ export async function compileRetroFrame(
               filter,
               cameraSettings,
               colorGrading,
-              "rgba(0, 0, 0, 0.1)",
-              1.5
+              palette.slotBorderColor,
+              1.5,
+              frameStyle,
+              palette.cornerColor
             );
           }
         }
@@ -853,23 +1121,25 @@ export async function compileRetroFrame(
               filter,
               cameraSettings,
               colorGrading,
-              "rgba(0, 0, 0, 0.1)",
-              1.5
+              palette.slotBorderColor,
+              1.5,
+              frameStyle,
+              palette.cornerColor
             );
           }
         }
       }
 
-      ctx.fillStyle = "#2d241e";
+      ctx.fillStyle = palette.textColor;
       ctx.textAlign = "center";
       ctx.font = `${Math.max(22, Math.round(minDim * 0.044))}px ${fontName}`;
       ctx.fillText(captionText || "Three Moments", W / 2, H - footerH * 0.52);
 
-      ctx.fillStyle = "rgba(45, 36, 30, 0.6)";
+      ctx.fillStyle = palette.subTextColor;
       ctx.font = `${Math.max(12, Math.round(minDim * 0.023))}px ${fontName}`;
       ctx.fillText(dateText, W / 2, H - footerH * 0.2);
     } else if (layout.id === "grid2x2") {
-      const pad = Math.round(minDim * 0.062);
+      const pad = Math.round(minDim * 0.065);
       const footerH = Math.max(72, Math.round(H * 0.11));
       const gap = Math.round(minDim * 0.038);
       const slotW = Math.floor((W - pad * 2 - gap) / 2);
@@ -895,18 +1165,20 @@ export async function compileRetroFrame(
             filter,
             cameraSettings,
             colorGrading,
-            "rgba(0, 0, 0, 0.1)",
-            2
+            palette.slotBorderColor,
+            2,
+            frameStyle,
+            palette.cornerColor
           );
         }
       }
 
-      ctx.fillStyle = "#2d241e";
+      ctx.fillStyle = palette.textColor;
       ctx.textAlign = "center";
       ctx.font = `${Math.max(22, Math.round(minDim * 0.044))}px ${fontName}`;
       ctx.fillText(captionText || "Memories", W / 2, H - footerH * 0.52);
 
-      ctx.fillStyle = "rgba(45, 36, 30, 0.6)";
+      ctx.fillStyle = palette.subTextColor;
       ctx.font = `${Math.max(12, Math.round(minDim * 0.023))}px ${fontName}`;
       ctx.fillText(dateText, W / 2, H - footerH * 0.2);
     }

@@ -13,19 +13,24 @@ import {
 import {
   DEFAULT_CAMERA_SETTINGS,
   DEFAULT_COLOR_GRADING,
+  DEFAULT_FRAME_APPEARANCE,
   FILTERS,
+  FRAME_COLOR_PRESETS,
   FRAME_SIZES,
+  FRAME_STYLE_PRESETS,
   LAYOUTS,
 } from "./data";
 import {
   CameraSettings,
   ColorGrading,
   FilmFilter,
+  FrameAppearance,
   FrameLayout,
   FrameSizeOption,
 } from "./types";
 import RetroWebcam from "./components/RetroWebcam";
 import FrameCustomizer from "./components/FrameCustomizer";
+import FrameStylePicker from "./components/FrameStylePicker";
 import ShareSection from "./components/ShareSection";
 import VintageShowcase from "./components/VintageShowcase";
 import CameraControlsPanel from "./components/CameraControlsPanel";
@@ -40,6 +45,7 @@ export default function App() {
   // --- PHOTO BOOTH CORE STATES ---
   const [selectedLayout, setSelectedLayout] = useState<FrameLayout>(LAYOUTS[0]);
   const [selectedFrameSize, setSelectedFrameSize] = useState<FrameSizeOption>(FRAME_SIZES[0]);
+  const [frameAppearance, setFrameAppearance] = useState<FrameAppearance>(DEFAULT_FRAME_APPEARANCE);
   const [selectedFilter, setSelectedFilter] = useState<FilmFilter>(FILTERS[1]); // Kodak Portra 400
   const [cameraSettings, setCameraSettings] = useState<CameraSettings>(DEFAULT_CAMERA_SETTINGS);
   const [colorGrading, setColorGrading] = useState<ColorGrading>(DEFAULT_COLOR_GRADING);
@@ -82,6 +88,7 @@ export default function App() {
     date,
     selectedLayout,
     selectedFrameSize,
+    frameAppearance,
     selectedFilter,
     cameraSettings,
     colorGrading,
@@ -90,7 +97,7 @@ export default function App() {
   ]);
 
   /**
-   * Tổng hợp lại ảnh thành phẩm mỗi khi thông số màu, khung kích thước, máy ảnh hoặc chú thích thay đổi.
+   * Tổng hợp lại ảnh thành phẩm mỗi khi thông số màu, khung kích thước, màu/style khung, máy ảnh hoặc chú thích thay đổi.
    * Created by: ntan - 06/12/2026
    */
   const triggerFrameCompilation = async () => {
@@ -105,7 +112,8 @@ export default function App() {
         date,
         cameraSettings,
         colorGrading,
-        selectedFrameSize
+        selectedFrameSize,
+        frameAppearance
       );
       setFinalImage(compiled);
     } catch (err) {
@@ -141,6 +149,14 @@ export default function App() {
     selectedFrameSize.width > 0
       ? `${selectedFrameSize.ratioLabel} (${selectedFrameSize.width} × ${selectedFrameSize.height}px)`
       : `Mặc định (${selectedLayout.width} × ${selectedLayout.height}px)`;
+
+  const activeFrameColorLabel =
+    frameAppearance.colorId === "custom"
+      ? frameAppearance.backgroundColor.toUpperCase()
+      : FRAME_COLOR_PRESETS.find((c) => c.id === frameAppearance.colorId)?.name || "Mặc định";
+
+  const activeFrameStyleLabel =
+    FRAME_STYLE_PRESETS.find((s) => s.id === frameAppearance.style)?.name || "Cổ điển";
 
   // --- MAIN RETRO PHOTO BOOTH VIEW ---
   return (
@@ -284,11 +300,11 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* 2. Frame Size / Aspect Ratio Selector */}
-                <div>
-                  <h2 className="text-base font-space-grotesk font-bold uppercase tracking-wider text-[#d4af37] border-b border-[#3b3026] pb-3 mb-4 flex items-center gap-2">
+                {/* 2. Frame Size & Color/Style Selector */}
+                <div className="space-y-4">
+                  <h2 className="text-base font-space-grotesk font-bold uppercase tracking-wider text-[#d4af37] border-b border-[#3b3026] pb-3 flex items-center gap-2">
                     <Maximize2 className="w-4 h-4 text-amber-500" />
-                    2. Khung Kích Thước Ảnh
+                    2. Khung Kích Thước, Màu &amp; Style Khung
                   </h2>
 
                   <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
@@ -318,6 +334,14 @@ export default function App() {
                         </button>
                       );
                     })}
+                  </div>
+
+                  <div className="pt-2 border-t border-[#3b3026]/80">
+                    <FrameStylePicker
+                      appearance={frameAppearance}
+                      onChange={setFrameAppearance}
+                      variant="dark"
+                    />
                   </div>
                 </div>
 
@@ -372,6 +396,12 @@ export default function App() {
                     <span className="text-zinc-400">Kích thước ảnh</span>
                     <span className="font-mono text-amber-400 tabular-nums">
                       {activeDimensionsLabel}
+                    </span>
+                  </div>
+                  <div className="py-3 flex items-center justify-between gap-4">
+                    <span className="text-zinc-400">Màu &amp; style khung</span>
+                    <span className="font-medium text-amber-400">
+                      {activeFrameColorLabel} · {activeFrameStyleLabel}
                     </span>
                   </div>
                   <div className="py-3 flex items-center justify-between gap-4">
@@ -535,6 +565,8 @@ export default function App() {
                 initialCaption={caption}
                 initialFont={font}
                 initialDate={date}
+                frameAppearance={frameAppearance}
+                onChangeFrameAppearance={setFrameAppearance}
                 onChange={(c, f, d) => {
                   setCaption(c);
                   setFont(f);
