@@ -1,7 +1,6 @@
-import { DEFAULT_CAMERA_SETTINGS, DEFAULT_COLOR_GRADING, FRAME_SIZES, LENSES } from "../data";
-import { CameraSettings, ColorGrading, FilmFilter, FrameLayout, FrameSizeOption, LensPreset } from "../types";
+import { DEFAULT_CAMERA_SETTINGS, DEFAULT_COLOR_GRADING, FRAME_SIZES } from "../data";
+import { CameraSettings, ColorGrading, FilmFilter, FrameLayout, FrameSizeOption } from "../types";
 import {
-  applyLensDistortionToCanvas,
   applyLightroomGradingToCanvas,
   buildCombinedCssFilter,
   computeEffectiveEdgeBlur,
@@ -29,14 +28,13 @@ export function loadImage(src: string): Promise<HTMLImageElement> {
 }
 
 /**
- * Vẽ ảnh lấp đầy vùng chữ nhật đích theo kiểu center-crop ("cover") có hỗ trợ thu phóng tiêu cự ống kính.
+ * Vẽ ảnh lấp đầy vùng chữ nhật đích theo kiểu center-crop ("cover").
  * @param ctx Ngữ cảnh vẽ 2D của canvas
  * @param img Ảnh nguồn cần vẽ
  * @param dx Tọa độ X đích
  * @param dy Tọa độ Y đích
  * @param dw Chiều rộng vùng đích
  * @param dh Chiều cao vùng đích
- * @param zoom Hệ số zoom theo tiêu cự ống kính
  * Created by: ntan - 06/12/2026
  */
 function drawImageCover(
@@ -45,8 +43,7 @@ function drawImageCover(
   dx: number,
   dy: number,
   dw: number,
-  dh: number,
-  zoom: number = 1
+  dh: number
 ) {
   const imgRatio = img.width / img.height;
   const targetRatio = dw / dh;
@@ -60,13 +57,10 @@ function drawImageCover(
     sh = img.width / targetRatio;
   }
 
-  const safeZoom = Math.max(1, zoom);
-  const zoomedW = sw / safeZoom;
-  const zoomedH = sh / safeZoom;
-  const sx = (img.width - zoomedW) / 2;
-  const sy = (img.height - zoomedH) / 2;
+  const sx = (img.width - sw) / 2;
+  const sy = (img.height - sh) / 2;
 
-  ctx.drawImage(img, sx, sy, zoomedW, zoomedH, dx, dy, dw, dh);
+  ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
 }
 
 /**
@@ -158,7 +152,7 @@ function drawVignette(
 }
 
 /**
- * Kết xuất một ô ảnh hoàn chỉnh với bộ lọc phim, chỉnh màu Lightroom, quang học ống kính, phơi sáng và hạt phim.
+ * Kết xuất một ô ảnh hoàn chỉnh với bộ lọc phim, chỉnh màu Lightroom, phơi sáng và hạt phim.
  * @param mainCtx Ngữ cảnh 2D của canvas khung ảnh chính
  * @param img Ảnh gốc của ô ảnh
  * @param dx Tọa độ X trên khung chính
@@ -166,7 +160,6 @@ function drawVignette(
  * @param dw Chiều rộng ô ảnh
  * @param dh Chiều cao ô ảnh
  * @param filter Preset màu phim đang chọn
- * @param lens Preset ống kính đang chọn
  * @param settings Thông số máy ảnh (Shutter, Aperture, ISO, EV, Kelvin)
  * @param grading Thông số chỉnh màu Lightroom
  * @param borderColor Màu viền khung ô ảnh
@@ -181,7 +174,6 @@ function renderStyledPhotoSlot(
   dw: number,
   dh: number,
   filter: FilmFilter,
-  lens: LensPreset,
   settings: CameraSettings,
   grading: ColorGrading,
   borderColor: string,
@@ -203,21 +195,16 @@ function renderStyledPhotoSlot(
   if (combinedCss !== "none") {
     sCtx.filter = combinedCss;
   }
-  drawImageCover(sCtx, img, 0, 0, safeW, safeH, lens.zoom);
+  drawImageCover(sCtx, img, 0, 0, safeW, safeH);
   sCtx.restore();
 
-  // 2. Apply pixel-accurate Lightroom grading (Exposure, Contrast, Highlights, Shadows, Whites, Blacks, Temp, Tint, Vibrance, Saturation, Clarity, Dehaze)
+  // 2. Apply pixel-accurate Lightroom grading (Exposure, Contrast, Highlights, Shadows, Whites, Blacks, Temp, Tint, Vibrance, Saturation, Sharpness, Clarity, Dehaze)
   if (hasActiveColorGrading(grading)) {
     applyLightroomGradingToCanvas(slotCanvas, grading);
   }
 
-  // 3. Apply optical lens distortion (barrel/pincushion) & radial chromatic aberration
-  if (lens.distortion !== 0 || lens.circularMask || lens.chromaticAberration !== 0) {
-    applyLensDistortionToCanvas(slotCanvas, lens);
-  }
-
-  // 4. Peripheral soft-focus / shallow aperture edge blur
-  const edgeBlur = computeEffectiveEdgeBlur(lens, settings);
+  // 3. Peripheral shallow aperture edge blur
+  const edgeBlur = computeEffectiveEdgeBlur(settings);
   if (edgeBlur > 0.05) {
     const blurCanvas = document.createElement("canvas");
     blurCanvas.width = safeW;
@@ -249,8 +236,8 @@ function renderStyledPhotoSlot(
     }
   }
 
-  // 5. Pro-Mist bloom / CineStill halation glow
-  if (lens.bloom > 0 || filter.halation) {
+  // 4. CineStill halation glow
+  if (filter.halation) {
     const bloomCanvas = document.createElement("canvas");
     bloomCanvas.width = safeW;
     bloomCanvas.height = safeH;
@@ -261,26 +248,16 @@ function renderStyledPhotoSlot(
 
       sCtx.save();
       sCtx.globalCompositeOperation = "screen";
-      sCtx.globalAlpha = Math.min(0.35, lens.bloom * 0.42 + (filter.halation ? 0.16 : 0));
+      sCtx.globalAlpha = 0.16;
       sCtx.drawImage(bloomCanvas, 0, 0);
 
-      if (filter.halation) {
-        sCtx.fillStyle = "rgba(255, 65, 35, 0.10)";
-        sCtx.fillRect(0, 0, safeW, safeH);
-      }
+      sCtx.fillStyle = "rgba(255, 65, 35, 0.10)";
+      sCtx.fillRect(0, 0, safeW, safeH);
       sCtx.restore();
     }
   }
 
-  // 6. Optical lens coating & film split-tone tint overlay & matte shadow fade
-  if (lens.coatingTint) {
-    sCtx.save();
-    sCtx.globalCompositeOperation = "soft-light";
-    sCtx.fillStyle = lens.coatingTint;
-    sCtx.fillRect(0, 0, safeW, safeH);
-    sCtx.restore();
-  }
-
+  // 5. Film split-tone tint overlay & matte shadow fade
   if (filter.tintColor) {
     sCtx.save();
     sCtx.globalCompositeOperation = filter.tintBlend || "soft-light";
@@ -297,7 +274,7 @@ function renderStyledPhotoSlot(
     sCtx.restore();
   }
 
-  // 7. Kelvin white balance tint from camera settings
+  // 6. Kelvin white balance tint from camera settings
   const kelvinTint = computeKelvinTint(settings.kelvin);
   if (kelvinTint) {
     sCtx.save();
@@ -307,45 +284,9 @@ function renderStyledPhotoSlot(
     sCtx.restore();
   }
 
-  // 8. Optical flare / light leak effects
-  if (lens.flare === "anamorphic") {
-    sCtx.save();
-    sCtx.globalCompositeOperation = "screen";
-    const streakGrad = sCtx.createLinearGradient(0, safeH * 0.34, safeW, safeH * 0.34);
-    streakGrad.addColorStop(0, "rgba(65, 175, 255, 0)");
-    streakGrad.addColorStop(0.25, "rgba(95, 200, 255, 0.20)");
-    streakGrad.addColorStop(0.5, "rgba(200, 240, 255, 0.32)");
-    streakGrad.addColorStop(0.75, "rgba(95, 200, 255, 0.20)");
-    streakGrad.addColorStop(1, "rgba(65, 175, 255, 0)");
-    sCtx.fillStyle = streakGrad;
-    sCtx.fillRect(0, safeH * 0.32, safeW, safeH * 0.045);
-    sCtx.restore();
-  } else if (lens.flare === "holga") {
-    sCtx.save();
-    sCtx.globalCompositeOperation = "screen";
-    const leakGrad = sCtx.createRadialGradient(
-      safeW * 0.92,
-      safeH * 0.12,
-      4,
-      safeW * 0.92,
-      safeH * 0.12,
-      safeW * 0.55
-    );
-    leakGrad.addColorStop(0, "rgba(255, 120, 40, 0.55)");
-    leakGrad.addColorStop(0.45, "rgba(255, 80, 20, 0.22)");
-    leakGrad.addColorStop(1, "rgba(255, 60, 0, 0)");
-    sCtx.fillStyle = leakGrad;
-    sCtx.fillRect(0, 0, safeW, safeH);
-    sCtx.restore();
-  }
-
-  // 9. Combined vignette (Film + Lens + Lightroom Vignette slider)
-  const baseVignette = Math.max(
-    filter.vignette ? filter.vignetteStrength ?? 0.5 : 0,
-    lens.vignetteExtra
-  );
+  // 7. Combined vignette (Film + Lightroom Vignette slider)
+  const baseVignette = filter.vignette ? filter.vignetteStrength ?? 0.5 : 0;
   if (grading.vignette > 0) {
-    // Positive vignette slider -> soft white vintage edge fade
     if (baseVignette > 0) {
       drawVignette(sCtx, 0, 0, safeW, safeH, baseVignette, false);
     }
@@ -357,7 +298,7 @@ function renderStyledPhotoSlot(
     }
   }
 
-  // 10. Per-slot fine film grain driven by ISO + film stock + Lightroom grain
+  // 8. Per-slot fine film grain driven by ISO + film stock + Lightroom grain
   const grainIntensity = computeGrainIntensity(filter, settings, grading);
   createGrainPattern(sCtx, safeW, safeH, grainIntensity);
 
@@ -461,7 +402,6 @@ function drawPostageStampAndPostmark(
  * @param captionText Nội dung chú thích hiển thị trên khung
  * @param captionFont Phông chữ cho chú thích và ngày tháng
  * @param dateText Chuỗi ngày tháng kỷ niệm
- * @param lens Preset ống kính áp dụng
  * @param cameraSettings Thông số máy ảnh thủ công/tự động
  * @param colorGrading Thông số chỉnh màu Lightroom
  * @param frameSize Tùy chọn tỷ lệ và kích thước xuất ảnh
@@ -475,7 +415,6 @@ export async function compileRetroFrame(
   captionText: string,
   captionFont: "caveat" | "special-elite" | "playfair" | "space-grotesk",
   dateText: string,
-  lens: LensPreset = LENSES.find((l) => l.id === "35mm") || LENSES[0],
   cameraSettings: CameraSettings = DEFAULT_CAMERA_SETTINGS,
   colorGrading: ColorGrading = DEFAULT_COLOR_GRADING,
   frameSize: FrameSizeOption = FRAME_SIZES[0]
@@ -562,7 +501,6 @@ export async function compileRetroFrame(
             slotW,
             slotH,
             filter,
-            lens,
             cameraSettings,
             colorGrading,
             "rgba(255,255,255,0.12)",
@@ -624,7 +562,6 @@ export async function compileRetroFrame(
             slotW,
             slotH,
             filter,
-            lens,
             cameraSettings,
             colorGrading,
             "rgba(255,255,255,0.12)",
@@ -696,7 +633,6 @@ export async function compileRetroFrame(
             slotW,
             slotH,
             filter,
-            lens,
             cameraSettings,
             colorGrading,
             "rgba(0, 0, 0, 0.12)",
@@ -758,7 +694,6 @@ export async function compileRetroFrame(
             slotW,
             slotH,
             filter,
-            lens,
             cameraSettings,
             colorGrading,
             "rgba(0,0,0,0.12)",
@@ -827,7 +762,6 @@ export async function compileRetroFrame(
           slotW,
           slotH,
           filter,
-          lens,
           cameraSettings,
           colorGrading,
           "rgba(0, 0, 0, 0.12)",
@@ -859,7 +793,6 @@ export async function compileRetroFrame(
           slotW,
           slotH,
           filter,
-          lens,
           cameraSettings,
           colorGrading,
           "rgba(0, 0, 0, 0.1)",
@@ -897,7 +830,6 @@ export async function compileRetroFrame(
               slotW,
               slotH,
               filter,
-              lens,
               cameraSettings,
               colorGrading,
               "rgba(0, 0, 0, 0.1)",
@@ -919,7 +851,6 @@ export async function compileRetroFrame(
               slotW,
               slotH,
               filter,
-              lens,
               cameraSettings,
               colorGrading,
               "rgba(0, 0, 0, 0.1)",
@@ -962,7 +893,6 @@ export async function compileRetroFrame(
             slotW,
             slotH,
             filter,
-            lens,
             cameraSettings,
             colorGrading,
             "rgba(0, 0, 0, 0.1)",

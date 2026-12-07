@@ -1,5 +1,5 @@
 import { APERTURES, DEFAULT_COLOR_GRADING, SHUTTER_SPEEDS } from "../data";
-import { CameraSettings, ColorGrading, FilmFilter, LensPreset } from "../types";
+import { CameraSettings, ColorGrading, FilmFilter } from "../types";
 
 /**
  * Tính toán độ bù trừ phơi sáng theo đơn vị stop (EV) dựa trên tốc độ màn trập,
@@ -49,19 +49,15 @@ export function computeSlowShutterFactor(settings: CameraSettings): number {
 }
 
 /**
- * Tính mức độ làm mờ rìa ảnh (độ sâu trường ảnh nông) dựa trên quang học thực tế của tiêu cự ống kính (focalMm), khẩu độ danh định và khẩu độ chỉnh tay.
+ * Tính mức độ làm mờ rìa ảnh (độ sâu trường ảnh nông) dựa trên khẩu độ chỉnh tay.
  * Created by: ntan - 06/12/2026
  */
-export function computeEffectiveEdgeBlur(lens: LensPreset, settings: CameraSettings): number {
-  const effectiveAperture =
-    settings.mode === "manual" ? settings.aperture : lens.nativeAperture;
-  // Khẩu mở lớn hơn so với f/2.8 và tiêu cự dài hơn 35mm làm tăng độ xóa phông rìa
-  const apertureRatio = 2.8 / Math.max(1.2, effectiveAperture);
-  const focalFactor = Math.min(1.6, Math.max(0.55, lens.focalMm / 50));
-  const opticalBonus = (apertureRatio - 1) * 0.22 * focalFactor;
-  const closedDownReduction = effectiveAperture >= 8 ? -0.18 : 0;
-
-  return Math.max(0, Math.min(1, lens.edgeBlur + opticalBonus + closedDownReduction));
+export function computeEffectiveEdgeBlur(settings: CameraSettings): number {
+  if (settings.mode !== "manual") return 0;
+  if (settings.aperture <= 1.4) return 0.42;
+  if (settings.aperture <= 1.8) return 0.32;
+  if (settings.aperture <= 2.8) return 0.16;
+  return 0;
 }
 
 /**
@@ -429,110 +425,13 @@ export function formatExposureStops(stops: number): string {
 }
 
 /**
- * Áp dụng hiệu ứng méo quang học (méo thùng barrel cho góc rộng/mắt cá, méo gối pincushion cho tele) và quang sai sắc rìa (chromatic aberration) lên canvas.
+ * Tạo chuỗi tóm tắt thông số máy ảnh hiện tại (tốc độ màn trập, khẩu độ, ISO hoặc Auto Kelvin).
  * Created by: ntan - 06/12/2026
  */
-export function applyLensDistortionToCanvas(
-  canvas: HTMLCanvasElement,
-  lens: LensPreset
-): void {
-  if (lens.distortion === 0 && !lens.circularMask && lens.chromaticAberration === 0) return;
-
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return;
-
-  const w = canvas.width;
-  const h = canvas.height;
-  if (w === 0 || h === 0) return;
-
-  const srcData = ctx.getImageData(0, 0, w, h);
-  const src = srcData.data;
-  const dstData = ctx.createImageData(w, h);
-  const dst = dstData.data;
-
-  const cx = w / 2;
-  const cy = h / 2;
-  const normScale = lens.circularMask ? Math.min(cx, cy) : Math.max(cx, cy);
-  const k = Math.abs(lens.distortion);
-  const isPincushion = lens.distortion > 0;
-  const rMaxSq = (cx * cx + cy * cy) / (normScale * normScale);
-  const caShift = lens.chromaticAberration * Math.max(2, normScale * 0.014);
-
-  for (let y = 0; y < h; y++) {
-    const ny = (y - cy) / normScale;
-    const nySq = ny * ny;
-    const rowOffset = y * w * 4;
-
-    for (let x = 0; x < w; x++) {
-      const nx = (x - cx) / normScale;
-      const rSq = nx * nx + nySq;
-      const outIdx = rowOffset + x * 4;
-
-      let baseX = x;
-      let baseY = y;
-
-      if (lens.circularMask) {
-        const r = Math.sqrt(rSq);
-        if (r > 1.0) {
-          dst[outIdx] = 10;
-          dst[outIdx + 1] = 9;
-          dst[outIdx + 2] = 8;
-          dst[outIdx + 3] = 255;
-          continue;
-        }
-        const mappedR = r === 0 ? 0 : Math.pow(r, 1 + k * 1.25);
-        const scale = r === 0 ? 1 : mappedR / r;
-        baseX = cx + nx * scale * normScale;
-        baseY = cy + ny * scale * normScale;
-      } else if (lens.distortion !== 0) {
-        const normR = rSq / rMaxSq;
-        const factor = isPincushion
-          ? 1 + k * normR * 1.15
-          : 1 - k * (1 - normR);
-        baseX = cx + nx * factor * normScale;
-        baseY = cy + ny * factor * normScale;
-      }
-
-      if (caShift > 0.25 && rSq > 0.02) {
-        const radialWeight = Math.min(1, rSq / rMaxSq);
-        const r = Math.sqrt(rSq) || 1;
-        const dx = (nx / r) * caShift * radialWeight;
-        const dy = (ny / r) * caShift * radialWeight;
-
-        const rx = Math.min(w - 1, Math.max(0, Math.round(baseX + dx)));
-        const ry = Math.min(h - 1, Math.max(0, Math.round(baseY + dy)));
-        const gx = Math.min(w - 1, Math.max(0, Math.round(baseX)));
-        const gy = Math.min(h - 1, Math.max(0, Math.round(baseY)));
-        const bx = Math.min(w - 1, Math.max(0, Math.round(baseX - dx)));
-        const by = Math.min(h - 1, Math.max(0, Math.round(baseY - dy)));
-
-        dst[outIdx] = src[(ry * w + rx) * 4];
-        dst[outIdx + 1] = src[(gy * w + gx) * 4 + 1];
-        dst[outIdx + 2] = src[(by * w + bx) * 4 + 2];
-        dst[outIdx + 3] = 255;
-      } else {
-        const sx = Math.min(w - 1, Math.max(0, Math.round(baseX)));
-        const sy = Math.min(h - 1, Math.max(0, Math.round(baseY)));
-        const srcIdx = (sy * w + sx) * 4;
-        dst[outIdx] = src[srcIdx];
-        dst[outIdx + 1] = src[srcIdx + 1];
-        dst[outIdx + 2] = src[srcIdx + 2];
-        dst[outIdx + 3] = src[srcIdx + 3];
-      }
-    }
-  }
-
-  ctx.putImageData(dstData, 0, 0);
-}
-
-/**
- * Tạo chuỗi tóm tắt thông số EXIF hiện tại (tiêu cự ống kính, khẩu độ, góc nhìn/tốc độ màn trập, ISO).
- * Created by: ntan - 06/12/2026
- */
-export function getCameraExifSummary(lens: LensPreset, settings: CameraSettings): string {
+export function getCameraExifSummary(settings: CameraSettings): string {
   if (settings.mode === "auto") {
-    return `${lens.focalMm}mm f/${lens.nativeAperture.toFixed(1)} · ${lens.fovDegrees}° · ${settings.kelvin}K`;
+    return `AUTO · ${settings.kelvin}K`;
   }
   const ap = APERTURES.includes(settings.aperture) ? settings.aperture.toFixed(1) : settings.aperture;
-  return `${lens.focalMm}mm · ${settings.shutterSpeed}s · f/${ap} · ISO ${settings.iso}`;
+  return `${settings.shutterSpeed}s · f/${ap} · ISO ${settings.iso}`;
 }

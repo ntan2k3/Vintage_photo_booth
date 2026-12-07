@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Camera, RefreshCw, Upload, Sparkles, CheckCircle, Trash2 } from "lucide-react";
-import { CameraSettings, ColorGrading, FilmFilter, FrameLayout, LensPreset } from "../types";
+import { CameraSettings, ColorGrading, FilmFilter, FrameLayout } from "../types";
 import {
   buildCombinedCssFilter,
   computeEffectiveEdgeBlur,
@@ -16,8 +16,6 @@ interface RetroWebcamProps {
   layout: FrameLayout;
   filter: FilmFilter;
   onSelectFilter: (filter: FilmFilter) => void;
-  lens: LensPreset;
-  onSelectLens: (lens: LensPreset) => void;
   cameraSettings: CameraSettings;
   onChangeCameraSettings: (settings: CameraSettings) => void;
   colorGrading: ColorGrading;
@@ -29,15 +27,13 @@ interface RetroWebcamProps {
 
 /**
  * Giao diện buồng chụp ảnh trực tiếp qua webcam kèm xem trước hiệu ứng quang học, âm thanh màn trập và tải ảnh từ máy.
- * @param props Cấu hình bố cục, bộ lọc, ống kính, thông số máy ảnh, bảng màu và callback hoàn tất chụp
+ * @param props Cấu hình bố cục, bộ lọc, thông số máy ảnh, bảng màu và callback hoàn tất chụp
  * Created by: ntan - 06/12/2026
  */
 export default function RetroWebcam({
   layout,
   filter,
   onSelectFilter,
-  lens,
-  onSelectLens,
   cameraSettings,
   onChangeCameraSettings,
   colorGrading,
@@ -537,26 +533,23 @@ export default function RetroWebcam({
 
   // Live optical preview calculations
   const combinedCssFilter = buildCombinedCssFilter(filter, cameraSettings, colorGrading);
-  const effectiveEdgeBlur = computeEffectiveEdgeBlur(lens, cameraSettings);
+  const effectiveEdgeBlur = computeEffectiveEdgeBlur(cameraSettings);
   const kelvinTint = computeKelvinTint(cameraSettings.kelvin);
   const gradingOverlays = computeGradingOverlays(colorGrading);
   const grainIntensity = computeGrainIntensity(filter, cameraSettings, colorGrading);
-  const baseVignette = Math.max(
-    filter.vignette ? filter.vignetteStrength ?? 0.5 : 0,
-    lens.vignetteExtra
-  );
+  const baseVignette = filter.vignette ? filter.vignetteStrength ?? 0.5 : 0;
   const previewDarkVignette =
     colorGrading.vignette < 0
       ? Math.min(0.95, baseVignette + (Math.abs(colorGrading.vignette) / 100) * 0.78)
       : baseVignette;
   const previewLightVignette =
     colorGrading.vignette > 0 ? (colorGrading.vignette / 100) * 0.75 : 0;
-  const exifSummary = getCameraExifSummary(lens, cameraSettings);
+  const exifSummary = getCameraExifSummary(cameraSettings);
 
   return (
     <div className="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start">
       {/* 1. PRIMARY STICKY VIEWFINDER + CAPTURE BAR (Pinned at top on mobile while tuning controls below) */}
-      <div className="lg:col-span-7 flex flex-col items-center w-full bg-[#231d19]/95 backdrop-blur-md border border-[#3b3026] rounded-2xl p-3.5 sm:p-5 md:p-6 shadow-[0_20px_50px_rgba(0,0,0,0.65)] sticky top-2 z-30 lg:static overflow-hidden">
+      <div className="lg:col-span-7 flex flex-col items-center w-full bg-[#231d19]/95 backdrop-blur-md border border-[#3b3026] rounded-2xl p-3 sm:p-5 md:p-6 shadow-[0_20px_50px_rgba(0,0,0,0.65)] sticky top-2 z-30 lg:static overflow-hidden">
         {/* Clean Top Viewfinder Metadata Strip */}
         <div className="w-full flex items-center justify-between gap-3 mb-2 sm:mb-3 text-[11px] sm:text-xs font-mono text-zinc-400">
           <div className="flex items-center gap-2 shrink-0">
@@ -571,7 +564,7 @@ export default function RetroWebcam({
         </div>
 
         {/* Main retro cabinet viewport wrapper */}
-        <div className="w-full relative aspect-[16/10] sm:aspect-[4/3] max-h-[28vh] sm:max-h-[36vh] lg:max-h-none bg-[#14100e] border-4 border-[#1a1410] rounded-xl overflow-hidden shadow-[inset_0_4px_12px_rgba(0,0,0,0.9)] flex flex-col justify-center items-center">
+        <div className="w-full relative aspect-[4/3] max-h-[38vh] sm:max-h-[44vh] lg:max-h-none bg-[#14100e] border-4 border-[#1a1410] rounded-xl overflow-hidden shadow-[inset_0_4px_12px_rgba(0,0,0,0.9)] flex flex-col justify-center items-center">
           {/* Flash overlay screen */}
           {showFlash && (
             <div className="absolute inset-0 bg-white z-50 shutter-flash pointer-events-none" />
@@ -590,20 +583,13 @@ export default function RetroWebcam({
             }`}
             style={{
               filter: combinedCssFilter,
-              transform: `scaleX(${-lens.zoom}) scaleY(${lens.zoom})`,
+              transform: "scaleX(-1)",
             }}
           />
 
           {/* Live Optical Previews (only when camera is active) */}
           {isCameraActive && !streamError && (
             <>
-              {/* Optical lens multi-coating cast */}
-              {lens.coatingTint && (
-                <div
-                  className="absolute inset-0 pointer-events-none z-10"
-                  style={{ backgroundColor: lens.coatingTint, mixBlendMode: "soft-light" }}
-                />
-              )}
 
               {/* Film color split-tone & matte shadow fade overlay */}
               {filter.tintColor && (
@@ -670,79 +656,38 @@ export default function RetroWebcam({
                 />
               )}
 
-              {/* Mist / Halation bloom preview */}
-              {(lens.bloom > 0 || filter.halation) && (
-                <div
-                  className="absolute inset-0 pointer-events-none z-10"
-                  style={{
-                    background: filter.halation
-                      ? "radial-gradient(circle at 50% 45%, rgba(255,95,55,0.14), transparent 70%)"
-                      : `radial-gradient(circle at 50% 45%, rgba(255,245,230,${(
-                          lens.bloom * 0.22
-                        ).toFixed(2)}), transparent 72%)`,
-                    mixBlendMode: "screen",
-                  }}
-                />
-              )}
-
-              {/* Anamorphic horizontal flare */}
-              {lens.flare === "anamorphic" && (
-                <div
-                  className="absolute left-0 right-0 pointer-events-none z-10"
-                  style={{
-                    top: "32%",
-                    height: "5%",
-                    background:
-                      "linear-gradient(90deg, transparent 0%, rgba(95,200,255,0.22) 30%, rgba(200,245,255,0.34) 50%, rgba(95,200,255,0.22) 70%, transparent 100%)",
-                    mixBlendMode: "screen",
-                  }}
-                />
-              )}
-
-              {/* Holga corner light leak */}
-              {lens.flare === "holga" && (
+              {/* Halation film highlight bloom preview */}
+              {filter.halation && (
                 <div
                   className="absolute inset-0 pointer-events-none z-10"
                   style={{
                     background:
-                      "radial-gradient(circle at 92% 12%, rgba(255,115,40,0.45) 0%, rgba(255,75,20,0.16) 35%, transparent 62%)",
+                      "radial-gradient(circle at 50% 45%, rgba(255,95,55,0.14), transparent 70%)",
                     mixBlendMode: "screen",
                   }}
                 />
               )}
 
-              {/* Fisheye circular lens mask or Vignette */}
-              {lens.circularMask ? (
+              {/* Vignette */}
+              {previewDarkVignette > 0 && (
                 <div
                   className="absolute inset-0 pointer-events-none z-20"
                   style={{
-                    background:
-                      "radial-gradient(circle at center, transparent 48%, rgba(10,9,8,0.94) 68%, #0a0908 75%)",
+                    background: `radial-gradient(circle at center, transparent 45%, rgba(0,0,0,${(
+                      previewDarkVignette * 0.85
+                    ).toFixed(2)}) 100%)`,
                   }}
                 />
-              ) : (
-                <>
-                  {previewDarkVignette > 0 && (
-                    <div
-                      className="absolute inset-0 pointer-events-none z-20"
-                      style={{
-                        background: `radial-gradient(circle at center, transparent 45%, rgba(0,0,0,${(
-                          previewDarkVignette * 0.85
-                        ).toFixed(2)}) 100%)`,
-                      }}
-                    />
-                  )}
-                  {previewLightVignette > 0 && (
-                    <div
-                      className="absolute inset-0 pointer-events-none z-20"
-                      style={{
-                        background: `radial-gradient(circle at center, transparent 45%, rgba(255,250,240,${previewLightVignette.toFixed(
-                          2
-                        )}) 100%)`,
-                      }}
-                    />
-                  )}
-                </>
+              )}
+              {previewLightVignette > 0 && (
+                <div
+                  className="absolute inset-0 pointer-events-none z-20"
+                  style={{
+                    background: `radial-gradient(circle at center, transparent 45%, rgba(255,250,240,${previewLightVignette.toFixed(
+                      2
+                    )}) 100%)`,
+                  }}
+                />
               )}
 
               {/* Live ISO Film Grain overlay */}
@@ -869,22 +814,20 @@ export default function RetroWebcam({
         </div>
       </div>
 
-      {/* 2. RIGHT / LIVE CAMERA DIALS, LENS & PRESET PANEL */}
+      {/* 2. RIGHT / LIVE CAMERA DIALS & PRESET PANEL */}
       <div className="lg:col-span-5 lg:col-start-8 lg:row-start-1 lg:row-span-2 w-full bg-[#231d19] border border-[#3b3026] rounded-2xl p-4 sm:p-5 md:p-6 shadow-xl">
         <div className="mb-4 pb-3 border-b border-[#3b3026]">
           <h2 className="text-base font-space-grotesk font-bold text-[#f4ebd0] tracking-tight">
             Tinh Chỉnh Trực Tiếp
           </h2>
           <p className="text-xs text-zinc-400 mt-0.5">
-            Đổi preset màu, thông số ống kính và phơi sáng ngay trên khung ngắm.
+            Đổi preset màu, thông số Lightroom và phơi sáng ngay trên khung ngắm.
           </p>
         </div>
 
         <CameraControlsPanel
           selectedFilter={filter}
           onSelectFilter={onSelectFilter}
-          selectedLens={lens}
-          onSelectLens={onSelectLens}
           cameraSettings={cameraSettings}
           onChangeCameraSettings={onChangeCameraSettings}
           colorGrading={colorGrading}

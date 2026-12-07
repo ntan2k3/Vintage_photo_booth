@@ -1,12 +1,11 @@
 import { useState } from "react";
-import { Aperture, Film, Sliders, RotateCcw, SunMedium } from "lucide-react";
+import { Film, Sliders, RotateCcw, SunMedium } from "lucide-react";
 import {
   APERTURES,
   DEFAULT_CAMERA_SETTINGS,
   DEFAULT_COLOR_GRADING,
   FILTERS,
   ISO_VALUES,
-  LENSES,
   SHUTTER_SPEEDS,
 } from "../data";
 import {
@@ -14,15 +13,12 @@ import {
   ColorGrading,
   FilmFilter,
   FilterCategory,
-  LensPreset,
 } from "../types";
 import { computeExposureStops, formatExposureStops, hasActiveColorGrading } from "../utils/optics";
 
 interface CameraControlsPanelProps {
   selectedFilter: FilmFilter;
   onSelectFilter: (filter: FilmFilter) => void;
-  selectedLens: LensPreset;
-  onSelectLens: (lens: LensPreset) => void;
   cameraSettings: CameraSettings;
   onChangeCameraSettings: (settings: CameraSettings) => void;
   colorGrading: ColorGrading;
@@ -31,7 +27,7 @@ interface CameraControlsPanelProps {
   defaultTab?: ControlTab;
 }
 
-type ControlTab = "presets" | "lightroom" | "lens" | "exposure";
+type ControlTab = "presets" | "lightroom" | "exposure";
 type LightroomSubTab = "light" | "color" | "effects";
 
 const CATEGORY_TABS: { id: "all" | FilterCategory; label: string }[] = [
@@ -46,15 +42,13 @@ const CATEGORY_TABS: { id: "all" | FilterCategory; label: string }[] = [
 ];
 
 /**
- * Bảng điều khiển tổng hợp cho phép chọn preset màu phim, chỉnh màu kiểu Lightroom, chọn ống kính và chỉnh thông số máy ảnh.
- * @param props Các callback và trạng thái hiện tại của bộ lọc, ống kính, máy ảnh và bảng màu
+ * Bảng điều khiển tổng hợp cho phép chọn preset màu phim, chỉnh màu kiểu Lightroom và chỉnh thông số máy ảnh.
+ * @param props Các callback và trạng thái hiện tại của bộ lọc, máy ảnh và bảng màu
  * Created by: ntan - 06/12/2026
  */
 export default function CameraControlsPanel({
   selectedFilter,
   onSelectFilter,
-  selectedLens,
-  onSelectLens,
   cameraSettings,
   onChangeCameraSettings,
   colorGrading,
@@ -214,11 +208,11 @@ export default function CameraControlsPanel({
   return (
     <div className="w-full flex flex-col">
       {/* Segmented Control Tabs */}
-      <div className="grid grid-cols-4 gap-1 p-1 bg-[#14100e] border border-[#3b3026] rounded-xl mb-4">
+      <div className="grid grid-cols-3 gap-1 p-1 bg-[#14100e] border border-[#3b3026] rounded-xl mb-4">
         <button
           type="button"
           onClick={() => setActiveTab("presets")}
-          className={`min-h-[40px] px-2 py-2 rounded-lg text-[11px] sm:text-xs font-space-grotesk font-semibold transition flex items-center justify-center gap-1 whitespace-nowrap ${
+          className={`min-h-[40px] px-2 py-2 rounded-lg text-[11px] sm:text-xs font-space-grotesk font-semibold transition flex items-center justify-center gap-1.5 whitespace-nowrap ${
             activeTab === "presets"
               ? "bg-[#3d3025] text-[#f4ebd0] shadow-sm"
               : "text-zinc-400 hover:text-zinc-200"
@@ -230,7 +224,7 @@ export default function CameraControlsPanel({
         <button
           type="button"
           onClick={() => setActiveTab("lightroom")}
-          className={`min-h-[40px] px-2 py-2 rounded-lg text-[11px] sm:text-xs font-space-grotesk font-semibold transition flex items-center justify-center gap-1 whitespace-nowrap ${
+          className={`min-h-[40px] px-2 py-2 rounded-lg text-[11px] sm:text-xs font-space-grotesk font-semibold transition flex items-center justify-center gap-1.5 whitespace-nowrap ${
             activeTab === "lightroom"
               ? "bg-[#3d3025] text-[#f4ebd0] shadow-sm"
               : "text-zinc-400 hover:text-zinc-200"
@@ -241,20 +235,8 @@ export default function CameraControlsPanel({
         </button>
         <button
           type="button"
-          onClick={() => setActiveTab("lens")}
-          className={`min-h-[40px] px-2 py-2 rounded-lg text-[11px] sm:text-xs font-space-grotesk font-semibold transition flex items-center justify-center gap-1 whitespace-nowrap ${
-            activeTab === "lens"
-              ? "bg-[#3d3025] text-[#f4ebd0] shadow-sm"
-              : "text-zinc-400 hover:text-zinc-200"
-          }`}
-        >
-          <Aperture className="w-3.5 h-3.5 shrink-0 text-amber-400" />
-          <span>Lens</span>
-        </button>
-        <button
-          type="button"
           onClick={() => setActiveTab("exposure")}
-          className={`min-h-[40px] px-2 py-2 rounded-lg text-[11px] sm:text-xs font-space-grotesk font-semibold transition flex items-center justify-center gap-1 whitespace-nowrap ${
+          className={`min-h-[40px] px-2 py-2 rounded-lg text-[11px] sm:text-xs font-space-grotesk font-semibold transition flex items-center justify-center gap-1.5 whitespace-nowrap ${
             activeTab === "exposure"
               ? "bg-[#3d3025] text-[#f4ebd0] shadow-sm"
               : "text-zinc-400 hover:text-zinc-200"
@@ -423,83 +405,7 @@ export default function CameraControlsPanel({
         </div>
       )}
 
-      {/* TAB 3: LENS STYLES */}
-      {activeTab === "lens" && (
-        <div className="space-y-3">
-          <div
-            className={`grid gap-2 ${
-              compact
-                ? "grid-cols-2 max-h-64 overflow-y-auto pr-1"
-                : "grid-cols-2 max-h-[300px] overflow-y-auto pr-1"
-            }`}
-          >
-            {LENSES.map((lens) => {
-              const isSelected = selectedLens.id === lens.id;
-              return (
-                <button
-                  key={lens.id}
-                  type="button"
-                  onClick={() => onSelectLens(lens)}
-                  className={`min-h-[62px] p-2.5 sm:p-3 rounded-xl border text-left transition flex flex-col justify-between ${
-                    isSelected
-                      ? "border-amber-500 bg-amber-500/12 text-[#fcf9f2]"
-                      : "border-[#3b3026] hover:border-[#634e3e] bg-[#161210] text-zinc-300"
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-1.5 w-full">
-                    <span className="text-xs font-semibold truncate">
-                      {lens.vietnameseName}
-                    </span>
-                  </div>
-                  <span className="text-[11px] font-mono text-amber-400/90 tabular-nums mt-1">
-                    {lens.focalLabel}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="bg-[#14100e] border border-[#3b3026] rounded-xl p-3 space-y-2">
-            <div className="grid grid-cols-4 gap-1.5 text-center font-mono">
-              <div className="bg-[#1c1613] rounded-lg py-1.5 px-1 border border-[#3b3026]/60">
-                <span className="block text-[9px] text-zinc-500 uppercase">Tiêu cự</span>
-                <span className="text-[11px] font-semibold text-amber-300 tabular-nums">
-                  {selectedLens.focalMm}mm
-                </span>
-              </div>
-              <div className="bg-[#1c1613] rounded-lg py-1.5 px-1 border border-[#3b3026]/60">
-                <span className="block text-[9px] text-zinc-500 uppercase">Khẩu max</span>
-                <span className="text-[11px] font-semibold text-amber-300 tabular-nums">
-                  f/{selectedLens.nativeAperture.toFixed(1)}
-                </span>
-              </div>
-              <div className="bg-[#1c1613] rounded-lg py-1.5 px-1 border border-[#3b3026]/60">
-                <span className="block text-[9px] text-zinc-500 uppercase">Góc nhìn</span>
-                <span className="text-[11px] font-semibold text-[#f4ebd0] tabular-nums">
-                  {selectedLens.fovDegrees}°
-                </span>
-              </div>
-              <div className="bg-[#1c1613] rounded-lg py-1.5 px-1 border border-[#3b3026]/60">
-                <span className="block text-[9px] text-zinc-500 uppercase">Méo hình</span>
-                <span className="text-[11px] font-semibold text-[#f4ebd0] tabular-nums">
-                  {selectedLens.distortion === 0
-                    ? "0%"
-                    : `${selectedLens.distortion > 0 ? "+" : ""}${Math.round(
-                        selectedLens.distortion * 100
-                      )}%`}
-                </span>
-              </div>
-            </div>
-
-            <p className="text-xs text-zinc-400 leading-relaxed pt-1">
-              <span className="text-amber-400 font-medium">{selectedLens.name}:</span>{" "}
-              {selectedLens.description}
-            </p>
-          </div>
-        </div>
-      )}
-
-      {/* TAB 4: MANUAL EXPOSURE & CAMERA DIALS */}
+      {/* TAB 3: MANUAL EXPOSURE & CAMERA DIALS */}
       {activeTab === "exposure" && (
         <div className="space-y-4">
           <div className="flex items-center justify-between gap-2">

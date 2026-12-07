@@ -20,26 +20,6 @@ export interface FilmFilter {
   sepiaOverlay?: boolean;
 }
 
-export interface LensPreset {
-  id: string;
-  name: string;
-  focalLabel: string;
-  focalMm: number;
-  nativeAperture: number;
-  fovDegrees: number;
-  vietnameseName: string;
-  description: string;
-  zoom: number;
-  distortion: number; // < 0 = barrel/fisheye, 0 = rectilinear, > 0 = pincushion compression
-  edgeBlur: number; // 0..1 optical peripheral softness / bokeh
-  chromaticAberration: number; // 0..1 lateral R/B color fringing near edges
-  bloom: number; // 0..1 mist/halation glow
-  flare: "none" | "anamorphic" | "holga";
-  vignetteExtra: number; // 0..0.7
-  coatingTint?: string; // Subtle optical multi-coating glass cast
-  circularMask?: boolean;
-}
-
 export interface CameraSettings {
   mode: "auto" | "manual";
   shutterSpeed: string; // e.g. "1/125", "1/60", "1/4", "1"

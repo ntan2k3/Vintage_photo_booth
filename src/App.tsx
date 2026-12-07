@@ -8,6 +8,7 @@ import {
   RefreshCw,
   Sliders,
   Maximize2,
+  Minimize2,
 } from "lucide-react";
 import {
   DEFAULT_CAMERA_SETTINGS,
@@ -15,7 +16,6 @@ import {
   FILTERS,
   FRAME_SIZES,
   LAYOUTS,
-  LENSES,
 } from "./data";
 import {
   CameraSettings,
@@ -23,7 +23,6 @@ import {
   FilmFilter,
   FrameLayout,
   FrameSizeOption,
-  LensPreset,
 } from "./types";
 import RetroWebcam from "./components/RetroWebcam";
 import FrameCustomizer from "./components/FrameCustomizer";
@@ -42,9 +41,6 @@ export default function App() {
   const [selectedLayout, setSelectedLayout] = useState<FrameLayout>(LAYOUTS[0]);
   const [selectedFrameSize, setSelectedFrameSize] = useState<FrameSizeOption>(FRAME_SIZES[0]);
   const [selectedFilter, setSelectedFilter] = useState<FilmFilter>(FILTERS[1]); // Kodak Portra 400
-  const [selectedLens, setSelectedLens] = useState<LensPreset>(
-    () => LENSES.find((l) => l.id === "35mm") || LENSES[0]
-  );
   const [cameraSettings, setCameraSettings] = useState<CameraSettings>(DEFAULT_CAMERA_SETTINGS);
   const [colorGrading, setColorGrading] = useState<ColorGrading>(DEFAULT_COLOR_GRADING);
 
@@ -61,6 +57,7 @@ export default function App() {
   const [isCompiling, setIsCompiling] = useState<boolean>(false);
   const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
   const [showPostOptics, setShowPostOptics] = useState<boolean>(true);
+  const [isLargeMobilePreview, setIsLargeMobilePreview] = useState<boolean>(false);
 
   useEffect(() => {
     const today = new Date();
@@ -86,7 +83,6 @@ export default function App() {
     selectedLayout,
     selectedFrameSize,
     selectedFilter,
-    selectedLens,
     cameraSettings,
     colorGrading,
     step,
@@ -94,7 +90,7 @@ export default function App() {
   ]);
 
   /**
-   * Tổng hợp lại ảnh thành phẩm mỗi khi thông số màu, ống kính, khung kích thước hoặc chú thích thay đổi.
+   * Tổng hợp lại ảnh thành phẩm mỗi khi thông số màu, khung kích thước, máy ảnh hoặc chú thích thay đổi.
    * Created by: ntan - 06/12/2026
    */
   const triggerFrameCompilation = async () => {
@@ -107,7 +103,6 @@ export default function App() {
         caption,
         font,
         date,
-        selectedLens,
         cameraSettings,
         colorGrading,
         selectedFrameSize
@@ -188,13 +183,15 @@ export default function App() {
             step === "kiosk" ? "block" : "hidden sm:block"
           }`}
         >
-          Chọn bố cục và khổ ảnh, gắn ống kính, chỉnh màu chuyên sâu như Lightroom, tinh chỉnh màn trập, khẩu độ, ISO và xuất ảnh lấy ngay.
+          Chọn bố cục và khổ ảnh, chỉnh màu chuyên sâu như Lightroom, tinh chỉnh màn trập, khẩu độ, ISO và xuất ảnh lấy ngay.
         </p>
       </header>
 
       {/* Main interactive compartment */}
       <main
-        className={`flex-1 w-full max-w-6xl flex flex-col items-center ${
+        className={`flex-1 w-full flex flex-col items-center ${
+          step === "customize" ? "max-w-7xl" : "max-w-6xl"
+        } ${
           step === "kiosk"
             ? "justify-center my-4 sm:my-6"
             : "justify-start lg:justify-center my-2 sm:my-4 lg:my-6"
@@ -203,7 +200,7 @@ export default function App() {
         {step === "kiosk" ? (
           /* ================= STEP 1: CONFIGURATION KIOSK ================= */
           <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-            {/* Left side: Layout, Frame Size & Film/Lightroom/Lens/Camera Config */}
+            {/* Left side: Layout, Frame Size & Film/Lightroom/Camera Config */}
             <div className="lg:col-span-7 bg-[#231d19] border border-[#3b3026] p-6 rounded-2xl shadow-xl flex flex-col justify-between gap-6">
               <div className="space-y-6">
                 {/* 1. Layout Selector */}
@@ -324,18 +321,16 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* 3. Presets, Lightroom, Lens & Exposure */}
+                {/* 3. Presets, Lightroom & Exposure */}
                 <div>
                   <h2 className="text-base font-space-grotesk font-bold uppercase tracking-wider text-[#d4af37] border-b border-[#3b3026] pb-3 mb-4 flex items-center gap-2">
                     <Sliders className="w-4 h-4 text-amber-500" />
-                    3. Preset Màu, Lightroom, Ống Kính &amp; Thông Số
+                    3. Preset Màu, Lightroom &amp; Thông Số Máy Ảnh
                   </h2>
 
                   <CameraControlsPanel
                     selectedFilter={selectedFilter}
                     onSelectFilter={setSelectedFilter}
-                    selectedLens={selectedLens}
-                    onSelectLens={setSelectedLens}
                     cameraSettings={cameraSettings}
                     onChangeCameraSettings={setCameraSettings}
                     colorGrading={colorGrading}
@@ -363,7 +358,7 @@ export default function App() {
                   Sẵn Sàng Vào Buồng Chụp
                 </h3>
                 <p className="text-sm text-zinc-400 max-w-sm font-sans leading-relaxed mb-6">
-                  Hệ thống đếm ngược <strong>3 giây</strong> cho mỗi kiểu ảnh. Toàn bộ preset, bảng màu Lightroom, ống kính và khung kích thước đều có thể tinh chỉnh lại trực tiếp sau khi chụp.
+                  Hệ thống đếm ngược <strong>3 giây</strong> cho mỗi kiểu ảnh. Toàn bộ preset, bảng màu Lightroom và khung kích thước đều có thể tinh chỉnh lại trực tiếp sau khi chụp.
                 </p>
 
                 <div className="w-full text-left border-t border-[#3b3026] divide-y divide-[#3b3026]/80 text-xs">
@@ -384,15 +379,9 @@ export default function App() {
                     <span className="font-medium text-amber-400">{selectedFilter.vietnameseName}</span>
                   </div>
                   <div className="py-3 flex items-center justify-between gap-4">
-                    <span className="text-zinc-400">Ống kính</span>
-                    <span className="font-medium text-amber-400">
-                      {selectedLens.vietnameseName} · {selectedLens.focalLabel}
-                    </span>
-                  </div>
-                  <div className="py-3 flex items-center justify-between gap-4">
                     <span className="text-zinc-400">Thông số chụp</span>
                     <span className="font-mono text-zinc-200 tabular-nums">
-                      {getCameraExifSummary(selectedLens, cameraSettings)}
+                      {getCameraExifSummary(cameraSettings)}
                     </span>
                   </div>
                 </div>
@@ -413,8 +402,6 @@ export default function App() {
             layout={selectedLayout}
             filter={selectedFilter}
             onSelectFilter={setSelectedFilter}
-            lens={selectedLens}
-            onSelectLens={setSelectedLens}
             cameraSettings={cameraSettings}
             onChangeCameraSettings={setCameraSettings}
             colorGrading={colorGrading}
@@ -425,18 +412,34 @@ export default function App() {
           />
         ) : (
           /* ================= STEP 3: CUSTOMIZE LABEL, LIGHTROOM, SIZE & SHARE ================= */
-          <div className="w-full flex flex-col lg:flex-row gap-4 lg:gap-8 items-start justify-center">
-            {/* Visualizer Frame Preview — Sticky on mobile so edits below show live immediately */}
-            <div className="w-full lg:flex-1 lg:max-w-md bg-[#231d19]/95 backdrop-blur-md border border-[#3b3026] p-2.5 sm:p-4 rounded-2xl shadow-[0_14px_34px_rgba(0,0,0,0.6)] flex flex-col items-center justify-center sticky top-2 z-30 lg:top-6">
-              <div className="w-full flex items-center justify-between text-[10px] font-mono text-zinc-400 px-1 mb-1 lg:hidden">
-                <span className="text-amber-400 uppercase tracking-wider">Xem trước trực tiếp</span>
-                <span className="tabular-nums">
-                  {isCompiling ? "Đang cập nhật..." : selectedFrameSize.ratioLabel}
+          <div className="w-full flex flex-col lg:flex-row gap-4 lg:gap-7 items-start justify-center">
+            {/* Visualizer Frame Preview — Larger on desktop & mobile, sticky on mobile so edits show live */}
+            <div className="w-full lg:w-[58%] lg:max-w-2xl bg-[#231d19]/95 backdrop-blur-md border border-[#3b3026] p-2 sm:p-3.5 lg:p-5 rounded-2xl shadow-[0_14px_34px_rgba(0,0,0,0.6)] flex flex-col items-center justify-center sticky top-1.5 z-30 lg:top-6">
+              <div className="w-full flex items-center justify-between gap-2 text-[10px] font-mono text-zinc-400 px-1 mb-1.5 lg:hidden">
+                <span className="text-amber-400 uppercase tracking-wider truncate">
+                  {isCompiling ? "Đang cập nhật màu..." : `Xem trước · ${selectedFrameSize.ratioLabel}`}
                 </span>
+                <button
+                  type="button"
+                  onClick={() => setIsLargeMobilePreview(!isLargeMobilePreview)}
+                  className="px-2 py-1 rounded-md bg-[#332720] border border-[#523e33] text-amber-300 flex items-center gap-1 shrink-0"
+                >
+                  {isLargeMobilePreview ? (
+                    <>
+                      <Minimize2 className="w-3 h-3" />
+                      <span>Cỡ vừa</span>
+                    </>
+                  ) : (
+                    <>
+                      <Maximize2 className="w-3 h-3" />
+                      <span>Phóng to</span>
+                    </>
+                  )}
+                </button>
               </div>
 
               {isCompiling && !finalImage ? (
-                <div className="w-full h-[26vh] lg:h-auto lg:aspect-[1/1.2] flex flex-col items-center justify-center text-center gap-3">
+                <div className="w-full h-[38vh] lg:h-[62vh] flex flex-col items-center justify-center text-center gap-3">
                   <RefreshCw className="w-8 h-8 animate-spin text-amber-500" />
                   <p className="text-xs font-mono text-zinc-400">Đang rọi màu phim và lồng ghép...</p>
                 </div>
@@ -446,6 +449,7 @@ export default function App() {
                     imageSrc={finalImage}
                     layout={selectedLayout}
                     frameSize={selectedFrameSize}
+                    expandedMobile={isLargeMobilePreview}
                   />
                   {isCompiling && finalImage && (
                     <div className="absolute top-2 right-2 px-2 py-1 rounded-md bg-black/75 border border-amber-500/40 text-[10px] font-mono text-amber-300 flex items-center gap-1 pointer-events-none">
@@ -458,8 +462,8 @@ export default function App() {
             </div>
 
             {/* Post-Capture Lightroom / Size / Label / Share Panel */}
-            <div className="flex-1 max-w-lg w-full space-y-6">
-              <div className="bg-[#231d19] border border-[#3b3026] rounded-2xl p-5 shadow-xl">
+            <div className="w-full lg:w-[42%] lg:max-w-lg space-y-6">
+              <div className="bg-[#231d19] border border-[#3b3026] rounded-2xl p-4 sm:p-5 shadow-xl">
                 <button
                   type="button"
                   onClick={() => setShowPostOptics(!showPostOptics)}
@@ -468,11 +472,10 @@ export default function App() {
                   <div>
                     <h3 className="text-sm font-space-grotesk font-bold text-[#f4ebd0] flex items-center gap-2">
                       <Sliders className="w-4 h-4 text-amber-400" />
-                      <span>Chỉnh Màu Lightroom, Kích Thước &amp; Lens</span>
+                      <span>Chỉnh Màu Lightroom, Kích Thước &amp; Máy Ảnh</span>
                     </h3>
                     <p className="text-xs text-zinc-400 mt-0.5 tabular-nums">
-                      {selectedFilter.vietnameseName} · {selectedLens.vietnameseName} ·{" "}
-                      {selectedFrameSize.ratioLabel}
+                      {selectedFilter.vietnameseName} · {selectedFrameSize.ratioLabel}
                     </p>
                   </div>
                   <span className="text-xs font-mono text-amber-400 whitespace-nowrap ml-2">
@@ -517,8 +520,6 @@ export default function App() {
                     <CameraControlsPanel
                       selectedFilter={selectedFilter}
                       onSelectFilter={setSelectedFilter}
-                      selectedLens={selectedLens}
-                      onSelectLens={setSelectedLens}
                       cameraSettings={cameraSettings}
                       onChangeCameraSettings={setCameraSettings}
                       colorGrading={colorGrading}
