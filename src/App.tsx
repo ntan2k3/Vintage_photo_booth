@@ -444,7 +444,7 @@ export default function App() {
           /* ================= STEP 3: CUSTOMIZE LABEL, LIGHTROOM, SIZE & SHARE ================= */
           <div className="w-full flex flex-col lg:flex-row gap-4 lg:gap-7 items-start justify-center">
             {/* Visualizer Frame Preview — Larger on desktop & mobile, sticky on mobile so edits show live */}
-            <div className="w-full lg:w-[58%] lg:max-w-2xl bg-[#231d19]/95 backdrop-blur-md border border-[#3b3026] p-2 sm:p-3.5 lg:p-5 rounded-2xl shadow-[0_14px_34px_rgba(0,0,0,0.6)] flex flex-col items-center justify-center sticky top-1.5 z-30 lg:top-6">
+            <div className="w-full lg:w-[58%] lg:max-w-2xl bg-[#231d19]/95 backdrop-blur-md border border-[#3b3026] p-1.5 sm:p-2.5 lg:p-3.5 rounded-2xl shadow-[0_14px_34px_rgba(0,0,0,0.6)] flex flex-col items-center justify-center sticky top-1.5 z-30 lg:top-6">
               <div className="w-full flex items-center justify-between gap-2 text-[10px] font-mono text-zinc-400 px-1 mb-1.5 lg:hidden">
                 <span className="text-amber-400 uppercase tracking-wider truncate">
                   {isCompiling ? "Đang cập nhật màu..." : `Xem trước · ${selectedFrameSize.ratioLabel}`}

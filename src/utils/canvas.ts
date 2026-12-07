@@ -140,15 +140,15 @@ function drawFrameBackgroundAndDecorations(
     ctx.restore();
   } else if (style === "checkered") {
     ctx.save();
-    const cell = Math.max(10, Math.round(minDim * 0.02));
+    const cell = Math.max(8, Math.round(minDim * 0.015));
     ctx.fillStyle = palette.patternColor;
     for (let y = 0, r = 0; y < H; y += cell, r++) {
       for (let x = 0, c = 0; x < W; x += cell, c++) {
         const nearEdge =
-          x < cell * 1.6 ||
-          x + cell > W - cell * 1.6 ||
-          y < cell * 1.6 ||
-          y + cell > H - cell * 1.6;
+          x < cell * 1.3 ||
+          x + cell > W - cell * 1.3 ||
+          y < cell * 1.3 ||
+          y + cell > H - cell * 1.3;
         if (nearEdge && (r + c) % 2 === 0) {
           ctx.fillRect(x, y, cell, cell);
         }
@@ -157,26 +157,124 @@ function drawFrameBackgroundAndDecorations(
     ctx.restore();
   } else if (style === "double-border") {
     ctx.save();
-    const inset1 = Math.max(8, Math.round(minDim * 0.018));
-    const inset2 = inset1 + Math.max(4, Math.round(minDim * 0.008));
+    const inset1 = Math.max(5, Math.round(minDim * 0.012));
+    const inset2 = inset1 + Math.max(3, Math.round(minDim * 0.006));
     ctx.strokeStyle = palette.accentColor;
     ctx.lineWidth = 2;
     ctx.strokeRect(inset1, inset1, W - inset1 * 2, H - inset1 * 2);
     ctx.lineWidth = 1;
     ctx.strokeRect(inset2, inset2, W - inset2 * 2, H - inset2 * 2);
     ctx.restore();
-  } else if (style === "film-margin") {
+  }
+}
+
+/**
+ * Vẽ dải bìa đục lỗ cuộn phim 35mm dọc hoặc ngang giống bố cục Dải Phim 4 Ô và trả về vùng nội dung an toàn bên trong.
+ * @param ctx Ngữ cảnh vẽ 2D của canvas chính
+ * @param W Chiều rộng khung ảnh
+ * @param H Chiều cao khung ảnh
+ * @param isHorizontal Cờ xác định khung nằm ngang để vẽ lỗ phim trên/dưới hay trái/phải
+ * @param palette Bảng màu đã tính theo nền khung
+ * @param showFilmMarks Cờ bật in ký hiệu cuộn phim DX ở mép trong
+ * @returns Tọa độ và kích thước vùng nội dung an toàn nằm giữa hai dải lỗ phim
+ * Created by: ntan - 06/12/2026
+ */
+function drawFilmSprocketRails(
+  ctx: CanvasRenderingContext2D,
+  W: number,
+  H: number,
+  isHorizontal: boolean,
+  palette: ResolvedFramePalette,
+  showFilmMarks: boolean
+): { contentX: number; contentY: number; contentW: number; contentH: number } {
+  if (!isHorizontal) {
+    const railW = Math.max(24, Math.round(W * 0.072));
+    ctx.strokeStyle = palette.patternColor;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(railW, 0);
+    ctx.lineTo(railW, H);
+    ctx.moveTo(W - railW, 0);
+    ctx.lineTo(W - railW, H);
+    ctx.stroke();
+
+    ctx.fillStyle = palette.sprocketColor;
+    const spW = Math.max(8, Math.round(railW * 0.38));
+    const spH = Math.max(12, Math.round(spW * 1.45));
+    const spGap = Math.max(22, Math.round(spH * 1.8));
+    const leftX = Math.round((railW - spW) / 2);
+    const rightX = W - railW + Math.round((railW - spW) / 2);
+
+    for (let y = 12; y < H - 10; y += spGap) {
+      ctx.beginPath();
+      ctx.roundRect(leftX, y, spW, spH, 3);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.roundRect(rightX, y, spW, spH, 3);
+      ctx.fill();
+    }
+
+    const contentX = railW;
+    const contentW = W - railW * 2;
+    if (showFilmMarks) {
+      ctx.save();
+      ctx.fillStyle = palette.accentColor;
+      ctx.font = `bold ${Math.max(8, Math.round(Math.min(contentW, H) * 0.015))}px monospace`;
+      ctx.textAlign = "left";
+      ctx.fillText("KODAK 400TX · DX", contentX + 8, 13);
+      ctx.textAlign = "right";
+      ctx.fillText("▲ 01A  ▲ 02A", contentX + contentW - 8, 13);
+      if (contentW >= 380) {
+        ctx.textAlign = "left";
+        ctx.fillText("SAFETY FILM 5063", contentX + 8, H - 7);
+      }
+      ctx.restore();
+    }
+
+    return { contentX, contentY: 0, contentW, contentH: H };
+  }
+
+  // Horizontal cinema sprocket rails (top & bottom)
+  const railH = Math.max(28, Math.round(H * 0.09));
+  ctx.strokeStyle = palette.patternColor;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(0, railH);
+  ctx.lineTo(W, railH);
+  ctx.moveTo(0, H - railH);
+  ctx.lineTo(W, H - railH);
+  ctx.stroke();
+
+  ctx.fillStyle = palette.sprocketColor;
+  const spH = Math.max(10, Math.round(railH * 0.4));
+  const spW = Math.max(14, Math.round(spH * 1.45));
+  const spGap = Math.max(24, Math.round(spW * 1.85));
+  const topY = Math.round((railH - spH) / 2);
+  const botY = H - railH + Math.round((railH - spH) / 2);
+
+  for (let x = 16; x < W - 12; x += spGap) {
+    ctx.beginPath();
+    ctx.roundRect(x, topY, spW, spH, 3);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.roundRect(x, botY, spW, spH, 3);
+    ctx.fill();
+  }
+
+  const contentY = railH;
+  const contentH = H - railH * 2;
+  if (showFilmMarks) {
     ctx.save();
     ctx.fillStyle = palette.accentColor;
-    ctx.font = `bold ${Math.max(8, Math.round(minDim * 0.017))}px monospace`;
+    ctx.font = `bold ${Math.max(8, Math.round(Math.min(W, contentH) * 0.015))}px monospace`;
     ctx.textAlign = "left";
-    ctx.fillText("KODAK 400TX · DX", Math.round(minDim * 0.03), Math.max(14, Math.round(minDim * 0.028)));
+    ctx.fillText("KODAK 400TX · DX", 12, contentY + 13);
     ctx.textAlign = "right";
-    ctx.fillText("▲ 01A  ▲ 02A", W - Math.round(minDim * 0.03), Math.max(14, Math.round(minDim * 0.028)));
-    ctx.textAlign = "left";
-    ctx.fillText("SAFETY FILM 5063", Math.round(minDim * 0.03), H - Math.max(8, Math.round(minDim * 0.015)));
+    ctx.fillText("▲ 01A  ▲ 02A  SAFETY FILM", W - 12, contentY + 13);
     ctx.restore();
   }
+
+  return { contentX: 0, contentY, contentW: W, contentH };
 }
 
 /**
@@ -723,42 +821,21 @@ export async function compileRetroFrame(
   // 2. Render Background & Frame Style Decorations tailored to (W, H)
   drawFrameBackgroundAndDecorations(ctx, W, H, frameStyle, palette);
 
+  const isHorizontal = W > H * 1.15;
+  const hasFilmRails = layout.id === "filmstrip" || frameStyle === "film-margin";
+  const { contentX, contentY, contentW, contentH } = hasFilmRails
+    ? drawFilmSprocketRails(ctx, W, H, isHorizontal, palette, frameStyle === "film-margin")
+    : { contentX: 0, contentY: 0, contentW: W, contentH: H };
+  const cMin = Math.min(contentW, contentH);
+  const topMarkPad = frameStyle === "film-margin" ? Math.max(16, Math.round(cMin * 0.024)) : 0;
+
   if (layout.id === "filmstrip") {
-    const isHorizontal = W > H * 1.15;
-
     if (!isHorizontal) {
-      // Vertical Filmstrip (sprockets on left & right)
-      const railW = Math.max(32, Math.round(W * 0.1));
-      ctx.strokeStyle = palette.patternColor;
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(railW, 0);
-      ctx.lineTo(railW, H);
-      ctx.moveTo(W - railW, 0);
-      ctx.lineTo(W - railW, H);
-      ctx.stroke();
-
-      ctx.fillStyle = palette.sprocketColor;
-      const spW = Math.max(10, Math.round(railW * 0.36));
-      const spH = Math.max(14, Math.round(spW * 1.45));
-      const spGap = Math.max(24, Math.round(spH * 1.8));
-      const leftX = Math.round((railW - spW) / 2);
-      const rightX = W - railW + Math.round((railW - spW) / 2);
-
-      for (let y = 14; y < H - 10; y += spGap) {
-        ctx.beginPath();
-        ctx.roundRect(leftX, y, spW, spH, 3);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.roundRect(rightX, y, spW, spH, 3);
-        ctx.fill();
-      }
-
-      const topPad = Math.round(H * 0.032);
-      const footerH = Math.max(76, Math.round(H * 0.1));
-      const gap = Math.max(14, Math.round(H * 0.02));
-      const slotW = W - railW * 2 - 4;
-      const slotH = Math.floor((H - topPad - footerH - gap * 3) / 4);
+      const topPad = Math.max(topMarkPad + 4, Math.round(contentH * 0.022));
+      const footerH = Math.max(58, Math.round(contentH * 0.078));
+      const gap = Math.max(10, Math.round(contentH * 0.014));
+      const slotW = contentW - 4;
+      const slotH = Math.floor((contentH - topPad - footerH - gap * 3) / 4);
 
       for (let i = 0; i < 4; i++) {
         const img = loadedImages[i] || loadedImages[0];
@@ -766,8 +843,8 @@ export async function compileRetroFrame(
           renderStyledPhotoSlot(
             ctx,
             img,
-            railW + 2,
-            topPad + i * (slotH + gap),
+            contentX + 2,
+            contentY + topPad + i * (slotH + gap),
             slotW,
             slotH,
             filter,
@@ -783,45 +860,23 @@ export async function compileRetroFrame(
 
       ctx.textAlign = "center";
       ctx.fillStyle = palette.textColor;
-      ctx.font = `${Math.max(18, Math.round(W * 0.055))}px ${fontName}`;
-      ctx.fillText(captionText || "SOUVENIR", W / 2, H - footerH * 0.56);
+      ctx.font = `${Math.max(17, Math.round(contentW * 0.055))}px ${fontName}`;
+      ctx.fillText(
+        captionText || "SOUVENIR",
+        contentX + contentW / 2,
+        contentY + contentH - footerH * 0.56
+      );
 
       ctx.fillStyle = palette.subTextColor;
-      ctx.font = `${Math.max(12, Math.round(W * 0.036))}px ${fontName}`;
-      ctx.fillText(dateText, W / 2, H - footerH * 0.22);
+      ctx.font = `${Math.max(11, Math.round(contentW * 0.036))}px ${fontName}`;
+      ctx.fillText(dateText, contentX + contentW / 2, contentY + contentH - footerH * 0.24);
     } else {
-      // Horizontal Cinema Filmstrip (sprockets on top & bottom)
-      const railH = Math.max(36, Math.round(H * 0.12));
-      ctx.strokeStyle = palette.patternColor;
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(0, railH);
-      ctx.lineTo(W, railH);
-      ctx.moveTo(0, H - railH);
-      ctx.lineTo(W, H - railH);
-      ctx.stroke();
-
-      ctx.fillStyle = palette.sprocketColor;
-      const spH = Math.max(12, Math.round(railH * 0.38));
-      const spW = Math.max(16, Math.round(spH * 1.45));
-      const spGap = Math.max(28, Math.round(spW * 1.85));
-      const topY = Math.round((railH - spH) / 2);
-      const botY = H - railH + Math.round((railH - spH) / 2);
-
-      for (let x = 18; x < W - 12; x += spGap) {
-        ctx.beginPath();
-        ctx.roundRect(x, topY, spW, spH, 3);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.roundRect(x, botY, spW, spH, 3);
-        ctx.fill();
-      }
-
-      const sidePad = Math.round(W * 0.035);
-      const gap = Math.round(W * 0.018);
-      const footerStripH = Math.round(H * 0.07);
-      const slotW = Math.floor((W - sidePad * 2 - gap * 3) / 4);
-      const slotH = H - railH * 2 - footerStripH;
+      const sidePad = Math.round(contentW * 0.025);
+      const gap = Math.round(contentW * 0.013);
+      const footerStripH = Math.round(contentH * 0.072);
+      const topPad = Math.max(topMarkPad + 2, Math.round(footerStripH * 0.25));
+      const slotW = Math.floor((contentW - sidePad * 2 - gap * 3) / 4);
+      const slotH = contentH - topPad - Math.round(footerStripH * 0.75);
 
       for (let i = 0; i < 4; i++) {
         const img = loadedImages[i] || loadedImages[0];
@@ -829,8 +884,8 @@ export async function compileRetroFrame(
           renderStyledPhotoSlot(
             ctx,
             img,
-            sidePad + i * (slotW + gap),
-            railH + Math.round(footerStripH * 0.25),
+            contentX + sidePad + i * (slotW + gap),
+            contentY + topPad,
             slotW,
             slotH,
             filter,
@@ -845,48 +900,58 @@ export async function compileRetroFrame(
       }
 
       ctx.fillStyle = palette.textColor;
-      ctx.font = `${Math.max(14, Math.round(H * 0.032))}px ${fontName}`;
+      ctx.font = `${Math.max(14, Math.round(contentH * 0.036))}px ${fontName}`;
       ctx.textAlign = "left";
-      ctx.fillText(captionText || "SOUVENIR", sidePad, H - railH - Math.round(footerStripH * 0.18));
+      ctx.fillText(
+        captionText || "SOUVENIR",
+        contentX + sidePad,
+        contentY + contentH - Math.round(footerStripH * 0.2)
+      );
       ctx.textAlign = "right";
       ctx.fillStyle = palette.subTextColor;
-      ctx.fillText(dateText, W - sidePad, H - railH - Math.round(footerStripH * 0.18));
+      ctx.fillText(
+        dateText,
+        contentX + contentW - sidePad,
+        contentY + contentH - Math.round(footerStripH * 0.2)
+      );
     }
   } else if (layout.id === "postcard") {
     const isPortraitCard = H > W * 0.92;
-    const pad = Math.round(minDim * 0.065);
+    const pad = Math.round(cMin * 0.044);
 
     if (!isPortraitCard) {
       // Landscape classic postcard
-      const divX = Math.round(W * 0.6);
+      const leftZoneW = Math.round(contentW * 0.63);
+      const divX = contentX + leftZoneW;
       ctx.strokeStyle = palette.accentColor;
       ctx.lineWidth = 2;
       ctx.setLineDash([6, 6]);
       ctx.beginPath();
-      ctx.moveTo(divX, pad);
-      ctx.lineTo(divX, H - pad);
+      ctx.moveTo(divX, contentY + pad);
+      ctx.lineTo(divX, contentY + contentH - pad);
       ctx.stroke();
       ctx.setLineDash([]);
 
+      const headerTop = contentY + pad + topMarkPad * 0.55;
       ctx.fillStyle = palette.textColor;
-      ctx.font = `${Math.max(14, Math.round(minDim * 0.03))}px 'Playfair Display', serif`;
-      ctx.letterSpacing = "5px";
+      ctx.font = `${Math.max(13, Math.round(cMin * 0.026))}px 'Playfair Display', serif`;
+      ctx.letterSpacing = "4px";
       ctx.textAlign = "center";
-      ctx.fillText("CARTE POSTALE", divX / 2, pad + 18);
+      ctx.fillText("CARTE POSTALE", contentX + leftZoneW / 2, headerTop + 14);
       ctx.letterSpacing = "0px";
 
       ctx.strokeStyle = palette.textColor;
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.moveTo(divX * 0.32, pad + 28);
-      ctx.lineTo(divX * 0.68, pad + 28);
+      ctx.moveTo(contentX + leftZoneW * 0.32, headerTop + 23);
+      ctx.lineTo(contentX + leftZoneW * 0.68, headerTop + 23);
       ctx.stroke();
 
-      const gap = Math.round(W * 0.025);
-      const slotW = Math.floor((divX - pad * 2 - gap) / 2);
-      const photoTop = pad + 48;
-      const footerH = Math.round(H * 0.2);
-      const slotH = H - photoTop - footerH;
+      const gap = Math.round(contentW * 0.018);
+      const slotW = Math.floor((leftZoneW - pad * 2 - gap) / 2);
+      const photoTop = headerTop + 34;
+      const footerH = Math.round(contentH * 0.155);
+      const slotH = contentY + contentH - photoTop - footerH;
 
       for (let i = 0; i < 2; i++) {
         const img = loadedImages[i] || loadedImages[0];
@@ -894,7 +959,7 @@ export async function compileRetroFrame(
           renderStyledPhotoSlot(
             ctx,
             img,
-            pad + i * (slotW + gap),
+            contentX + pad + i * (slotW + gap),
             photoTop,
             slotW,
             slotH,
@@ -910,46 +975,56 @@ export async function compileRetroFrame(
       }
 
       // Stamp & Address lines on right
-      const stampW = Math.max(72, Math.round(W * 0.105));
+      const stampW = Math.max(66, Math.round(contentW * 0.105));
       const stampH = Math.round(stampW * 1.24);
-      const stampX = W - pad - stampW;
-      const stampY = pad + 8;
-      drawPostageStampAndPostmark(ctx, stampX, stampY, stampW, stampH, dateText, palette.bgColor, palette.textColor);
+      const stampX = contentX + contentW - pad - stampW;
+      const stampY = headerTop + 6;
+      drawPostageStampAndPostmark(
+        ctx,
+        stampX,
+        stampY,
+        stampW,
+        stampH,
+        dateText,
+        palette.bgColor,
+        palette.textColor
+      );
 
       ctx.strokeStyle = palette.accentColor;
       ctx.lineWidth = 1.5;
-      const addrStartY = stampY + stampH + Math.round(H * 0.15);
+      const addrStartY = stampY + stampH + Math.round(contentH * 0.14);
       for (let k = 0; k < 4; k++) {
-        const ly = addrStartY + k * Math.round(H * 0.085);
-        if (ly < H - pad) {
+        const ly = addrStartY + k * Math.round(contentH * 0.085);
+        if (ly < contentY + contentH - pad) {
           ctx.beginPath();
           ctx.moveTo(divX + pad * 0.7, ly);
-          ctx.lineTo(W - pad, ly);
+          ctx.lineTo(contentX + contentW - pad, ly);
           ctx.stroke();
         }
       }
 
       ctx.textAlign = "center";
-      ctx.font = `${Math.max(22, Math.round(minDim * 0.052))}px ${fontName}`;
+      ctx.font = `${Math.max(22, Math.round(cMin * 0.052))}px ${fontName}`;
       ctx.fillStyle = palette.textColor;
-      ctx.fillText(captionText || "Greetings", divX / 2, H - footerH * 0.52);
+      ctx.fillText(captionText || "Greetings", contentX + leftZoneW / 2, contentY + contentH - footerH * 0.52);
 
-      ctx.font = `${Math.max(13, Math.round(minDim * 0.028))}px ${fontName}`;
+      ctx.font = `${Math.max(13, Math.round(cMin * 0.028))}px ${fontName}`;
       ctx.fillStyle = palette.subTextColor;
-      ctx.fillText(dateText, divX / 2, H - footerH * 0.2);
+      ctx.fillText(dateText, contentX + leftZoneW / 2, contentY + contentH - footerH * 0.2);
     } else {
       // Portrait / Square Postcard layout
+      const headerTop = contentY + pad + topMarkPad * 0.55;
       ctx.fillStyle = palette.textColor;
-      ctx.font = `${Math.max(15, Math.round(W * 0.026))}px 'Playfair Display', serif`;
-      ctx.letterSpacing = "5px";
+      ctx.font = `${Math.max(14, Math.round(contentW * 0.026))}px 'Playfair Display', serif`;
+      ctx.letterSpacing = "4px";
       ctx.textAlign = "center";
-      ctx.fillText("CARTE POSTALE", W / 2, pad + 18);
+      ctx.fillText("CARTE POSTALE", contentX + contentW / 2, headerTop + 14);
       ctx.letterSpacing = "0px";
 
-      const gap = Math.round(W * 0.03);
-      const slotW = Math.floor((W - pad * 2 - gap) / 2);
-      const photoTop = pad + 42;
-      const slotH = Math.round(H * 0.44);
+      const gap = Math.round(contentW * 0.02);
+      const slotW = Math.floor((contentW - pad * 2 - gap) / 2);
+      const photoTop = headerTop + 30;
+      const slotH = Math.round(contentH * 0.5);
 
       for (let i = 0; i < 2; i++) {
         const img = loadedImages[i] || loadedImages[0];
@@ -957,7 +1032,7 @@ export async function compileRetroFrame(
           renderStyledPhotoSlot(
             ctx,
             img,
-            pad + i * (slotW + gap),
+            contentX + pad + i * (slotW + gap),
             photoTop,
             slotW,
             slotH,
@@ -972,37 +1047,46 @@ export async function compileRetroFrame(
         }
       }
 
-      const divY = photoTop + slotH + Math.round(H * 0.04);
+      const divY = photoTop + slotH + Math.round(contentH * 0.04);
       ctx.strokeStyle = palette.accentColor;
       ctx.lineWidth = 2;
       ctx.setLineDash([6, 6]);
       ctx.beginPath();
-      ctx.moveTo(pad, divY);
-      ctx.lineTo(W - pad, divY);
+      ctx.moveTo(contentX + pad, divY);
+      ctx.lineTo(contentX + contentW - pad, divY);
       ctx.stroke();
       ctx.setLineDash([]);
 
-      const stampW = Math.max(76, Math.round(W * 0.12));
+      const stampW = Math.max(70, Math.round(contentW * 0.125));
       const stampH = Math.round(stampW * 1.24);
-      drawPostageStampAndPostmark(ctx, W - pad - stampW, divY + 26, stampW, stampH, dateText, palette.bgColor, palette.textColor);
+      drawPostageStampAndPostmark(
+        ctx,
+        contentX + contentW - pad - stampW,
+        divY + 24,
+        stampW,
+        stampH,
+        dateText,
+        palette.bgColor,
+        palette.textColor
+      );
 
       ctx.textAlign = "left";
-      ctx.font = `${Math.max(26, Math.round(W * 0.048))}px ${fontName}`;
+      ctx.font = `${Math.max(24, Math.round(contentW * 0.05))}px ${fontName}`;
       ctx.fillStyle = palette.textColor;
-      ctx.fillText(captionText || "Greetings", pad, divY + Math.round(H * 0.12));
+      ctx.fillText(captionText || "Greetings", contentX + pad, divY + Math.round(contentH * 0.115));
 
-      ctx.font = `${Math.max(14, Math.round(W * 0.024))}px ${fontName}`;
+      ctx.font = `${Math.max(13, Math.round(contentW * 0.025))}px ${fontName}`;
       ctx.fillStyle = palette.subTextColor;
-      ctx.fillText(dateText, pad, divY + Math.round(H * 0.17));
+      ctx.fillText(dateText, contentX + pad, divY + Math.round(contentH * 0.165));
 
       ctx.strokeStyle = palette.accentColor;
       ctx.lineWidth = 1.5;
       for (let k = 0; k < 3; k++) {
-        const ly = divY + stampH + 56 + k * 42;
-        if (ly < H - pad) {
+        const ly = divY + stampH + 52 + k * 40;
+        if (ly < contentY + contentH - pad) {
           ctx.beginPath();
-          ctx.moveTo(pad, ly);
-          ctx.lineTo(W - pad, ly);
+          ctx.moveTo(contentX + pad, ly);
+          ctx.lineTo(contentX + contentW - pad, ly);
           ctx.stroke();
         }
       }
@@ -1010,17 +1094,18 @@ export async function compileRetroFrame(
   } else {
     // Polaroid, Single, Strip3, Grid2x2
     if (layout.id === "polaroid") {
-      const pad = Math.round(minDim * 0.072);
-      const footerH = Math.max(96, Math.round(H * 0.175));
-      const slotW = W - pad * 2;
-      const slotH = Math.max(120, H - pad - footerH);
+      const pad = Math.round(cMin * 0.048);
+      const topStart = contentY + Math.max(pad, topMarkPad + 4);
+      const footerH = Math.max(76, Math.round(contentH * 0.138));
+      const slotW = contentW - pad * 2;
+      const slotH = Math.max(120, contentY + contentH - topStart - footerH);
 
       if (loadedImages[0]) {
         renderStyledPhotoSlot(
           ctx,
           loadedImages[0],
-          pad,
-          pad,
+          contentX + pad,
+          topStart,
           slotW,
           slotH,
           filter,
@@ -1035,25 +1120,26 @@ export async function compileRetroFrame(
 
       ctx.fillStyle = palette.textColor;
       ctx.textAlign = "center";
-      ctx.font = `${Math.max(26, Math.round(minDim * 0.055))}px ${fontName}`;
-      ctx.fillText(captionText || "Retro Memories", W / 2, pad + slotH + footerH * 0.52);
+      ctx.font = `${Math.max(24, Math.round(cMin * 0.055))}px ${fontName}`;
+      ctx.fillText(captionText || "Retro Memories", contentX + contentW / 2, topStart + slotH + footerH * 0.5);
 
       ctx.fillStyle = palette.subTextColor;
-      ctx.font = `${Math.max(13, Math.round(minDim * 0.024))}px ${fontName}`;
+      ctx.font = `${Math.max(12, Math.round(cMin * 0.024))}px ${fontName}`;
       ctx.textAlign = "right";
-      ctx.fillText(dateText, W - pad, H - Math.max(20, pad * 0.6));
+      ctx.fillText(dateText, contentX + contentW - pad, contentY + contentH - Math.max(18, pad * 0.58));
     } else if (layout.id === "single") {
-      const pad = Math.round(minDim * 0.052);
-      const footerH = Math.max(64, Math.round(H * 0.088));
-      const slotW = W - pad * 2;
-      const slotH = Math.max(120, H - pad - footerH);
+      const pad = Math.round(cMin * 0.032);
+      const topStart = contentY + Math.max(pad, topMarkPad + 4);
+      const footerH = Math.max(52, Math.round(contentH * 0.072));
+      const slotW = contentW - pad * 2;
+      const slotH = Math.max(120, contentY + contentH - topStart - footerH);
 
       if (loadedImages[0]) {
         renderStyledPhotoSlot(
           ctx,
           loadedImages[0],
-          pad,
-          pad,
+          contentX + pad,
+          topStart,
           slotW,
           slotH,
           filter,
@@ -1066,33 +1152,33 @@ export async function compileRetroFrame(
         );
       }
 
-      const textY = pad + slotH + footerH * 0.58;
+      const textY = topStart + slotH + footerH * 0.55;
       ctx.fillStyle = palette.textColor;
       ctx.textAlign = "left";
-      ctx.font = `${Math.max(22, Math.round(minDim * 0.04))}px ${fontName}`;
-      ctx.fillText(captionText || "Studio Frame", pad, textY);
+      ctx.font = `${Math.max(20, Math.round(cMin * 0.04))}px ${fontName}`;
+      ctx.fillText(captionText || "Studio Frame", contentX + pad, textY);
 
       ctx.fillStyle = palette.subTextColor;
       ctx.textAlign = "right";
-      ctx.font = `${Math.max(13, Math.round(minDim * 0.022))}px ${fontName}`;
-      ctx.fillText(dateText, W - pad, textY);
+      ctx.font = `${Math.max(12, Math.round(cMin * 0.022))}px ${fontName}`;
+      ctx.fillText(dateText, contentX + contentW - pad, textY);
     } else if (layout.id === "strip3") {
-      const pad = Math.round(minDim * 0.068);
-      const footerH = Math.max(76, Math.round(H * 0.1));
-      const gap = Math.round(minDim * 0.032);
-      const isHorizontal = W > H * 1.15;
+      const pad = Math.round(cMin * 0.042);
+      const topStart = contentY + Math.max(pad, topMarkPad + 4);
+      const footerH = Math.max(60, Math.round(contentH * 0.078));
+      const gap = Math.round(cMin * 0.022);
 
       if (!isHorizontal) {
-        const slotW = W - pad * 2;
-        const slotH = Math.floor((H - pad - footerH - gap * 2) / 3);
+        const slotW = contentW - pad * 2;
+        const slotH = Math.floor((contentY + contentH - topStart - footerH - gap * 2) / 3);
         for (let i = 0; i < 3; i++) {
           const img = loadedImages[i] || loadedImages[0];
           if (img) {
             renderStyledPhotoSlot(
               ctx,
               img,
-              pad,
-              pad + i * (slotH + gap),
+              contentX + pad,
+              topStart + i * (slotH + gap),
               slotW,
               slotH,
               filter,
@@ -1106,16 +1192,16 @@ export async function compileRetroFrame(
           }
         }
       } else {
-        const slotW = Math.floor((W - pad * 2 - gap * 2) / 3);
-        const slotH = H - pad - footerH;
+        const slotW = Math.floor((contentW - pad * 2 - gap * 2) / 3);
+        const slotH = contentY + contentH - topStart - footerH;
         for (let i = 0; i < 3; i++) {
           const img = loadedImages[i] || loadedImages[0];
           if (img) {
             renderStyledPhotoSlot(
               ctx,
               img,
-              pad + i * (slotW + gap),
-              pad,
+              contentX + pad + i * (slotW + gap),
+              topStart,
               slotW,
               slotH,
               filter,
@@ -1132,24 +1218,29 @@ export async function compileRetroFrame(
 
       ctx.fillStyle = palette.textColor;
       ctx.textAlign = "center";
-      ctx.font = `${Math.max(22, Math.round(minDim * 0.044))}px ${fontName}`;
-      ctx.fillText(captionText || "Three Moments", W / 2, H - footerH * 0.52);
+      ctx.font = `${Math.max(20, Math.round(cMin * 0.044))}px ${fontName}`;
+      ctx.fillText(
+        captionText || "Three Moments",
+        contentX + contentW / 2,
+        contentY + contentH - footerH * 0.54
+      );
 
       ctx.fillStyle = palette.subTextColor;
-      ctx.font = `${Math.max(12, Math.round(minDim * 0.023))}px ${fontName}`;
-      ctx.fillText(dateText, W / 2, H - footerH * 0.2);
+      ctx.font = `${Math.max(11, Math.round(cMin * 0.023))}px ${fontName}`;
+      ctx.fillText(dateText, contentX + contentW / 2, contentY + contentH - footerH * 0.22);
     } else if (layout.id === "grid2x2") {
-      const pad = Math.round(minDim * 0.065);
-      const footerH = Math.max(72, Math.round(H * 0.11));
-      const gap = Math.round(minDim * 0.038);
-      const slotW = Math.floor((W - pad * 2 - gap) / 2);
-      const slotH = Math.floor((H - pad - footerH - gap) / 2);
+      const pad = Math.round(cMin * 0.042);
+      const topStart = contentY + Math.max(pad, topMarkPad + 4);
+      const footerH = Math.max(58, Math.round(contentH * 0.085));
+      const gap = Math.round(cMin * 0.024);
+      const slotW = Math.floor((contentW - pad * 2 - gap) / 2);
+      const slotH = Math.floor((contentY + contentH - topStart - footerH - gap) / 2);
 
       const coords = [
-        { x: pad, y: pad },
-        { x: pad + slotW + gap, y: pad },
-        { x: pad, y: pad + slotH + gap },
-        { x: pad + slotW + gap, y: pad + slotH + gap },
+        { x: contentX + pad, y: topStart },
+        { x: contentX + pad + slotW + gap, y: topStart },
+        { x: contentX + pad, y: topStart + slotH + gap },
+        { x: contentX + pad + slotW + gap, y: topStart + slotH + gap },
       ];
 
       for (let i = 0; i < 4; i++) {
@@ -1175,12 +1266,16 @@ export async function compileRetroFrame(
 
       ctx.fillStyle = palette.textColor;
       ctx.textAlign = "center";
-      ctx.font = `${Math.max(22, Math.round(minDim * 0.044))}px ${fontName}`;
-      ctx.fillText(captionText || "Memories", W / 2, H - footerH * 0.52);
+      ctx.font = `${Math.max(20, Math.round(cMin * 0.044))}px ${fontName}`;
+      ctx.fillText(
+        captionText || "Memories",
+        contentX + contentW / 2,
+        contentY + contentH - footerH * 0.54
+      );
 
       ctx.fillStyle = palette.subTextColor;
-      ctx.font = `${Math.max(12, Math.round(minDim * 0.023))}px ${fontName}`;
-      ctx.fillText(dateText, W / 2, H - footerH * 0.2);
+      ctx.font = `${Math.max(11, Math.round(cMin * 0.023))}px ${fontName}`;
+      ctx.fillText(dateText, contentX + contentW / 2, contentY + contentH - footerH * 0.22);
     }
   }
 

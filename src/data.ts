@@ -1026,7 +1026,7 @@ export const FRAME_STYLE_PRESETS: FrameStylePreset[] = [
   {
     id: "film-margin",
     name: "Rìa phim 35mm",
-    description: "Ký hiệu cuộn phim & số thứ tự khung hình",
+    description: "Dải bìa đục lỗ cuộn phim 35mm & ký hiệu khung hình",
   },
   {
     id: "photo-corners",
