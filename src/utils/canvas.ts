@@ -22,6 +22,58 @@ import {
   hasActiveColorGrading,
 } from "./optics";
 
+export type RenderQualityMode = "preview" | "export";
+
+export interface CompiledCanvasDimensions {
+  baseW: number;
+  baseH: number;
+  outputW: number;
+  outputH: number;
+  renderScale: number;
+}
+
+/**
+ * Tính toán kích thước xuất ảnh thực tế (HD 2K-3.8K cho file tải về, hoặc nhẹ mượt cho xem trước trực tiếp).
+ * @param layout Bố cục khung ảnh
+ * @param frameSize Tùy chọn tỷ lệ kích thước
+ * @param renderMode Chế độ kết xuất ("preview" hoặc "export")
+ * @returns Kích thước gốc, kích thước xuất và hệ số nhân độ nét
+ * Created by: ntan - 06/12/2026
+ */
+export function computeCompiledDimensions(
+  layout: FrameLayout,
+  frameSize: FrameSizeOption = FRAME_SIZES[0],
+  renderMode: RenderQualityMode = "export"
+): CompiledCanvasDimensions {
+  const baseW = frameSize.width > 0 ? frameSize.width : layout.width;
+  const baseH = frameSize.height > 0 ? frameSize.height : layout.height;
+
+  let renderScale = 1;
+  if (renderMode === "preview") {
+    const minEdge = Math.min(baseW, baseH);
+    renderScale = minEdge < 460 ? 1.4 : 1;
+  } else {
+    const targetLongEdge = layout.photoSlots >= 3 ? 3400 : 2560;
+    const targetShortEdge = layout.photoSlots >= 3 ? 1320 : 1800;
+    const rawScale = Math.max(
+      2.2,
+      targetLongEdge / Math.max(baseW, baseH),
+      targetShortEdge / Math.min(baseW, baseH)
+    );
+    const maxSafeEdge = 3840 / Math.max(baseW, baseH);
+    const maxSafeArea = Math.sqrt(10_000_000 / (baseW * baseH));
+    renderScale = Math.max(1, Number(Math.min(rawScale, 4.0, maxSafeEdge, maxSafeArea).toFixed(2)));
+  }
+
+  return {
+    baseW,
+    baseH,
+    outputW: Math.max(1, Math.round(baseW * renderScale)),
+    outputH: Math.max(1, Math.round(baseH * renderScale)),
+    renderScale,
+  };
+}
+
 interface ResolvedFramePalette {
   bgColor: string;
   isDark: boolean;
@@ -371,20 +423,61 @@ function drawImageCover(
   dw: number,
   dh: number
 ) {
-  const imgRatio = img.width / img.height;
+  const srcW = img.naturalWidth || img.width;
+  const srcH = img.naturalHeight || img.height;
+  if (srcW === 0 || srcH === 0) return;
+
+  const imgRatio = srcW / srcH;
   const targetRatio = dw / dh;
 
-  let sw = img.width;
-  let sh = img.height;
+  let sw = srcW;
+  let sh = srcH;
 
   if (imgRatio > targetRatio) {
-    sw = img.height * targetRatio;
+    sw = srcH * targetRatio;
   } else {
-    sh = img.width / targetRatio;
+    sh = srcW / targetRatio;
   }
 
-  const sx = (img.width - sw) / 2;
-  const sy = (img.height - sh) / 2;
+  const sx = (srcW - sw) / 2;
+  const sy = (srcH - sh) / 2;
+
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+
+  // Thu nhỏ nhiều bước (step-down halving) khi ảnh gốc lớn hơn vùng đích trên 2 lần để tránh mờ bệt chi tiết
+  if (sw > dw * 2.1 || sh > dh * 2.1) {
+    let curW = Math.max(1, Math.round(sw));
+    let curH = Math.max(1, Math.round(sh));
+    let curCanvas = document.createElement("canvas");
+    curCanvas.width = curW;
+    curCanvas.height = curH;
+    let curCtx = curCanvas.getContext("2d");
+    if (curCtx) {
+      curCtx.imageSmoothingEnabled = true;
+      curCtx.imageSmoothingQuality = "high";
+      curCtx.drawImage(img, sx, sy, sw, sh, 0, 0, curW, curH);
+
+      while (curW * 0.5 >= dw * 1.15 && curH * 0.5 >= dh * 1.15) {
+        const nextW = Math.max(Math.round(dw), Math.round(curW * 0.5));
+        const nextH = Math.max(Math.round(dh), Math.round(curH * 0.5));
+        const nextCanvas = document.createElement("canvas");
+        nextCanvas.width = nextW;
+        nextCanvas.height = nextH;
+        const nextCtx = nextCanvas.getContext("2d");
+        if (!nextCtx) break;
+        nextCtx.imageSmoothingEnabled = true;
+        nextCtx.imageSmoothingQuality = "high";
+        nextCtx.drawImage(curCanvas, 0, 0, curW, curH, 0, 0, nextW, nextH);
+        curCanvas = nextCanvas;
+        curW = nextW;
+        curH = nextH;
+      }
+
+      ctx.drawImage(curCanvas, 0, 0, curW, curH, dx, dy, dw, dh);
+      return;
+    }
+  }
 
   ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
 }
@@ -396,6 +489,7 @@ function drawImageCover(
  * @param height Chiều cao vùng phủ hạt
  * @param intensity Cường độ hạt phim
  * @param grainSize Kích thước hạt phim (0..100, mặc định 25)
+ * @param grainResScale Hệ số bù tỷ lệ phân giải khi xuất ảnh HD
  * Created by: ntan - 06/12/2026
  */
 function createGrainPattern(
@@ -403,7 +497,8 @@ function createGrainPattern(
   width: number,
   height: number,
   intensity: number = 1,
-  grainSize: number = 25
+  grainSize: number = 25,
+  grainResScale: number = 1
 ) {
   const grainCanvas = document.createElement("canvas");
   grainCanvas.width = 160;
@@ -427,7 +522,7 @@ function createGrainPattern(
   const pattern = ctx.createPattern(grainCanvas, "repeat");
   if (pattern) {
     const clampedSize = Math.max(0, Math.min(100, grainSize));
-    const scale = 0.65 + (clampedSize / 100) * 1.85;
+    const scale = (0.65 + (clampedSize / 100) * 1.85) * grainResScale;
     ctx.save();
     ctx.scale(scale, scale);
     ctx.fillStyle = pattern;
@@ -515,14 +610,17 @@ function renderStyledPhotoSlot(
   borderColor: string,
   borderWidth: number,
   frameStyle: FramePatternStyle = "classic",
-  cornerColor: string = "#4a3728"
+  cornerColor: string = "#4a3728",
+  renderScale: number = 1
 ) {
   const safeW = Math.max(16, Math.round(dw));
   const safeH = Math.max(16, Math.round(dh));
+  const physW = Math.max(16, Math.round(dw * renderScale));
+  const physH = Math.max(16, Math.round(dh * renderScale));
 
   const slotCanvas = document.createElement("canvas");
-  slotCanvas.width = safeW;
-  slotCanvas.height = safeH;
+  slotCanvas.width = physW;
+  slotCanvas.height = physH;
   const sCtx = slotCanvas.getContext("2d");
 
   if (!sCtx) return;
@@ -533,39 +631,40 @@ function renderStyledPhotoSlot(
   if (combinedCss !== "none") {
     sCtx.filter = combinedCss;
   }
-  drawImageCover(sCtx, img, 0, 0, safeW, safeH);
+  drawImageCover(sCtx, img, 0, 0, physW, physH);
   sCtx.restore();
 
-  // 2. Apply pixel-accurate Lightroom grading (Exposure, Contrast, Highlights, Shadows, Whites, Blacks, Temp, Tint, Vibrance, Saturation, Sharpness, Clarity, Dehaze)
-  if (hasActiveColorGrading(grading)) {
-    applyLightroomGradingToCanvas(slotCanvas, grading);
+  // 2. Apply pixel-accurate Lightroom grading + gentle post-resample crispness recovery
+  const crispBoost = renderScale >= 1.5 ? 12 : 8;
+  if (hasActiveColorGrading(grading) || grading.sharpness >= 0) {
+    applyLightroomGradingToCanvas(slotCanvas, grading, crispBoost);
   }
 
   // 3. Peripheral shallow aperture edge blur
   const edgeBlur = computeEffectiveEdgeBlur(settings);
   if (edgeBlur > 0.05) {
     const blurCanvas = document.createElement("canvas");
-    blurCanvas.width = safeW;
-    blurCanvas.height = safeH;
+    blurCanvas.width = physW;
+    blurCanvas.height = physH;
     const bCtx = blurCanvas.getContext("2d");
     if (bCtx) {
-      bCtx.filter = `blur(${(edgeBlur * 6).toFixed(1)}px)`;
+      bCtx.filter = `blur(${(edgeBlur * 6 * renderScale).toFixed(1)}px)`;
       bCtx.drawImage(slotCanvas, 0, 0);
 
       bCtx.globalCompositeOperation = "destination-out";
       const radialMask = bCtx.createRadialGradient(
-        safeW / 2,
-        safeH / 2,
-        Math.min(safeW, safeH) * 0.22,
-        safeW / 2,
-        safeH / 2,
-        Math.max(safeW, safeH) * 0.65
+        physW / 2,
+        physH / 2,
+        Math.min(physW, physH) * 0.22,
+        physW / 2,
+        physH / 2,
+        Math.max(physW, physH) * 0.65
       );
       radialMask.addColorStop(0, "rgba(0,0,0,1)");
       radialMask.addColorStop(0.65, "rgba(0,0,0,0.4)");
       radialMask.addColorStop(1, "rgba(0,0,0,0)");
       bCtx.fillStyle = radialMask;
-      bCtx.fillRect(0, 0, safeW, safeH);
+      bCtx.fillRect(0, 0, physW, physH);
 
       sCtx.save();
       sCtx.globalAlpha = Math.min(0.85, edgeBlur + 0.15);
@@ -577,11 +676,11 @@ function renderStyledPhotoSlot(
   // 4. CineStill halation glow
   if (filter.halation) {
     const bloomCanvas = document.createElement("canvas");
-    bloomCanvas.width = safeW;
-    bloomCanvas.height = safeH;
+    bloomCanvas.width = physW;
+    bloomCanvas.height = physH;
     const blCtx = bloomCanvas.getContext("2d");
     if (blCtx) {
-      blCtx.filter = "blur(10px) brightness(1.15)";
+      blCtx.filter = `blur(${(10 * renderScale).toFixed(1)}px) brightness(1.15)`;
       blCtx.drawImage(slotCanvas, 0, 0);
 
       sCtx.save();
@@ -590,7 +689,7 @@ function renderStyledPhotoSlot(
       sCtx.drawImage(bloomCanvas, 0, 0);
 
       sCtx.fillStyle = "rgba(255, 65, 35, 0.10)";
-      sCtx.fillRect(0, 0, safeW, safeH);
+      sCtx.fillRect(0, 0, physW, physH);
       sCtx.restore();
     }
   }
@@ -600,7 +699,7 @@ function renderStyledPhotoSlot(
     sCtx.save();
     sCtx.globalCompositeOperation = filter.tintBlend || "soft-light";
     sCtx.fillStyle = filter.tintColor;
-    sCtx.fillRect(0, 0, safeW, safeH);
+    sCtx.fillRect(0, 0, physW, physH);
     sCtx.restore();
   }
 
@@ -608,7 +707,7 @@ function renderStyledPhotoSlot(
     sCtx.save();
     sCtx.globalCompositeOperation = "lighten";
     sCtx.fillStyle = filter.fadeOverlay;
-    sCtx.fillRect(0, 0, safeW, safeH);
+    sCtx.fillRect(0, 0, physW, physH);
     sCtx.restore();
   }
 
@@ -618,7 +717,7 @@ function renderStyledPhotoSlot(
     sCtx.save();
     sCtx.globalCompositeOperation = "soft-light";
     sCtx.fillStyle = kelvinTint.color;
-    sCtx.fillRect(0, 0, safeW, safeH);
+    sCtx.fillRect(0, 0, physW, physH);
     sCtx.restore();
   }
 
@@ -626,14 +725,14 @@ function renderStyledPhotoSlot(
   const baseVignette = filter.vignette ? filter.vignetteStrength ?? 0.5 : 0;
   if (grading.vignette > 0) {
     if (baseVignette > 0) {
-      drawVignette(sCtx, 0, 0, safeW, safeH, baseVignette, false, 50);
+      drawVignette(sCtx, 0, 0, physW, physH, baseVignette, false, 50);
     }
     drawVignette(
       sCtx,
       0,
       0,
-      safeW,
-      safeH,
+      physW,
+      physH,
       (grading.vignette / 100) * 0.75,
       true,
       grading.vignetteMidpoint
@@ -645,8 +744,8 @@ function renderStyledPhotoSlot(
         sCtx,
         0,
         0,
-        safeW,
-        safeH,
+        physW,
+        physH,
         darkVignette,
         false,
         grading.vignette !== 0 ? grading.vignetteMidpoint : 50
@@ -656,13 +755,16 @@ function renderStyledPhotoSlot(
 
   // 8. Per-slot fine film grain driven by ISO + film stock + Lightroom grain & grainSize
   const grainIntensity = computeGrainIntensity(filter, settings, grading);
-  createGrainPattern(sCtx, safeW, safeH, grainIntensity, grading.grainSize);
+  const slotGrainScale = Math.max(1, Math.pow(renderScale, 0.5));
+  createGrainPattern(sCtx, physW, physH, grainIntensity, grading.grainSize, slotGrainScale);
 
-  // Composite finished slot onto main frame
+  // Composite finished HiDPI slot onto main frame
   const isRounded = frameStyle === "rounded-matte";
   const radius = isRounded ? Math.max(10, Math.round(Math.min(safeW, safeH) * 0.045)) : 0;
 
   mainCtx.save();
+  mainCtx.imageSmoothingEnabled = true;
+  mainCtx.imageSmoothingQuality = "high";
   if (isRounded) {
     mainCtx.shadowColor = "rgba(0, 0, 0, 0.22)";
     mainCtx.shadowBlur = 14;
@@ -678,7 +780,7 @@ function renderStyledPhotoSlot(
     mainCtx.clip();
   }
 
-  mainCtx.drawImage(slotCanvas, dx, dy);
+  mainCtx.drawImage(slotCanvas, dx, dy, safeW, safeH);
   mainCtx.restore();
 
   mainCtx.save();
@@ -809,20 +911,29 @@ export async function compileRetroFrame(
   cameraSettings: CameraSettings = DEFAULT_CAMERA_SETTINGS,
   colorGrading: ColorGrading = DEFAULT_COLOR_GRADING,
   frameSize: FrameSizeOption = FRAME_SIZES[0],
-  frameAppearance: FrameAppearance = DEFAULT_FRAME_APPEARANCE
+  frameAppearance: FrameAppearance = DEFAULT_FRAME_APPEARANCE,
+  options: { renderMode?: RenderQualityMode; qualityScale?: number } = {}
 ): Promise<string> {
-  const W = frameSize.width > 0 ? frameSize.width : layout.width;
-  const H = frameSize.height > 0 ? frameSize.height : layout.height;
+  const renderMode = options.renderMode ?? "export";
+  const dims = computeCompiledDimensions(layout, frameSize, renderMode);
+  const renderScale = options.qualityScale ?? dims.renderScale;
+  const W = dims.baseW;
+  const H = dims.baseH;
   const minDim = Math.min(W, H);
 
   const canvas = document.createElement("canvas");
-  canvas.width = W;
-  canvas.height = H;
+  canvas.width = Math.max(1, Math.round(W * renderScale));
+  canvas.height = Math.max(1, Math.round(H * renderScale));
   const ctx = canvas.getContext("2d");
 
   if (!ctx) {
     throw new Error("Could not get 2D context");
   }
+
+  ctx.save();
+  ctx.scale(renderScale, renderScale);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
 
   let fontName = "Inter, sans-serif";
   if (captionFont === "caveat") fontName = "Caveat, cursive";
@@ -879,7 +990,8 @@ export async function compileRetroFrame(
             palette.slotBorderColor,
             1,
             frameStyle,
-            palette.cornerColor
+            palette.cornerColor,
+            renderScale
           );
         }
       }
@@ -920,7 +1032,8 @@ export async function compileRetroFrame(
             palette.slotBorderColor,
             1,
             frameStyle,
-            palette.cornerColor
+            palette.cornerColor,
+            renderScale
           );
         }
       }
@@ -995,7 +1108,8 @@ export async function compileRetroFrame(
             palette.slotBorderColor,
             2,
             frameStyle,
-            palette.cornerColor
+            palette.cornerColor,
+            renderScale
           );
         }
       }
@@ -1068,7 +1182,8 @@ export async function compileRetroFrame(
             palette.slotBorderColor,
             2,
             frameStyle,
-            palette.cornerColor
+            palette.cornerColor,
+            renderScale
           );
         }
       }
@@ -1140,7 +1255,8 @@ export async function compileRetroFrame(
           palette.slotBorderColor,
           2,
           frameStyle,
-          palette.cornerColor
+          palette.cornerColor,
+          renderScale
         );
       }
 
@@ -1174,7 +1290,8 @@ export async function compileRetroFrame(
           palette.slotBorderColor,
           1.5,
           frameStyle,
-          palette.cornerColor
+          palette.cornerColor,
+          renderScale
         );
       }
 
@@ -1213,7 +1330,8 @@ export async function compileRetroFrame(
               palette.slotBorderColor,
               1.5,
               frameStyle,
-              palette.cornerColor
+              palette.cornerColor,
+              renderScale
             );
           }
         }
@@ -1236,7 +1354,8 @@ export async function compileRetroFrame(
               palette.slotBorderColor,
               1.5,
               frameStyle,
-              palette.cornerColor
+              palette.cornerColor,
+              renderScale
             );
           }
         }
@@ -1285,7 +1404,8 @@ export async function compileRetroFrame(
             palette.slotBorderColor,
             2,
             frameStyle,
-            palette.cornerColor
+            palette.cornerColor,
+            renderScale
           );
         }
       }
@@ -1306,7 +1426,8 @@ export async function compileRetroFrame(
   }
 
   // Subtle outer paper grain
-  createGrainPattern(ctx, W, H, 0.45);
+  createGrainPattern(ctx, W, H, 0.45, 25, 1 / Math.pow(renderScale, 0.45));
+  ctx.restore();
 
   return canvas.toDataURL("image/png");
 }

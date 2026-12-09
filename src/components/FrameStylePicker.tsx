@@ -217,7 +217,7 @@ export default function FrameStylePicker({
                       : "border-amber-500 bg-amber-500/15 text-[#fcf9f2] font-semibold"
                     : isPaper
                     ? "border-[#ebdcb9] hover:border-amber-600 bg-white text-zinc-700"
-                    : "border-[#3b3026] hover:border-[#634e3e] bg-[#161210] text-zinc-300"
+                    : "border-[#26262e] hover:border-[#3e3e4a] bg-[#141418] text-zinc-300"
                 }`}
               >
                 <span

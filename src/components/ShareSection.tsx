@@ -19,20 +19,26 @@ import {
 interface ShareSectionProps {
   finalImage: string;
   onReset: () => void;
+  variant?: "dark" | "paper";
 }
 
 /**
  * Component xuất ảnh thuần phía trình duyệt, hỗ trợ tải tệp trực tiếp qua thẻ neo Blob URL, lưu vào Thư viện ảnh di động qua Web Share API, chạm giữ để lưu và in ảnh.
- * @param props Chứa ảnh thành phẩm finalImage và hàm đặt lại phiên chụp onReset
+ * @param props Chứa ảnh thành phẩm finalImage, giao diện dark/paper và hàm đặt lại phiên chụp onReset
  * Created by: ntan - 06/12/2026
  */
-export default function ShareSection({ finalImage, onReset }: ShareSectionProps) {
+export default function ShareSection({
+  finalImage,
+  onReset,
+  variant = "dark",
+}: ShareSectionProps) {
   const [blobUrl, setBlobUrl] = useState<string>("");
   const [imageBlob, setImageBlob] = useState<Blob | null>(null);
   const [canNativeFileShare, setCanNativeFileShare] = useState<boolean>(false);
   const [downloadFeedback, setDownloadFeedback] = useState<string | null>(null);
   const [isMobilePreviewOpen, setIsMobilePreviewOpen] = useState<boolean>(false);
 
+  const isDark = variant === "dark";
   const downloadFilename = useMemo(() => buildDownloadFilename(), [finalImage]);
 
   useEffect(() => {
@@ -107,9 +113,10 @@ export default function ShareSection({ finalImage, onReset }: ShareSectionProps)
 
     const { isIOS, isInAppBrowser, isInIframe } = detectDownloadEnvironment();
     const isIOSThirdPartyBrowser =
-      isIOS && typeof navigator !== "undefined" && /CriOS|FxiOS|EdgiOS|OPiOS/i.test(navigator.userAgent);
+      isIOS &&
+      typeof navigator !== "undefined" &&
+      /CriOS|FxiOS|EdgiOS|OPiOS/i.test(navigator.userAgent);
 
-    // 1. Trình duyệt nhúng (Zalo, Messenger, Facebook, TikTok...) hoặc Chrome/Firefox trên iOS chặn thẻ a[download]
     if (isInAppBrowser || isIOSThirdPartyBrowser) {
       e.preventDefault();
       if (canNativeFileShare && imageBlob && typeof navigator.share === "function") {
@@ -134,7 +141,6 @@ export default function ShareSection({ finalImage, onReset }: ShareSectionProps)
       return;
     }
 
-    // 2. Trên iPhone/iPad Safari: gọi Web Share API đồng bộ trong user gesture để lưu thẳng vào Camera Roll
     if (isIOS && canNativeFileShare && imageBlob && typeof navigator.share === "function") {
       e.preventDefault();
       const file = new File([imageBlob], downloadFilename, {
@@ -154,7 +160,6 @@ export default function ShareSection({ finalImage, onReset }: ShareSectionProps)
       return;
     }
 
-    // 3. Nếu trên iOS cũ không hỗ trợ Web Share files -> mở lightbox chạm giữ để lưu chắc chắn
     if (isIOS && !canNativeFileShare) {
       e.preventDefault();
       setIsMobilePreviewOpen(true);
@@ -162,7 +167,6 @@ export default function ShareSection({ finalImage, onReset }: ShareSectionProps)
       return;
     }
 
-    // 4. Desktop & Android Chrome: để trình duyệt thực thi <a href={blobUrl} download={filename}> tự nhiên
     if (isInIframe) {
       showTemporaryFeedback(
         "Đang tải ảnh về máy. Nếu trình duyệt xem trước chặn tải tự động, hãy bấm 'Mở Ảnh Lớn' để lưu trực tiếp."
@@ -210,80 +214,113 @@ export default function ShareSection({ finalImage, onReset }: ShareSectionProps)
   const activeDownloadHref = blobUrl || finalImage;
 
   return (
-    <div className="w-full bg-[#fdfaf2] border-2 border-[#e6dcce] rounded-2xl p-6 shadow-xl text-[#2d241e] relative paper-texture">
-      <div className="absolute -top-3 right-8 w-20 h-7 bg-amber-100/60 border-l border-r border-dashed border-amber-200/50 shadow-sm rotate-[3deg] pointer-events-none" />
-
-      <h3 className="text-lg font-space-grotesk font-bold tracking-tight mb-4 text-[#634832] uppercase border-b border-[#e5dcce] pb-2 flex items-center gap-2">
-        <Download className="w-5 h-5 text-amber-700" />
-        Lưu &amp; In Ảnh Thành Phẩm
-      </h3>
+    <div
+      className={
+        isDark
+          ? "w-full text-zinc-200"
+          : "w-full bg-[#fdfaf2] border-2 border-[#e6dcce] rounded-2xl p-6 shadow-xl text-[#2d241e] relative paper-texture"
+      }
+    >
+      {!isDark && (
+        <>
+          <div className="absolute -top-3 right-8 w-20 h-7 bg-amber-100/60 border-l border-r border-dashed border-amber-200/50 shadow-sm rotate-[3deg] pointer-events-none" />
+          <h3 className="text-lg font-space-grotesk font-bold tracking-tight mb-4 text-[#634832] uppercase border-b border-[#e5dcce] pb-2 flex items-center gap-2">
+            <Download className="w-5 h-5 text-amber-700" />
+            Lưu &amp; In Ảnh Thành Phẩm
+          </h3>
+        </>
+      )}
 
       <div className="space-y-4">
-        {/* Native anchor tag download for maximum browser compatibility */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <a
             href={activeDownloadHref}
             download={downloadFilename}
             onClick={handleDownloadClick}
-            className="flex items-center justify-center gap-2 py-3.5 px-4 bg-[#634832] hover:bg-[#78573c] text-amber-50 rounded-xl font-sans font-semibold shadow-md transition active:scale-[0.99] no-underline cursor-pointer"
+            className={
+              isDark
+                ? "flex items-center justify-center gap-2 py-2.5 px-3 bg-amber-500 hover:bg-amber-400 text-zinc-950 rounded-lg font-sans font-bold text-xs shadow transition active:scale-[0.99] no-underline cursor-pointer"
+                : "flex items-center justify-center gap-2 py-3.5 px-4 bg-[#634832] hover:bg-[#78573c] text-amber-50 rounded-xl font-sans font-semibold shadow-md transition active:scale-[0.99] no-underline cursor-pointer"
+            }
           >
             <Download className="w-4 h-4" />
-            <span>Tải Ảnh Về Máy</span>
+            <span>Tải Ảnh PNG</span>
           </a>
 
           <button
             type="button"
             onClick={handlePrint}
-            className="flex items-center justify-center gap-2 py-3.5 px-4 bg-white border-2 border-[#ebdcb9] rounded-xl hover:border-amber-700 font-sans font-medium hover:bg-amber-50/20 shadow-sm transition text-[#634832]"
+            className={
+              isDark
+                ? "flex items-center justify-center gap-2 py-2.5 px-3 bg-[#18181c] border border-[#2a2a34] hover:border-zinc-500 rounded-lg font-sans font-medium text-xs text-zinc-200 transition"
+                : "flex items-center justify-center gap-2 py-3.5 px-4 bg-white border-2 border-[#ebdcb9] rounded-xl hover:border-amber-700 font-sans font-medium hover:bg-amber-50/20 shadow-sm transition text-[#634832]"
+            }
           >
             <Printer className="w-4 h-4" />
             <span>In Trực Tiếp</span>
           </button>
         </div>
 
-        {/* Mobile-first Save to Photos & Long-press Fallback */}
-        <div className="bg-[#FAF8F5] border border-[#e1d3bf] rounded-xl p-4 space-y-3 shadow-inner">
-          <div className="flex items-center justify-between gap-2">
-            <h4 className="text-xs font-mono font-bold uppercase tracking-wider text-[#845e41] flex items-center gap-1.5">
-              <Smartphone className="w-4 h-4 text-amber-600" />
-              Lưu Trên Điện Thoại (iPhone / Android)
-            </h4>
-          </div>
+        <div
+          className={
+            isDark
+              ? "bg-[#141418] border border-[#24242b] rounded-lg p-3.5 space-y-3"
+              : "bg-[#FAF8F5] border border-[#e1d3bf] rounded-xl p-4 space-y-3 shadow-inner"
+          }
+        >
+          <h4
+            className={`text-xs font-medium flex items-center gap-1.5 ${
+              isDark ? "text-zinc-200" : "font-mono font-bold uppercase tracking-wider text-[#845e41]"
+            }`}
+          >
+            <Smartphone className={`w-4 h-4 ${isDark ? "text-amber-400" : "text-amber-600"}`} />
+            <span>Lưu trên điện thoại / Xem cỡ lớn</span>
+          </h4>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {canNativeFileShare && (
               <button
                 type="button"
                 onClick={handleNativeSaveOrShare}
-                className="flex items-center justify-center gap-2 py-2.5 px-3 bg-amber-100/80 hover:bg-amber-200/80 border border-amber-300 text-amber-950 rounded-xl text-xs font-sans font-semibold transition"
+                className={
+                  isDark
+                    ? "flex items-center justify-center gap-2 py-2 px-3 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-200 rounded-lg text-xs font-medium transition"
+                    : "flex items-center justify-center gap-2 py-2.5 px-3 bg-amber-100/80 hover:bg-amber-200/80 border border-amber-300 text-amber-950 rounded-xl text-xs font-sans font-semibold transition"
+                }
               >
                 <Share2 className="w-3.5 h-3.5" />
-                <span>Lưu Vào Thư Viện / Chia Sẻ</span>
+                <span>Lưu Thư Viện</span>
               </button>
             )}
 
             <button
               type="button"
               onClick={() => setIsMobilePreviewOpen(true)}
-              className={`flex items-center justify-center gap-2 py-2.5 px-3 bg-white hover:bg-amber-50/60 border border-[#dfd0b8] text-[#634832] rounded-xl text-xs font-sans font-medium transition ${
-                !canNativeFileShare ? "sm:col-span-2" : ""
-              }`}
+              className={`flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs font-medium transition ${
+                isDark
+                  ? "bg-[#1a1a20] hover:bg-[#22222a] border border-[#2c2c34] text-zinc-200"
+                  : "bg-white hover:bg-amber-50/60 border border-[#dfd0b8] text-[#634832]"
+              } ${!canNativeFileShare ? "sm:col-span-2" : ""}`}
             >
               <Maximize2 className="w-3.5 h-3.5" />
-              <span>Mở Ảnh Lớn (Chạm Giữ Lưu)</span>
+              <span>Mở Ảnh Lớn</span>
             </button>
           </div>
 
-          <p className="text-[11px] text-zinc-600 leading-relaxed">
-            Mẹo cho iPhone, Zalo &amp; khung xem trước: Bạn có thể bấm{" "}
-            <strong className="text-[#634832]">Mở Ảnh Lớn</strong> rồi chạm giữ vào ảnh (hoặc nhấp
-            chuột phải trên máy tính) để lưu trực tiếp ảnh gốc.
+          <p className={`text-[11px] leading-relaxed ${isDark ? "text-zinc-400" : "text-zinc-600"}`}>
+            Mẹo: Nhấn <strong className={isDark ? "text-zinc-200" : "text-[#634832]"}>Mở Ảnh Lớn</strong> rồi chạm giữ vào ảnh (trên điện thoại) hoặc nhấp chuột phải (trên máy tính) để lưu trực tiếp ảnh gốc.
           </p>
         </div>
 
         {downloadFeedback && (
-          <div className="flex items-start gap-2 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs leading-relaxed">
-            <Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+          <div
+            className={`flex items-start gap-2 p-3 rounded-lg border text-xs leading-relaxed ${
+              isDark
+                ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-200"
+                : "bg-emerald-50 border-emerald-200 text-emerald-900"
+            }`}
+          >
+            <Check className={`w-4 h-4 shrink-0 mt-0.5 ${isDark ? "text-emerald-400" : "text-emerald-600"}`} />
             <span>{downloadFeedback}</span>
           </div>
         )}
@@ -291,14 +328,18 @@ export default function ShareSection({ finalImage, onReset }: ShareSectionProps)
         <button
           type="button"
           onClick={onReset}
-          className="w-full py-3.5 px-4 bg-gradient-to-r from-emerald-800 to-teal-800 hover:from-emerald-700 hover:to-teal-700 text-white font-space-grotesk font-bold text-sm tracking-widest rounded-xl shadow-md transition-all flex items-center justify-center gap-2"
+          className={
+            isDark
+              ? "w-full py-2.5 px-4 bg-[#18181c] hover:bg-[#222228] border border-[#2c2c36] text-zinc-200 font-sans font-semibold text-xs rounded-lg transition-all flex items-center justify-center gap-2"
+              : "w-full py-3.5 px-4 bg-gradient-to-r from-emerald-800 to-teal-800 hover:from-emerald-700 hover:to-teal-700 text-white font-space-grotesk font-bold text-sm tracking-widest rounded-xl shadow-md transition-all flex items-center justify-center gap-2"
+          }
         >
-          <RefreshCw className="w-4 h-4 animate-spin" style={{ animationDuration: "12s" }} />
-          <span>CHỤP BỨC ẢNH MỚI</span>
+          <RefreshCw className="w-4 h-4 text-amber-400" />
+          <span>Chụp bức ảnh mới</span>
         </button>
       </div>
 
-      {/* Fullscreen Long-Press Save Lightbox for iOS / In-App Mobile Browsers / Iframe */}
+      {/* Fullscreen Long-Press Save Lightbox */}
       {isMobilePreviewOpen && (
         <div
           className="fixed inset-0 z-50 bg-black/92 backdrop-blur-sm flex flex-col items-center justify-between p-4 sm:p-6"
@@ -306,7 +347,7 @@ export default function ShareSection({ finalImage, onReset }: ShareSectionProps)
           aria-modal="true"
           aria-label="Xem ảnh lớn để lưu về thiết bị"
         >
-          <div className="w-full max-w-lg flex items-center justify-between text-amber-100">
+          <div className="w-full max-w-lg flex items-center justify-between text-zinc-100">
             <span className="text-xs font-mono tracking-wider uppercase text-amber-300">
               Chạm giữ ảnh → Lưu vào Ảnh
             </span>
@@ -333,14 +374,13 @@ export default function ShareSection({ finalImage, onReset }: ShareSectionProps)
             <a
               href={activeDownloadHref}
               download={downloadFilename}
-              className="w-full py-3 px-4 bg-amber-600 hover:bg-amber-500 text-white font-space-grotesk font-bold text-sm rounded-xl flex items-center justify-center gap-2 transition no-underline"
+              className="w-full py-3 px-4 bg-amber-500 hover:bg-amber-400 text-zinc-950 font-sans font-bold text-sm rounded-xl flex items-center justify-center gap-2 transition no-underline"
             >
               <Download className="w-4 h-4" />
               <span>Tải File PNG Về Máy</span>
             </a>
             <p className="text-[11px] text-center text-zinc-400">
-              Điện thoại: chạm giữ vào ảnh 2 giây → Lưu ảnh · Máy tính: chuột phải vào ảnh → Lưu hình
-              ảnh thành...
+              Điện thoại: chạm giữ vào ảnh 2 giây → Lưu ảnh · Máy tính: chuột phải → Lưu hình ảnh...
             </p>
           </div>
         </div>

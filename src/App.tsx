@@ -1,8 +1,7 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import {
   Volume2,
   VolumeX,
-  Heart,
   RefreshCw,
   Sliders,
   Maximize2,
@@ -16,9 +15,12 @@ import {
   Share2,
   X,
   Check,
+  Eye,
+  Camera,
 } from "lucide-react";
 import {
   DEFAULT_CAMERA_SETTINGS,
+  DEFAULT_COLOR_GRADING,
   DEFAULT_FRAME_APPEARANCE,
   FILTERS,
   FRAME_SIZES,
@@ -38,7 +40,8 @@ import FrameStylePicker from "./components/FrameStylePicker";
 import ShareSection from "./components/ShareSection";
 import VintageShowcase from "./components/VintageShowcase";
 import CameraControlsPanel from "./components/CameraControlsPanel";
-import { compileRetroFrame } from "./utils/canvas";
+import PresetSidebar from "./components/PresetSidebar";
+import { compileRetroFrame, computeCompiledDimensions } from "./utils/canvas";
 import { displayDateToIso, isoToDisplayDate, openNativeDatePicker } from "./utils/date";
 import { buildGradingFromPreset } from "./utils/optics";
 import {
@@ -48,6 +51,7 @@ import {
 } from "./utils/download";
 
 type MobileFeatureTab = "presets" | "lightroom" | "exposure" | "frame" | "caption";
+type DesktopEditTab = "lightroom" | "exposure" | "frame" | "export";
 
 const MOBILE_FEATURE_ITEMS: {
   id: MobileFeatureTab;
@@ -61,6 +65,16 @@ const MOBILE_FEATURE_ITEMS: {
   { id: "caption", label: "Chữ", title: "Nhãn Chữ & Phông Chữ" },
 ];
 
+const DESKTOP_EDIT_TABS: {
+  id: DesktopEditTab;
+  label: string;
+}[] = [
+  { id: "lightroom", label: "Lightroom" },
+  { id: "exposure", label: "Máy ảnh" },
+  { id: "frame", label: "Khung & Chữ" },
+  { id: "export", label: "Xuất ảnh" },
+];
+
 const MOBILE_FONT_OPTIONS = [
   { id: "caveat", name: "Viết tay", cssClass: "font-caveat", sample: "Kỷ niệm đẹp" },
   { id: "special-elite", name: "Đánh chữ", cssClass: "font-special-elite", sample: "SOUVENIR" },
@@ -69,7 +83,7 @@ const MOBILE_FONT_OPTIONS = [
 ] as const;
 
 /**
- * Component gốc của ứng dụng Vintage Photo Booth, quản lý luồng Kiosk -> Chụp ảnh -> Hậu kỳ thuần phía trình duyệt.
+ * Component gốc của ứng dụng Vintage Photo Booth theo bố cục Studio Darkroom toàn màn hình kiểu Lightroom / VSCO.
  * Created by: ntan - 06/12/2026
  */
 export default function App() {
@@ -88,14 +102,22 @@ export default function App() {
 
   // Customization States
   const [caption, setCaption] = useState<string>("");
-  const [font, setFont] = useState<"caveat" | "special-elite" | "playfair" | "space-grotesk">("caveat");
+  const [font, setFont] = useState<"caveat" | "special-elite" | "playfair" | "space-grotesk">(
+    "caveat"
+  );
   const [date, setDate] = useState<string>("");
 
-  // Final Compiled Output
+  // Final Compiled Output & Before/After Baseline
   const [finalImage, setFinalImage] = useState<string>("");
+  const [originalPreviewImage, setOriginalPreviewImage] = useState<string>("");
+  const [isComparingOriginal, setIsComparingOriginal] = useState<boolean>(false);
   const [isCompiling, setIsCompiling] = useState<boolean>(false);
   const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
-  const [showPostOptics, setShowPostOptics] = useState<boolean>(true);
+  const compileVersionRef = useRef<number>(0);
+
+  // Studio Desktop Inspector Tab & Fullscreen Preview
+  const [desktopEditTab, setDesktopEditTab] = useState<DesktopEditTab>("lightroom");
+  const [isDesktopLightboxOpen, setIsDesktopLightboxOpen] = useState<boolean>(false);
 
   // Mobile Docked Customize States
   const [activeMobileFeature, setActiveMobileFeature] = useState<MobileFeatureTab | null>(null);
@@ -116,7 +138,7 @@ export default function App() {
     setDate(`${dd} / ${mm} / ${yyyy}`);
   }, []);
 
-  // Build Blob URL for instant mobile icon-only download inside photo frame
+  // Build Blob URL for instant icon-only download & Web Share API
   useEffect(() => {
     if (!finalImage) {
       setQuickBlobUrl("");
@@ -130,7 +152,7 @@ export default function App() {
       const blob = dataUrlToBlob(finalImage);
       createdUrl = URL.createObjectURL(blob);
       setQuickImageBlob(blob);
-      setQuickBlobUrl(createdUrl);
+      setBlobOrFallback(createdUrl);
 
       if (typeof navigator !== "undefined" && typeof navigator.canShare === "function") {
         try {
@@ -143,8 +165,12 @@ export default function App() {
         }
       }
     } catch (err) {
-      console.error("Failed to create mobile Blob URL:", err);
+      console.error("Failed to create Blob URL:", err);
       setQuickBlobUrl(finalImage);
+    }
+
+    function setBlobOrFallback(url: string) {
+      setQuickBlobUrl(url);
     }
 
     return () => {
@@ -156,15 +182,100 @@ export default function App() {
     };
   }, [finalImage]);
 
-  // Trigger compilation whenever frame parameters change (debounced slightly for smooth Lightroom dragging)
+  // Compile unedited original baseline for instant Before/After hold-to-compare
+  useEffect(() => {
+    if (step !== "customize" || capturedImages.length === 0) {
+      setOriginalPreviewImage("");
+      return;
+    }
+
+    let active = true;
+    compileRetroFrame(
+      capturedImages,
+      FILTERS[0],
+      selectedLayout,
+      caption,
+      font,
+      date,
+      DEFAULT_CAMERA_SETTINGS,
+      DEFAULT_COLOR_GRADING,
+      selectedFrameSize,
+      frameAppearance,
+      { renderMode: "preview" }
+    )
+      .then((res) => {
+        if (active) setOriginalPreviewImage(res);
+      })
+      .catch(() => {});
+
+    return () => {
+      active = false;
+    };
+  }, [capturedImages, selectedLayout, selectedFrameSize, frameAppearance, caption, font, date, step]);
+
+  // Two-stage compile: fast preview (~50ms) during slider drag, then auto HD export (~180ms)
   useEffect(() => {
     if (step !== "customize" || capturedImages.length === 0) return;
 
-    const timer = setTimeout(() => {
-      triggerFrameCompilation();
-    }, 60);
+    const version = ++compileVersionRef.current;
 
-    return () => clearTimeout(timer);
+    const previewTimer = setTimeout(async () => {
+      if (compileVersionRef.current !== version) return;
+      setIsCompiling(true);
+      try {
+        const preview = await compileRetroFrame(
+          capturedImages,
+          selectedFilter,
+          selectedLayout,
+          caption,
+          font,
+          date,
+          cameraSettings,
+          colorGrading,
+          selectedFrameSize,
+          frameAppearance,
+          { renderMode: "preview" }
+        );
+        if (compileVersionRef.current === version) {
+          setFinalImage(preview);
+        }
+      } catch (err) {
+        console.error("Preview compilation error:", err);
+      } finally {
+        if (compileVersionRef.current === version) {
+          setIsCompiling(false);
+        }
+      }
+    }, 50);
+
+    const hdTimer = setTimeout(async () => {
+      if (compileVersionRef.current !== version) return;
+      try {
+        const hdOutput = await compileRetroFrame(
+          capturedImages,
+          selectedFilter,
+          selectedLayout,
+          caption,
+          font,
+          date,
+          cameraSettings,
+          colorGrading,
+          selectedFrameSize,
+          frameAppearance,
+          { renderMode: "export" }
+        );
+        if (compileVersionRef.current === version) {
+          setFinalImage(hdOutput);
+        }
+      } catch (err) {
+        console.error("HD compilation error:", err);
+      }
+    }, 180);
+
+    return () => {
+      clearTimeout(previewTimer);
+      clearTimeout(hdTimer);
+    };
   }, [
     caption,
     font,
@@ -180,10 +291,11 @@ export default function App() {
   ]);
 
   /**
-   * Tổng hợp lại ảnh thành phẩm mỗi khi thông số màu, khung kích thước, màu/style khung, máy ảnh hoặc chú thích thay đổi.
+   * Tổng hợp lại ảnh thành phẩm ở độ phân giải HD sắc nét mỗi khi người dùng nhấn cập nhật thủ công.
    * Created by: ntan - 06/12/2026
    */
   const triggerFrameCompilation = async () => {
+    const version = ++compileVersionRef.current;
     setIsCompiling(true);
     try {
       const compiled = await compileRetroFrame(
@@ -196,18 +308,23 @@ export default function App() {
         cameraSettings,
         colorGrading,
         selectedFrameSize,
-        frameAppearance
+        frameAppearance,
+        { renderMode: "export" }
       );
-      setFinalImage(compiled);
+      if (compileVersionRef.current === version) {
+        setFinalImage(compiled);
+      }
     } catch (err) {
       console.error("Compilation error:", err);
     } finally {
-      setIsCompiling(false);
+      if (compileVersionRef.current === version) {
+        setIsCompiling(false);
+      }
     }
   };
 
   /**
-   * Hiển thị thông báo ngắn gọn khi người dùng nhấn nút tải ảnh nhanh trong khung xem trước mobile.
+   * Hiển thị thông báo ngắn gọn khi người dùng nhấn nút tải ảnh nhanh trên khung xem trước mobile.
    * @param message Nội dung thông báo
    * Created by: ntan - 06/12/2026
    */
@@ -219,7 +336,7 @@ export default function App() {
   };
 
   /**
-   * Xử lý tải ảnh từ nút icon nhỏ nằm ngay trong khung ảnh trên mobile (hỗ trợ Web Share API trên iOS, fallback chạm giữ và tải Blob).
+   * Xử lý tải ảnh từ nút icon nhanh trên khung ảnh (hỗ trợ Web Share API trên iOS, fallback chạm giữ và tải Blob).
    * @param e Sự kiện nhấp thẻ neo tải ảnh
    * Created by: ntan - 06/12/2026
    */
@@ -231,7 +348,9 @@ export default function App() {
 
     const { isIOS, isInAppBrowser, isInIframe } = detectDownloadEnvironment();
     const isIOSThirdPartyBrowser =
-      isIOS && typeof navigator !== "undefined" && /CriOS|FxiOS|EdgiOS|OPiOS/i.test(navigator.userAgent);
+      isIOS &&
+      typeof navigator !== "undefined" &&
+      /CriOS|FxiOS|EdgiOS|OPiOS/i.test(navigator.userAgent);
 
     if (isInAppBrowser || isIOSThirdPartyBrowser) {
       e.preventDefault();
@@ -315,7 +434,7 @@ export default function App() {
   };
 
   /**
-   * Bật/tắt chế độ phóng to ảnh trên mobile: nhấn lần 1 để zoom lớn toàn màn hình, nhấn lần 2 để zoom nhỏ trở lại giao diện chỉnh sửa.
+   * Bật/tắt chế độ phóng to ảnh trên mobile.
    * Created by: ntan - 06/12/2026
    */
   const handleMobileZoomToggle = () => {
@@ -332,8 +451,11 @@ export default function App() {
     if (!photos || photos.length === 0) return;
     setCapturedImages(photos);
     setActiveMobileFeature(null);
+    setDesktopEditTab("lightroom");
     setIsMobileZoomed(false);
     setIsMobileLightboxOpen(false);
+    setIsDesktopLightboxOpen(false);
+    setIsComparingOriginal(false);
     setStep("customize");
   };
 
@@ -354,55 +476,89 @@ export default function App() {
   const startNewSession = () => {
     setCapturedImages([]);
     setFinalImage("");
+    setOriginalPreviewImage("");
     setCaption("");
     setActiveMobileFeature(null);
     setIsMobileZoomed(false);
     setIsMobileLightboxOpen(false);
+    setIsDesktopLightboxOpen(false);
+    setIsComparingOriginal(false);
     setStep("shooting");
   };
 
-  const activeDimensionsLabel =
-    selectedFrameSize.width > 0
-      ? `${selectedFrameSize.ratioLabel} (${selectedFrameSize.width} × ${selectedFrameSize.height}px)`
-      : `Mặc định (${selectedLayout.width} × ${selectedLayout.height}px)`;
+  const exportDims = useMemo(
+    () => computeCompiledDimensions(selectedLayout, selectedFrameSize, "export"),
+    [selectedLayout, selectedFrameSize]
+  );
+  const targetW = exportDims.outputW;
+  const targetH = exportDims.outputH;
+  const activeDimensionsLabel = `${selectedFrameSize.ratioLabel} · ${targetW} × ${targetH}px`;
 
-  const activeMobileFeatureMeta = MOBILE_FEATURE_ITEMS.find((item) => item.id === activeMobileFeature);
+  const activeMobileFeatureMeta = MOBILE_FEATURE_ITEMS.find(
+    (item) => item.id === activeMobileFeature
+  );
 
-  // --- MAIN RETRO PHOTO BOOTH VIEW ---
+  const stageImageSrc =
+    isComparingOriginal && originalPreviewImage ? originalPreviewImage : finalImage;
+
   return (
-    <div className="min-h-screen bg-[#1c1613] text-[#ebdcb9] flex flex-col items-center justify-between p-3 sm:p-4 md:p-8 relative retro-grain">
-      {/* Sound toggle (Desktop only; mobile booth/editor handle their own top bar controls) */}
-      <div className="hidden lg:flex absolute top-4 right-4 items-center gap-3 z-30">
-        <button
-          onClick={() => setSoundEnabled(!soundEnabled)}
-          className="p-2.5 bg-[#2d241e] hover:bg-[#3d3128] border border-[#523e33] text-zinc-300 rounded-lg transition"
-          title={soundEnabled ? "Tắt Âm Click Shutter" : "Bật Âm Click Shutter"}
-        >
-          {soundEnabled ? <Volume2 className="w-4.5 h-4.5" /> : <VolumeX className="w-4.5 h-4.5" />}
-        </button>
-      </div>
+    <div className="min-h-screen lg:h-screen lg:overflow-hidden bg-[#0b0b0d] text-zinc-100 flex flex-col">
+      {/* DESKTOP MINIMAL STUDIO TOP BAR (3 Clean Zones) */}
+      <header className="hidden lg:flex h-12 shrink-0 px-5 border-b border-[#222227] bg-[#101013] items-center justify-between gap-8 z-30">
+        {/* Zone 1: Single-line Brand Wordmark */}
+        <span className="font-playfair font-bold text-lg tracking-tight text-zinc-100 whitespace-nowrap shrink-0">
+          Vintage Photo Booth
+        </span>
 
-      {/* Header (Desktop only; mobile opens full-screen booth/editor) */}
-      <header className="hidden lg:block text-center max-w-2xl mx-auto my-4">
-        <p className="text-xs font-mono text-[#d4af37] tracking-widest uppercase mb-2">
-          Phòng Tráng Phim Cổ Điển · Analog &amp; Lightroom Booth
-        </p>
-        <h1 className="font-playfair font-bold tracking-tight text-[#f4ebd0] leading-none text-3xl md:text-5xl mb-2">
-          VINTAGE PHOTO BOOTH
-        </h1>
-        <p className="text-xs md:text-sm text-[#a68973] font-sans max-w-lg mx-auto leading-relaxed">
-          Chọn bố cục và khổ ảnh, chỉnh màu chuyên sâu như Lightroom, tinh chỉnh màn trập, khẩu độ, ISO và xuất ảnh lấy ngay.
-        </p>
+        {/* Zone 2: Unboxed Studio Metadata */}
+        <div className="flex items-center gap-2.5 text-xs text-zinc-400 font-mono tabular-nums whitespace-nowrap truncate">
+          <span className="text-zinc-200 font-sans font-medium">
+            {step === "shooting" ? "Phòng chụp" : "Hậu kỳ"}
+          </span>
+          <span aria-hidden="true">·</span>
+          <span>{selectedLayout.vietnameseName}</span>
+          <span aria-hidden="true">·</span>
+          <span className="text-amber-400">{selectedFilter.vietnameseName}</span>
+          {step === "customize" && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span>{activeDimensionsLabel}</span>
+            </>
+          )}
+        </div>
+
+        {/* Zone 3: Sound & Primary Contextual Action */}
+        <div className="flex items-center gap-2.5 shrink-0">
+          <button
+            type="button"
+            onClick={() => setSoundEnabled(!soundEnabled)}
+            className="w-8 h-8 bg-[#18181c] hover:bg-[#222229] border border-[#2a2a32] text-zinc-200 rounded-lg transition flex items-center justify-center shrink-0"
+            title={soundEnabled ? "Tắt âm thanh chụp" : "Bật âm thanh chụp"}
+            aria-label={soundEnabled ? "Tắt âm thanh chụp" : "Bật âm thanh chụp"}
+          >
+            {soundEnabled ? (
+              <Volume2 className="w-4 h-4 text-amber-400" />
+            ) : (
+              <VolumeX className="w-4 h-4 text-zinc-500" />
+            )}
+          </button>
+
+          {step === "customize" && (
+            <button
+              type="button"
+              onClick={startNewSession}
+              className="h-8 px-3 bg-[#18181c] hover:bg-[#222229] border border-[#2a2a32] text-zinc-200 text-xs font-medium rounded-lg transition flex items-center gap-1.5 whitespace-nowrap shrink-0"
+            >
+              <Camera className="w-3.5 h-3.5 text-amber-400" />
+              <span>Chụp mới</span>
+            </button>
+          )}
+        </div>
       </header>
 
-      {/* Main interactive compartment */}
-      <main
-        className={`flex-1 w-full flex flex-col items-center justify-start lg:justify-center my-2 sm:my-4 lg:my-6 ${
-          step === "customize" ? "max-w-7xl" : "max-w-6xl"
-        }`}
-      >
+      {/* MAIN STUDIO WORKSPACE */}
+      <main className="flex-1 min-h-0 w-full flex overflow-hidden">
         {step === "shooting" ? (
-          /* ================= STEP 1: ACTIVE SHOOTING VIEWPORT ================= */
           <RetroWebcam
             layout={selectedLayout}
             onSelectLayout={setSelectedLayout}
@@ -417,69 +573,195 @@ export default function App() {
             onCapturesComplete={handleCapturesComplete}
           />
         ) : (
-          /* ================= STEP 3: CUSTOMIZE LABEL, LIGHTROOM, SIZE & SHARE ================= */
           <>
-            {/* DESKTOP (lg+): Classic Two-Column Studio Layout */}
-            <div className="hidden lg:flex w-full flex-row gap-7 items-start justify-center">
-              {/* Visualizer Frame Preview */}
-              <div className="w-[58%] max-w-2xl bg-[#231d19]/95 backdrop-blur-md border border-[#3b3026] p-3.5 rounded-2xl shadow-[0_14px_34px_rgba(0,0,0,0.6)] flex flex-col items-center justify-center sticky top-6 z-30">
-                {isCompiling && !finalImage ? (
-                  <div className="w-full h-[62vh] flex flex-col items-center justify-center text-center gap-3">
-                    <RefreshCw className="w-8 h-8 animate-spin text-amber-500" />
-                    <p className="text-xs font-mono text-zinc-400">Đang rọi màu phim và lồng ghép...</p>
+            {/* DESKTOP (lg+): 3-Zone Pro Minimalist Darkroom Studio */}
+            <div className="hidden lg:flex w-full h-full overflow-hidden bg-[#09090b]">
+              {/* 1. LEFT RAIL: Live Preset Filmstrip */}
+              <div className="w-[272px] xl:w-[292px] shrink-0 h-full border-r border-[#222227] bg-[#111114]">
+                <PresetSidebar
+                  selectedFilter={selectedFilter}
+                  onSelectFilter={handleSelectFilter}
+                  previewThumbSrc={capturedImages[0]}
+                />
+              </div>
+
+              {/* 2. CENTER CANVAS: Full-Height Artwork Stage + Before/After + Bottom Filmstrip */}
+              <div className="flex-1 min-w-0 h-full flex flex-col bg-[#09090b] overflow-hidden">
+                {/* Stage Toolbar */}
+                <div className="shrink-0 px-4 py-2 border-b border-[#222227] bg-[#0e0e11] flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2 text-xs text-zinc-400 font-mono tabular-nums">
+                    <span className="text-zinc-200 font-sans font-medium">
+                      {isComparingOriginal ? "Ảnh gốc" : selectedFilter.vietnameseName}
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <span>
+                      {targetW} × {targetH}px
+                    </span>
+                    {isCompiling && (
+                      <span className="inline-flex items-center gap-1 text-amber-400 ml-1">
+                        <RefreshCw className="w-3 h-3 animate-spin" />
+                        <span>Đang xuất...</span>
+                      </span>
+                    )}
                   </div>
-                ) : (
-                  <div className="relative w-full flex justify-center">
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onMouseDown={() => setIsComparingOriginal(true)}
+                      onMouseUp={() => setIsComparingOriginal(false)}
+                      onMouseLeave={() => setIsComparingOriginal(false)}
+                      onTouchStart={() => setIsComparingOriginal(true)}
+                      onTouchEnd={() => setIsComparingOriginal(false)}
+                      disabled={!originalPreviewImage}
+                      title="Nhấn giữ để so sánh với ảnh gốc"
+                      className={`h-8 px-3 rounded-lg border text-xs font-medium flex items-center gap-1.5 transition select-none whitespace-nowrap disabled:opacity-40 ${
+                        isComparingOriginal
+                          ? "border-amber-400 bg-amber-500/20 text-amber-300"
+                          : "border-[#2a2a32] bg-[#18181c] text-zinc-200 hover:border-zinc-500"
+                      }`}
+                    >
+                      <Eye className="w-3.5 h-3.5" />
+                      <span>Giữ xem gốc</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setIsDesktopLightboxOpen(true)}
+                      disabled={!finalImage}
+                      className="h-8 px-2.5 rounded-lg border border-[#2a2a32] bg-[#18181c] hover:border-zinc-500 text-zinc-200 text-xs flex items-center gap-1.5 transition whitespace-nowrap disabled:opacity-40"
+                      title="Xem ảnh toàn màn hình"
+                    >
+                      <Maximize2 className="w-3.5 h-3.5" />
+                      <span>Phóng to</span>
+                    </button>
+
+                    <a
+                      href={quickBlobUrl || finalImage || "#"}
+                      download={quickFilename}
+                      onClick={handleQuickDownloadClick}
+                      className={`h-8 px-3.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition no-underline whitespace-nowrap ${
+                        finalImage
+                          ? "bg-amber-500 hover:bg-amber-400 text-zinc-950 shadow-md"
+                          : "bg-zinc-800 text-zinc-500 pointer-events-none"
+                      }`}
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      <span>Tải ảnh</span>
+                    </a>
+                  </div>
+                </div>
+
+                {/* Main Artwork Canvas */}
+                <div className="flex-1 min-h-0 p-4 xl:p-6 flex items-center justify-center overflow-hidden relative">
+                  {isCompiling && !stageImageSrc ? (
+                    <div className="flex flex-col items-center justify-center text-center gap-3">
+                      <RefreshCw className="w-7 h-7 animate-spin text-amber-400" />
+                      <p className="text-xs font-mono text-zinc-400">
+                        Đang rọi màu phim và lồng ghép...
+                      </p>
+                    </div>
+                  ) : (
                     <VintageShowcase
-                      imageSrc={finalImage}
+                      imageSrc={stageImageSrc}
                       layout={selectedLayout}
                       frameSize={selectedFrameSize}
+                      fitContainer
+                      hideMetaLabel
                     />
-                    {isCompiling && finalImage && (
-                      <div className="absolute top-2 right-2 px-2 py-1 rounded-md bg-black/75 border border-amber-500/40 text-[10px] font-mono text-amber-300 flex items-center gap-1 pointer-events-none">
-                        <RefreshCw className="w-3 h-3 animate-spin" />
-                        <span>Đang xử lý...</span>
+                  )}
+
+                  {isComparingOriginal && (
+                    <div className="absolute top-4 left-4 px-2.5 py-1 rounded bg-black/75 border border-amber-400/50 text-[11px] font-mono text-amber-300 pointer-events-none">
+                      ẢNH GỐC (BEFORE)
+                    </div>
+                  )}
+                </div>
+
+                {/* Bottom Captured Filmstrip */}
+                {capturedImages.length > 0 && (
+                  <div className="shrink-0 border-t border-[#222227] bg-[#0d0d10] px-4 py-2 flex items-center justify-center gap-2 overflow-x-auto no-scrollbar">
+                    <span className="text-[10px] font-mono text-zinc-500 mr-1 whitespace-nowrap">
+                      Cuộn phim ({capturedImages.length})
+                    </span>
+                    {capturedImages.map((src, i) => (
+                      <div
+                        key={i}
+                        className="relative w-12 h-9 rounded-sm overflow-hidden border border-[#2c2c34] shrink-0 bg-black"
+                      >
+                        <img
+                          src={src}
+                          alt={`Frame ${i + 1}`}
+                          className="w-full h-full object-cover"
+                        />
+                        <span className="absolute bottom-0 right-0 px-1 bg-black/80 text-[8px] font-mono text-zinc-200">
+                          {i + 1}
+                        </span>
                       </div>
-                    )}
+                    ))}
                   </div>
                 )}
               </div>
 
-              {/* Post-Capture Lightroom / Size / Label / Share Panel */}
-              <div className="w-[42%] max-w-lg space-y-6">
-                <div className="bg-[#231d19] border border-[#3b3026] rounded-2xl p-5 shadow-xl">
-                  <button
-                    type="button"
-                    onClick={() => setShowPostOptics(!showPostOptics)}
-                    className="w-full flex items-center justify-between text-left"
-                  >
-                    <div>
-                      <h3 className="text-sm font-space-grotesk font-bold text-[#f4ebd0] flex items-center gap-2">
-                        <Sliders className="w-4 h-4 text-amber-400" />
-                        <span>Chỉnh Màu Lightroom, Kích Thước &amp; Máy Ảnh</span>
-                      </h3>
-                      <p className="text-xs text-zinc-400 mt-0.5 tabular-nums">
-                        {selectedFilter.vietnameseName} · {selectedFrameSize.ratioLabel}
-                      </p>
-                    </div>
-                    <span className="text-xs font-mono text-amber-400 whitespace-nowrap ml-2">
-                      {showPostOptics ? "Thu gọn" : "Mở chỉnh"}
-                    </span>
-                  </button>
+              {/* 3. RIGHT INSPECTOR RAIL: Single-Column Unified Tabs */}
+              <aside
+                aria-label="Bảng chỉnh sửa hậu kỳ"
+                className="w-[348px] xl:w-[380px] shrink-0 h-full border-l border-[#222227] bg-[#111114] flex flex-col overflow-hidden"
+              >
+                {/* Segmented Studio Inspector Tabs */}
+                <div className="shrink-0 p-3 border-b border-[#222227] bg-[#0e0e11]">
+                  <div className="grid grid-cols-4 gap-1 p-1 bg-[#16161a] border border-[#24242b] rounded-lg">
+                    {DESKTOP_EDIT_TABS.map((t) => {
+                      const active = desktopEditTab === t.id;
+                      return (
+                        <button
+                          key={t.id}
+                          type="button"
+                          onClick={() => setDesktopEditTab(t.id)}
+                          className={`h-8 px-1.5 rounded-md text-[11px] font-semibold transition whitespace-nowrap ${
+                            active
+                              ? "bg-amber-500 text-zinc-950 shadow-sm"
+                              : "text-zinc-400 hover:text-zinc-100"
+                          }`}
+                        >
+                          {t.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
 
-                  {showPostOptics && (
-                    <div className="mt-4 pt-4 border-t border-[#3b3026] space-y-5">
-                      <div className="space-y-2">
+                {/* Tab Body */}
+                <div className="flex-1 min-h-0 overflow-y-auto p-3.5">
+                  {(desktopEditTab === "lightroom" || desktopEditTab === "exposure") && (
+                    <CameraControlsPanel
+                      selectedFilter={selectedFilter}
+                      onSelectFilter={handleSelectFilter}
+                      cameraSettings={cameraSettings}
+                      onChangeCameraSettings={setCameraSettings}
+                      colorGrading={colorGrading}
+                      onChangeColorGrading={setColorGrading}
+                      compact
+                      hidePresetsTab
+                      hideTopTabs
+                      controlledTab={desktopEditTab}
+                    />
+                  )}
+
+                  {desktopEditTab === "frame" && (
+                    <div className="space-y-4">
+                      {/* Aspect Ratio Picker */}
+                      <div className="space-y-2 pb-4 border-b border-[#222227]">
                         <div className="flex items-center justify-between text-xs">
-                          <span className="text-zinc-300 font-medium flex items-center gap-1.5">
+                          <span className="text-zinc-200 font-semibold flex items-center gap-1.5">
                             <Maximize2 className="w-3.5 h-3.5 text-amber-400" />
-                            Khung kích thước ảnh
+                            <span>Khung kích thước</span>
                           </span>
-                          <span className="font-mono text-amber-400 tabular-nums">
-                            {activeDimensionsLabel}
+                          <span className="font-mono text-[11px] text-amber-300 tabular-nums">
+                            {selectedFrameSize.ratioLabel}
                           </span>
                         </div>
-                        <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+                        <div className="flex items-center gap-1.5 flex-wrap">
                           {FRAME_SIZES.map((size) => {
                             const active = selectedFrameSize.id === size.id;
                             return (
@@ -487,10 +769,10 @@ export default function App() {
                                 key={size.id}
                                 type="button"
                                 onClick={() => setSelectedFrameSize(size)}
-                                className={`px-3 py-1.5 rounded-lg text-[11px] font-mono tabular-nums transition whitespace-nowrap shrink-0 border ${
+                                className={`px-2.5 py-1.5 rounded-md text-[11px] font-mono tabular-nums transition whitespace-nowrap border ${
                                   active
-                                    ? "border-amber-500 bg-amber-500/20 text-amber-300 font-semibold"
-                                    : "border-[#3b3026] bg-[#161210] text-zinc-400 hover:text-zinc-200"
+                                    ? "border-amber-400 bg-amber-500/15 text-amber-300 font-semibold"
+                                    : "border-[#26262e] bg-[#16161a] text-zinc-400 hover:text-zinc-200"
                                 }`}
                               >
                                 {size.ratioLabel}
@@ -500,57 +782,93 @@ export default function App() {
                         </div>
                       </div>
 
-                      <CameraControlsPanel
-                        selectedFilter={selectedFilter}
-                        onSelectFilter={handleSelectFilter}
-                        cameraSettings={cameraSettings}
-                        onChangeCameraSettings={setCameraSettings}
-                        colorGrading={colorGrading}
-                        onChangeColorGrading={setColorGrading}
-                        compact
-                        defaultTab="lightroom"
+                      <FrameCustomizer
+                        variant="dark"
+                        initialCaption={caption}
+                        initialFont={font}
+                        initialDate={date}
+                        frameAppearance={frameAppearance}
+                        onChangeFrameAppearance={setFrameAppearance}
+                        onChange={(c, f, d) => {
+                          setCaption(c);
+                          setFont(f);
+                          setDate(d);
+                        }}
+                        onGenerate={triggerFrameCompilation}
+                        isGenerating={isCompiling}
                       />
                     </div>
                   )}
+
+                  {desktopEditTab === "export" && finalImage && (
+                    <ShareSection
+                      variant="dark"
+                      finalImage={finalImage}
+                      onReset={startNewSession}
+                    />
+                  )}
                 </div>
-
-                <FrameCustomizer
-                  initialCaption={caption}
-                  initialFont={font}
-                  initialDate={date}
-                  frameAppearance={frameAppearance}
-                  onChangeFrameAppearance={setFrameAppearance}
-                  onChange={(c, f, d) => {
-                    setCaption(c);
-                    setFont(f);
-                    setDate(d);
-                  }}
-                  onGenerate={triggerFrameCompilation}
-                  isGenerating={isCompiling}
-                />
-
-                {finalImage && (
-                  <ShareSection finalImage={finalImage} onReset={startNewSession} />
-                )}
-              </div>
+              </aside>
             </div>
 
+            {/* DESKTOP FULLSCREEN LIGHTBOX */}
+            {isDesktopLightboxOpen && stageImageSrc && (
+              <div
+                className="hidden lg:flex fixed inset-0 z-50 bg-black/92 backdrop-blur-sm flex-col items-center justify-between p-6"
+                role="dialog"
+                aria-modal="true"
+                aria-label="Xem ảnh phóng to"
+              >
+                <div className="w-full max-w-5xl flex items-center justify-between">
+                  <span className="text-xs font-mono text-zinc-300 tabular-nums">
+                    {selectedLayout.vietnameseName} · {selectedFilter.vietnameseName} · {targetW} ×{" "}
+                    {targetH}px
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setIsDesktopLightboxOpen(false)}
+                    className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition"
+                    aria-label="Đóng xem phóng to"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+                <div className="flex-1 min-h-0 w-full flex items-center justify-center my-4">
+                  <img
+                    src={stageImageSrc}
+                    alt="Compiled Retro Output"
+                    className="max-h-full max-w-full object-contain rounded shadow-2xl"
+                  />
+                </div>
+                <div className="flex items-center gap-3">
+                  <a
+                    href={quickBlobUrl || finalImage}
+                    download={quickFilename}
+                    className="px-5 py-2.5 bg-amber-500 hover:bg-amber-400 text-zinc-950 font-sans font-bold text-xs rounded-lg flex items-center gap-2 transition no-underline"
+                  >
+                    <Download className="w-4 h-4" />
+                    <span>Tải Ảnh PNG</span>
+                  </a>
+                </div>
+              </div>
+            )}
+
             {/* MOBILE (< lg): Zero-Scroll Native Mobile Photo Editor */}
-            <div className="lg:hidden fixed inset-0 z-40 bg-[#0f0c0a] flex flex-col overflow-hidden">
-              {/* 1. Top Photo Frame (flex-1 dynamically adapts when drawer opens/closes or zooms fullscreen) */}
+            <div className="lg:hidden fixed inset-0 z-40 bg-[#0b0b0d] text-zinc-100 flex flex-col overflow-hidden">
+              {/* 1. Top Photo Frame */}
               <div
                 className={`flex-1 min-h-0 flex flex-col transition-all duration-200 ${
                   isMobileZoomed ? "p-1.5" : "px-2.5 pt-2 pb-2"
                 }`}
               >
                 <div
-                  className={`flex-1 min-h-0 w-full border rounded-2xl shadow-[0_16px_40px_rgba(0,0,0,0.75)] flex flex-col overflow-hidden relative transition-all duration-200 ${
+                  className={`flex-1 min-h-0 w-full border rounded-2xl shadow-2xl flex flex-col overflow-hidden relative transition-all duration-200 ${
                     isMobileZoomed
-                      ? "bg-[#120e0c] border-[#3d3025] p-1.5"
-                      : "bg-[#161210] border-[#2c221b] p-2"
+                      ? "bg-[#0e0e11] border-[#26262e] p-1.5"
+                      : "bg-[#111114] border-[#222227] p-2"
                   }`}
                 >
-                  {/* Compact top strip inside frame: Retake + Status on left, Icon-only Download + Zoom side-by-side on right */}
+                  {/* Compact top strip inside frame */}
                   <div className="shrink-0 flex items-center justify-between gap-2 pb-1.5">
                     <div className="flex items-center gap-2 min-w-0">
                       <button
@@ -558,7 +876,7 @@ export default function App() {
                         onClick={startNewSession}
                         title="Chụp bức ảnh mới"
                         aria-label="Chụp bức ảnh mới"
-                        className="h-9 px-2.5 rounded-xl bg-[#201915] border border-[#32271f] hover:border-amber-400/60 active:scale-95 text-zinc-200 text-xs font-sans font-medium flex items-center gap-1.5 shrink-0 transition"
+                        className="h-9 px-2.5 rounded-xl bg-[#18181c] border border-[#2a2a32] hover:border-amber-500/60 active:scale-95 text-zinc-200 text-xs font-sans font-medium flex items-center gap-1.5 shrink-0 transition"
                       >
                         <RefreshCw className="w-3.5 h-3.5 text-amber-400" />
                         <span>Chụp mới</span>
@@ -566,24 +884,44 @@ export default function App() {
                       <span className="text-[11px] font-mono text-zinc-400 truncate tabular-nums">
                         {isCompiling
                           ? "Đang cập nhật..."
+                          : isComparingOriginal
+                          ? "Ảnh gốc"
                           : isMobileZoomed
-                          ? "Phóng to · Nhấn thu nhỏ để chỉnh"
+                          ? "Phóng to"
                           : `${selectedFilter.vietnameseName} · ${selectedFrameSize.ratioLabel}`}
                       </span>
                     </div>
 
-                    {/* Icon-only Download button right next to Zoom button inside the photo frame */}
                     <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        onMouseDown={() => setIsComparingOriginal(true)}
+                        onMouseUp={() => setIsComparingOriginal(false)}
+                        onMouseLeave={() => setIsComparingOriginal(false)}
+                        onTouchStart={() => setIsComparingOriginal(true)}
+                        onTouchEnd={() => setIsComparingOriginal(false)}
+                        disabled={!originalPreviewImage}
+                        aria-label="Giữ để xem ảnh gốc"
+                        title="Giữ xem ảnh gốc"
+                        className={`w-9 h-9 rounded-xl border flex items-center justify-center transition ${
+                          isComparingOriginal
+                            ? "bg-amber-500/20 border-amber-400 text-amber-300"
+                            : "bg-[#18181c] border-[#2a2a32] text-zinc-200"
+                        }`}
+                      >
+                        <Eye className="w-4 h-4" />
+                      </button>
+
                       <a
                         href={quickBlobUrl || finalImage || "#"}
                         download={quickFilename}
                         onClick={handleQuickDownloadClick}
                         aria-label="Tải ảnh về máy"
                         title="Tải ảnh về máy"
-                        className={`w-9 h-9 rounded-xl flex items-center justify-center transition shadow-sm no-underline ${
+                        className={`w-9 h-9 rounded-xl flex items-center justify-center transition shadow-md no-underline ${
                           finalImage
                             ? "bg-amber-500 hover:bg-amber-400 active:scale-95 text-zinc-950"
-                            : "bg-[#201915] text-zinc-600 pointer-events-none border border-[#32271f]"
+                            : "bg-zinc-800 text-zinc-500 pointer-events-none"
                         }`}
                       >
                         <Download className="w-4 h-4 stroke-[2.25]" />
@@ -596,8 +934,8 @@ export default function App() {
                         title={isMobileZoomed ? "Zoom nhỏ lại" : "Phóng to ảnh"}
                         className={`w-9 h-9 rounded-xl active:scale-95 border flex items-center justify-center transition ${
                           isMobileZoomed
-                            ? "bg-amber-500/20 border-amber-400 text-amber-200"
-                            : "bg-[#201915] hover:bg-[#2c221b] border-[#32271f] text-amber-300"
+                            ? "bg-amber-500/20 border-amber-400 text-amber-300"
+                            : "bg-[#18181c] hover:bg-[#222229] border-[#2a2a32] text-zinc-200"
                         }`}
                       >
                         {isMobileZoomed ? (
@@ -610,8 +948,8 @@ export default function App() {
                   </div>
 
                   {/* Photo Preview Area */}
-                  <div className="flex-1 min-h-0 w-full relative flex items-center justify-center overflow-hidden">
-                    {isCompiling && !finalImage ? (
+                  <div className="flex-1 min-h-0 w-full relative flex items-center justify-center overflow-hidden bg-[#060608] rounded-xl p-1.5 border border-[#1d1d22]">
+                    {isCompiling && !stageImageSrc ? (
                       <div className="flex flex-col items-center justify-center text-center gap-2.5">
                         <RefreshCw className="w-7 h-7 animate-spin text-amber-400" />
                         <p className="text-xs font-mono text-zinc-400">
@@ -620,7 +958,7 @@ export default function App() {
                       </div>
                     ) : (
                       <VintageShowcase
-                        imageSrc={finalImage}
+                        imageSrc={stageImageSrc}
                         layout={selectedLayout}
                         frameSize={selectedFrameSize}
                         fitContainer
@@ -628,8 +966,8 @@ export default function App() {
                       />
                     )}
 
-                    {isCompiling && finalImage && (
-                      <div className="absolute top-1.5 right-1.5 px-2 py-1 rounded-lg bg-black/75 border border-amber-500/40 text-[10px] font-mono text-amber-300 flex items-center gap-1 pointer-events-none">
+                    {isCompiling && stageImageSrc && (
+                      <div className="absolute top-2 right-2 px-2 py-1 rounded-lg bg-black/75 border border-amber-500/40 text-[10px] font-mono text-amber-300 flex items-center gap-1 pointer-events-none">
                         <RefreshCw className="w-3 h-3 animate-spin" />
                       </div>
                     )}
@@ -644,10 +982,9 @@ export default function App() {
                 </div>
               </div>
 
-              {/* 2. Docked Seamless Tool Tray (between Photo Preview & Bottom Tab Bar) */}
+              {/* 2. Docked Seamless Tool Tray */}
               {!isMobileZoomed && activeMobileFeature !== null && activeMobileFeatureMeta && (
-                <div className="shrink-0 max-h-[37dvh] bg-[#14100d] border-t border-[#2c221b] rounded-t-2xl shadow-[0_-10px_30px_rgba(0,0,0,0.55)] flex flex-col overflow-hidden">
-                  {/* Slim Grab-Handle + Minimal Header */}
+                <div className="shrink-0 max-h-[37dvh] bg-[#111114] border-t border-[#222227] rounded-t-2xl shadow-[0_-12px_32px_rgba(0,0,0,0.75)] flex flex-col overflow-hidden">
                   <div className="shrink-0 px-3 pt-1.5 pb-1 flex flex-col items-center">
                     <button
                       type="button"
@@ -655,17 +992,17 @@ export default function App() {
                       aria-label="Thu gọn thanh chỉnh sửa"
                       className="w-full flex items-center justify-center pb-1 group"
                     >
-                      <span className="w-9 h-1 rounded-full bg-zinc-600/80 group-hover:bg-zinc-400 transition" />
+                      <span className="w-9 h-1 rounded-full bg-zinc-700 group-hover:bg-zinc-500 transition" />
                     </button>
                     <div className="w-full flex items-center justify-between gap-2">
-                      <h3 className="text-[11px] font-sans font-semibold tracking-wide text-zinc-300 truncate">
+                      <h3 className="text-[11px] font-sans font-semibold tracking-wide text-zinc-200 truncate">
                         {activeMobileFeatureMeta.title}
                       </h3>
                       <button
                         type="button"
                         onClick={() => setActiveMobileFeature(null)}
                         aria-label="Đóng bảng chỉnh sửa"
-                        className="w-6 h-6 rounded-md text-zinc-400 hover:text-zinc-100 hover:bg-[#221b16] flex items-center justify-center shrink-0 transition"
+                        className="w-6 h-6 rounded-md text-zinc-400 hover:text-white hover:bg-[#1e1e24] flex items-center justify-center shrink-0 transition"
                       >
                         <ChevronDown className="w-4 h-4" />
                       </button>
@@ -725,8 +1062,8 @@ export default function App() {
                       <div className="space-y-2.5">
                         <div className="space-y-1.5">
                           <div className="flex items-center justify-between text-xs gap-2">
-                            <span className="text-zinc-300 font-medium shrink-0">Tỉ lệ khung</span>
-                            <span className="font-mono text-[11px] text-amber-400 tabular-nums truncate">
+                            <span className="text-zinc-200 font-semibold shrink-0">Tỉ lệ khung</span>
+                            <span className="font-mono text-[11px] text-amber-300 tabular-nums truncate">
                               {activeDimensionsLabel}
                             </span>
                           </div>
@@ -740,8 +1077,8 @@ export default function App() {
                                   onClick={() => setSelectedFrameSize(size)}
                                   className={`h-8 px-3 rounded-lg text-xs font-mono tabular-nums transition whitespace-nowrap shrink-0 border flex items-center gap-1.5 ${
                                     active
-                                      ? "border-amber-400 bg-amber-500/15 text-amber-200 font-semibold"
-                                      : "border-[#2c221b] bg-[#1c1612] text-zinc-400 hover:text-zinc-200"
+                                      ? "border-amber-400 bg-amber-500/15 text-amber-300 font-semibold"
+                                      : "border-[#26262e] bg-[#16161a] text-zinc-400 hover:text-zinc-200"
                                   }`}
                                 >
                                   <span>{size.ratioLabel}</span>
@@ -751,7 +1088,7 @@ export default function App() {
                           </div>
                         </div>
 
-                        <div className="pt-2 border-t border-[#2c221b]">
+                        <div className="pt-2 border-t border-[#222227]">
                           <FrameStylePicker
                             appearance={frameAppearance}
                             onChange={setFrameAppearance}
@@ -772,7 +1109,7 @@ export default function App() {
                             onChange={(e) => setCaption(e.target.value)}
                             placeholder="Ghi chú trên khung (VD: Đà Lạt...)"
                             aria-label="Ghi chú trên khung ảnh"
-                            className="flex-1 min-w-0 px-3 py-2 bg-[#1c1612] border border-[#2c221b] focus:border-amber-400 rounded-xl text-xs text-[#f4ebd0] placeholder:text-zinc-500 focus:outline-none transition"
+                            className="flex-1 min-w-0 px-3 py-2 bg-[#16161a] border border-[#2a2a32] focus:border-amber-400 rounded-xl text-xs text-zinc-100 placeholder:text-zinc-500 focus:outline-none transition"
                           />
                           <input
                             type="date"
@@ -780,7 +1117,7 @@ export default function App() {
                             onChange={(e) => setDate(isoToDisplayDate(e.target.value))}
                             onClick={(e) => openNativeDatePicker(e.currentTarget)}
                             aria-label="Chọn ngày tháng trên khung ảnh"
-                            className="w-[132px] shrink-0 px-2.5 py-2 bg-[#1c1612] border border-[#2c221b] focus:border-amber-400 rounded-xl text-xs font-mono text-[#f4ebd0] focus:outline-none transition cursor-pointer [color-scheme:dark]"
+                            className="w-[132px] shrink-0 px-2.5 py-2 bg-[#16161a] border border-[#2a2a32] focus:border-amber-400 rounded-xl text-xs font-mono text-zinc-100 focus:outline-none transition cursor-pointer [color-scheme:dark]"
                           />
                         </div>
 
@@ -794,8 +1131,8 @@ export default function App() {
                                 onClick={() => setFont(f.id)}
                                 className={`relative w-[118px] shrink-0 px-2.5 py-2 rounded-xl border text-left transition flex flex-col justify-between ${
                                   active
-                                    ? "border-amber-400 bg-amber-500/15 text-[#fcf9f2]"
-                                    : "border-[#2c221b] bg-[#1c1612] text-zinc-300"
+                                    ? "border-amber-400 bg-amber-500/15 text-zinc-100"
+                                    : "border-[#26262e] bg-[#16161a] text-zinc-300"
                                 }`}
                               >
                                 <div className="flex items-center justify-between gap-1">
@@ -819,11 +1156,11 @@ export default function App() {
                 </div>
               )}
 
-              {/* 3. Bottom Single-Row Feature Bar (native editor navigation style) */}
+              {/* 3. Bottom Single-Row Feature Bar */}
               {!isMobileZoomed && (
                 <nav
                   aria-label="Thanh công cụ chỉnh ảnh di động"
-                  className="shrink-0 bg-[#0f0c0a] border-t border-[#2a211b] px-1 pt-1 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
+                  className="shrink-0 bg-[#101013] border-t border-[#222227] px-1 pt-1 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
                 >
                   <div className="grid grid-cols-5 gap-0.5 items-center">
                     {MOBILE_FEATURE_ITEMS.map((item) => {
@@ -836,7 +1173,7 @@ export default function App() {
                           className={`relative min-h-[46px] px-1 py-1.5 rounded-xl flex flex-col items-center justify-center gap-1 transition whitespace-nowrap ${
                             isActive
                               ? "text-amber-300"
-                              : "text-zinc-500 hover:text-zinc-300 active:text-zinc-200"
+                              : "text-zinc-400 hover:text-zinc-200 active:text-white"
                           }`}
                         >
                           <span
@@ -845,9 +1182,15 @@ export default function App() {
                             }`}
                           />
                           {item.id === "presets" && <Film className="w-[18px] h-[18px] shrink-0" />}
-                          {item.id === "lightroom" && <SunMedium className="w-[18px] h-[18px] shrink-0" />}
-                          {item.id === "exposure" && <Sliders className="w-[18px] h-[18px] shrink-0" />}
-                          {item.id === "frame" && <Palette className="w-[18px] h-[18px] shrink-0" />}
+                          {item.id === "lightroom" && (
+                            <SunMedium className="w-[18px] h-[18px] shrink-0" />
+                          )}
+                          {item.id === "exposure" && (
+                            <Sliders className="w-[18px] h-[18px] shrink-0" />
+                          )}
+                          {item.id === "frame" && (
+                            <Palette className="w-[18px] h-[18px] shrink-0" />
+                          )}
                           {item.id === "caption" && <Type className="w-[18px] h-[18px] shrink-0" />}
                           <span
                             className={`text-[10px] font-sans tracking-tight truncate max-w-full ${
@@ -871,7 +1214,7 @@ export default function App() {
                   aria-modal="true"
                   aria-label="Xem ảnh phóng to và lưu về thiết bị"
                 >
-                  <div className="w-full flex items-center justify-between text-amber-100">
+                  <div className="w-full flex items-center justify-between text-zinc-200">
                     <span className="text-xs font-mono tracking-wider uppercase text-amber-300">
                       Chạm giữ ảnh → Lưu vào Ảnh
                     </span>
@@ -900,7 +1243,7 @@ export default function App() {
                         <button
                           type="button"
                           onClick={handleQuickNativeShare}
-                          className="flex-1 min-h-[44px] py-2.5 px-3 bg-[#2d241e] border border-[#523e33] text-amber-200 font-sans font-semibold text-xs rounded-xl flex items-center justify-center gap-1.5 transition"
+                          className="flex-1 min-h-[44px] py-2.5 px-3 bg-[#18181c] border border-[#2c2c34] text-amber-300 font-sans font-semibold text-xs rounded-xl flex items-center justify-center gap-1.5 transition"
                         >
                           <Share2 className="w-4 h-4" />
                           <span>Lưu Thư Viện</span>
@@ -909,7 +1252,7 @@ export default function App() {
                       <a
                         href={quickBlobUrl || finalImage}
                         download={quickFilename}
-                        className="flex-1 min-h-[44px] py-2.5 px-3 bg-amber-600 hover:bg-amber-500 text-white font-space-grotesk font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 transition no-underline"
+                        className="flex-1 min-h-[44px] py-2.5 px-3 bg-amber-500 hover:bg-amber-400 text-zinc-950 font-sans font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 transition no-underline"
                       >
                         <Download className="w-4 h-4" />
                         <span>Tải File PNG</span>
@@ -925,15 +1268,6 @@ export default function App() {
           </>
         )}
       </main>
-
-      <footer className="hidden lg:flex py-6 mt-8 border-t border-[#2d241e] w-full max-w-4xl text-center text-[11px] font-mono text-[#7a614f] flex-col md:flex-row items-center justify-between gap-3">
-        <p>© 1974 - 2026 VINTAGE PHOTO BOOTH · SÀI GÒN PHIM TRÁNG CHẬM</p>
-        <div className="flex items-center gap-1">
-          <span>Khám phá hoài niệm cùng</span>
-          <Heart className="w-3.5 h-3.5 text-red-800 fill-red-800" />
-          <span>phục chế ký ức</span>
-        </div>
-      </footer>
     </div>
   );
 }

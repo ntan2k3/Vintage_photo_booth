@@ -36,6 +36,7 @@ interface CameraControlsPanelProps {
   defaultTab?: ControlTab;
   controlledTab?: ControlTab;
   hideTopTabs?: boolean;
+  hidePresetsTab?: boolean;
   horizontalLayout?: boolean;
   previewThumbSrc?: string;
 }
@@ -214,11 +215,15 @@ export default function CameraControlsPanel({
   defaultTab = "presets",
   controlledTab,
   hideTopTabs = false,
+  hidePresetsTab = false,
   horizontalLayout = false,
   previewThumbSrc,
 }: CameraControlsPanelProps) {
-  const [internalTab, setInternalTab] = useState<ControlTab>(defaultTab);
-  const activeTab = controlledTab ?? internalTab;
+  const [internalTab, setInternalTab] = useState<ControlTab>(
+    hidePresetsTab && defaultTab === "presets" ? "lightroom" : defaultTab
+  );
+  const rawTab = controlledTab ?? internalTab;
+  const activeTab: ControlTab = hidePresetsTab && rawTab === "presets" ? "lightroom" : rawTab;
   const [filterCategory, setFilterCategory] = useState<"all" | FilterCategory>("popular");
   const [lrSubTab, setLrSubTab] = useState<LightroomSubTab>("light");
   const [selectedLrKey, setSelectedLrKey] = useState<NumericGradingKey>("exposure");
@@ -402,7 +407,7 @@ export default function CameraControlsPanel({
             type="button"
             onClick={() => updateGrading(cfg.key, defVal)}
             title={`Nhấp để đưa về ${defVal}${cfg.unit || ""}`}
-            className="text-zinc-300 hover:text-amber-300 transition text-left"
+            className="text-zinc-300 hover:text-amber-300 font-medium transition text-left"
           >
             {cfg.label}
           </button>
@@ -422,9 +427,9 @@ export default function CameraControlsPanel({
             step={cfg.step}
             value={val}
             onChange={(e) => updateGrading(cfg.key, parseFloat(e.target.value))}
-            className="w-full h-1.5 rounded-lg appearance-none cursor-pointer accent-amber-400"
+            className="w-full h-1.5 rounded-lg appearance-none cursor-pointer accent-amber-500"
             style={{
-              background: cfg.trackGradient || "#332820",
+              background: cfg.trackGradient || "#2a2a34",
             }}
           />
         </div>
@@ -472,8 +477,8 @@ export default function CameraControlsPanel({
                   isCenter
                     ? "h-3.5 bg-amber-400/75"
                     : isMajor
-                    ? "h-2.5 bg-zinc-500/60"
-                    : "h-1.5 bg-zinc-700/60"
+                    ? "h-2.5 bg-zinc-500/70"
+                    : "h-1.5 bg-zinc-700/80"
                 }`}
               />
             );
@@ -483,12 +488,12 @@ export default function CameraControlsPanel({
         {/* Base track */}
         <div
           className="absolute inset-x-2.5 h-1 rounded-full overflow-hidden pointer-events-none"
-          style={{ background: trackGradient || "rgba(63, 52, 42, 0.75)" }}
+          style={{ background: trackGradient || "rgba(255,255,255,0.12)" }}
         >
           {!trackGradient && (
             <div
               className={`absolute top-0 bottom-0 rounded-full ${
-                value < 0 ? "bg-sky-400/85" : "bg-amber-400"
+                value < 0 ? "bg-sky-400" : "bg-amber-400"
               }`}
               style={{
                 left: `${fillLeft}%`,
@@ -551,44 +556,47 @@ export default function CameraControlsPanel({
     <div className="w-full flex flex-col">
       {/* Segmented Control Tabs */}
       {!hideTopTabs && (
-        <div className="grid grid-cols-3 gap-1 p-1 bg-[#14100e] border border-[#3b3026] rounded-xl mb-4">
-          <button
-            type="button"
-            onClick={() => setInternalTab("presets")}
-            className={`min-h-[40px] px-2 py-2 rounded-lg text-[11px] sm:text-xs font-space-grotesk font-semibold transition flex items-center justify-center gap-1.5 whitespace-nowrap ${
-              activeTab === "presets"
-                ? "bg-[#3d3025] text-[#f4ebd0] shadow-sm"
-                : "text-zinc-400 hover:text-zinc-200"
-            }`}
-          >
-            <Film className="w-3.5 h-3.5 shrink-0 text-amber-400" />
-            <span>Preset</span>
-          </button>
+        <div
+          className={`grid gap-1 p-1 bg-[#141418] border border-[#222227] rounded-lg mb-3.5 ${
+            hidePresetsTab ? "grid-cols-2" : "grid-cols-3"
+          }`}
+        >
+          {!hidePresetsTab && (
+            <button
+              type="button"
+              onClick={() => setInternalTab("presets")}
+              className={`min-h-[38px] px-2 py-1.5 rounded-md text-xs font-sans font-semibold transition flex items-center justify-center gap-1.5 whitespace-nowrap ${
+                activeTab === "presets"
+                  ? "bg-amber-500 text-zinc-950 shadow-sm"
+                  : "text-zinc-400 hover:text-zinc-100"
+              }`}
+            >
+              <Film className="w-3.5 h-3.5 shrink-0" />
+              <span>Preset</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setInternalTab("lightroom")}
-            className={`min-h-[40px] px-2 py-2 rounded-lg text-[11px] sm:text-xs font-space-grotesk font-semibold transition flex items-center justify-center gap-1.5 whitespace-nowrap ${
+            className={`min-h-[38px] px-2 py-1.5 rounded-md text-xs font-sans font-semibold transition flex items-center justify-center gap-1.5 whitespace-nowrap ${
               activeTab === "lightroom"
-                ? "bg-[#3d3025] text-[#f4ebd0] shadow-sm"
-                : "text-zinc-400 hover:text-zinc-200"
+                ? "bg-amber-500 text-zinc-950 shadow-sm"
+                : "text-zinc-400 hover:text-zinc-100"
             }`}
           >
-            <SunMedium className="w-3.5 h-3.5 shrink-0 text-amber-400" />
+            <SunMedium className="w-3.5 h-3.5 shrink-0" />
             <span>Lightroom</span>
-            {lrModified && (
-              <span className="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0" />
-            )}
           </button>
           <button
             type="button"
             onClick={() => setInternalTab("exposure")}
-            className={`min-h-[40px] px-2 py-2 rounded-lg text-[11px] sm:text-xs font-space-grotesk font-semibold transition flex items-center justify-center gap-1.5 whitespace-nowrap ${
+            className={`min-h-[38px] px-2 py-1.5 rounded-md text-xs font-sans font-semibold transition flex items-center justify-center gap-1.5 whitespace-nowrap ${
               activeTab === "exposure"
-                ? "bg-[#3d3025] text-[#f4ebd0] shadow-sm"
-                : "text-zinc-400 hover:text-zinc-200"
+                ? "bg-amber-500 text-zinc-950 shadow-sm"
+                : "text-zinc-400 hover:text-zinc-100"
             }`}
           >
-            <Sliders className="w-3.5 h-3.5 shrink-0 text-amber-400" />
+            <Sliders className="w-3.5 h-3.5 shrink-0" />
             <span>Máy ảnh</span>
           </button>
         </div>
@@ -598,7 +606,7 @@ export default function CameraControlsPanel({
       {activeTab === "presets" && (
         <div className={horizontalLayout ? "space-y-2" : "space-y-3"}>
           {horizontalLayout ? (
-            <div className="flex items-center gap-4 overflow-x-auto no-scrollbar border-b border-[#2c231c]">
+            <div className="flex items-center gap-4 overflow-x-auto no-scrollbar border-b border-[#222227]">
               {CATEGORY_TABS.map((cat) => (
                 <button
                   key={cat.id}
@@ -621,10 +629,10 @@ export default function CameraControlsPanel({
                   key={cat.id}
                   type="button"
                   onClick={() => setFilterCategory(cat.id)}
-                  className={`px-3 py-1.5 rounded-lg text-[11px] font-sans font-medium transition whitespace-nowrap shrink-0 ${
+                  className={`px-3 py-1.5 rounded-md text-[11px] font-sans font-medium transition whitespace-nowrap shrink-0 ${
                     filterCategory === cat.id
-                      ? "bg-amber-600 text-white"
-                      : "bg-[#161210] text-zinc-400 hover:text-zinc-200 border border-[#3b3026]"
+                      ? "bg-amber-500 text-zinc-950 font-semibold"
+                      : "bg-[#18181d] text-zinc-400 hover:text-zinc-200 border border-[#24242b]"
                   }`}
                 >
                   {cat.label}
@@ -642,13 +650,13 @@ export default function CameraControlsPanel({
                     key={filter.id}
                     type="button"
                     onClick={() => onSelectFilter(filter)}
-                    className={`w-[74px] shrink-0 snap-start rounded-xl overflow-hidden border text-left transition flex flex-col relative ${
+                    className={`w-[72px] shrink-0 snap-start rounded-md overflow-hidden border text-left transition flex flex-col relative ${
                       isSelected
-                        ? "border-amber-400 ring-1 ring-amber-400/50 bg-[#231a14]"
-                        : "border-[#32271f] bg-[#14100d] opacity-85 hover:opacity-100"
+                        ? "border-amber-400 ring-1 ring-amber-400/60 bg-[#1a1a20]"
+                        : "border-[#26262e] bg-[#141418] hover:border-zinc-500"
                     }`}
                   >
-                    <div className="w-full h-[54px] relative overflow-hidden bg-[#1a1512]">
+                    <div className="w-full h-[54px] relative overflow-hidden bg-zinc-900">
                       {previewThumbSrc ? (
                         <img
                           src={previewThumbSrc}
@@ -665,18 +673,18 @@ export default function CameraControlsPanel({
                         />
                       )}
                       <span
-                        className="absolute bottom-1 left-1 w-2.5 h-2.5 rounded-full border border-white/50 shadow"
+                        className="absolute bottom-1 left-1 w-2.5 h-2.5 rounded-full border border-white/75 shadow"
                         style={{
                           background: `linear-gradient(135deg, ${filter.swatchColors[0]} 0%, ${filter.swatchColors[1]} 100%)`,
                         }}
                       />
                       {isSelected && (
-                        <span className="absolute top-1 right-1 w-4 h-4 rounded-full bg-amber-500 text-black flex items-center justify-center shadow">
+                        <span className="absolute top-1 right-1 w-4 h-4 rounded-full bg-amber-500 text-zinc-950 flex items-center justify-center shadow">
                           <Check className="w-2.5 h-2.5 stroke-[3]" />
                         </span>
                       )}
                     </div>
-                    <div className="px-1 py-1 bg-[#120e0b] text-center">
+                    <div className="px-1 py-1 text-center">
                       <p
                         className={`text-[10px] truncate leading-tight ${
                           isSelected ? "text-amber-300 font-semibold" : "text-zinc-300"
@@ -704,14 +712,14 @@ export default function CameraControlsPanel({
                     key={filter.id}
                     type="button"
                     onClick={() => onSelectFilter(filter)}
-                    className={`min-h-[52px] p-2.5 rounded-xl border text-left transition flex items-center gap-2.5 ${
+                    className={`min-h-[52px] p-2.5 rounded-lg border text-left transition flex items-center gap-2.5 ${
                       isSelected
-                        ? "border-amber-500 bg-amber-500/12 text-[#fcf9f2]"
-                        : "border-[#3b3026] hover:border-[#634e3e] bg-[#161210] text-zinc-300"
+                        ? "border-amber-400 bg-[#1b1b22] text-zinc-100"
+                        : "border-[#26262e] hover:border-zinc-600 bg-[#16161a] text-zinc-300"
                     }`}
                   >
                     <div
-                      className="w-7 h-7 rounded-lg border border-white/15 shrink-0 shadow-inner"
+                      className="w-7 h-7 rounded-md border border-white/15 shrink-0 shadow-inner"
                       style={{
                         background: `linear-gradient(135deg, ${filter.swatchColors[0]} 0%, ${filter.swatchColors[1]} 100%)`,
                       }}
@@ -720,7 +728,7 @@ export default function CameraControlsPanel({
                       <p className="text-xs font-semibold truncate leading-tight">
                         {filter.vietnameseName}
                       </p>
-                      <p className="text-[10px] text-zinc-400 truncate mt-0.5">
+                      <p className="text-[10px] text-zinc-500 truncate mt-0.5">
                         {filter.name}
                       </p>
                     </div>
@@ -732,19 +740,15 @@ export default function CameraControlsPanel({
 
           {horizontalLayout ? (
             <p className="text-[11px] text-zinc-400 truncate">
-              <span className="text-amber-300 font-medium">{selectedFilter.vietnameseName}</span>
+              <span className="text-amber-400 font-medium">{selectedFilter.vietnameseName}</span>
               <span className="mx-1.5 text-zinc-600">·</span>
               <span>{selectedFilter.description}</span>
             </p>
           ) : (
-            <div className="pt-1.5 border-t border-[#3b3026]/80 space-y-1">
+            <div className="pt-1.5 border-t border-[#222227] space-y-1">
               <p className="text-xs text-zinc-400 leading-relaxed">
                 <span className="text-amber-400 font-medium">{selectedFilter.vietnameseName}:</span>{" "}
                 {selectedFilter.description}
-              </p>
-              <p className="text-[11px] text-zinc-500">
-                Chọn preset sẽ tự động điều chỉnh các thanh thông số trong tab{" "}
-                <span className="text-amber-400/90">Lightroom</span> tương ứng để bạn tùy biến tiếp.
               </p>
             </div>
           )}
@@ -753,9 +757,9 @@ export default function CameraControlsPanel({
 
       {/* TAB 2: LIGHTROOM COLOR GRADING */}
       {activeTab === "lightroom" && (
-        <div className={horizontalLayout ? "space-y-2" : "space-y-4"}>
+        <div className={horizontalLayout ? "space-y-2" : "space-y-3.5"}>
           {horizontalLayout ? (
-            <div className="flex items-center justify-between gap-2 border-b border-[#2c231c]">
+            <div className="flex items-center justify-between gap-2 border-b border-[#222227]">
               <div className="flex items-center gap-3.5 overflow-x-auto no-scrollbar">
                 {LR_SUBTABS.map((sub) => {
                   const subDirty = isLrSubTabDirty(sub.id);
@@ -793,7 +797,7 @@ export default function CameraControlsPanel({
             </div>
           ) : (
             <div className="flex items-center justify-between gap-2 flex-wrap">
-              <div className="flex items-center gap-1 p-1 bg-[#14100e] border border-[#3b3026] rounded-lg overflow-x-auto">
+              <div className="flex items-center gap-1 p-1 bg-[#141418] border border-[#222227] rounded-lg overflow-x-auto">
                 {LR_SUBTABS.map((sub) => {
                   const subDirty = isLrSubTabDirty(sub.id);
                   return (
@@ -801,9 +805,9 @@ export default function CameraControlsPanel({
                       key={sub.id}
                       type="button"
                       onClick={() => handleSelectLrSubTab(sub.id)}
-                      className={`px-2.5 py-1.5 rounded-md text-xs font-sans font-medium transition whitespace-nowrap flex items-center gap-1.5 ${
+                      className={`px-2.5 py-1 rounded-md text-xs font-sans font-medium transition whitespace-nowrap flex items-center gap-1.5 ${
                         lrSubTab === sub.id
-                          ? "bg-amber-600 text-white"
+                          ? "bg-amber-500 text-zinc-950 font-semibold"
                           : "text-zinc-400 hover:text-zinc-200"
                       }`}
                     >
@@ -811,7 +815,7 @@ export default function CameraControlsPanel({
                       {subDirty && (
                         <span
                           className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                            lrSubTab === sub.id ? "bg-white" : "bg-amber-400"
+                            lrSubTab === sub.id ? "bg-zinc-950" : "bg-amber-400"
                           }`}
                         />
                       )}
@@ -824,7 +828,7 @@ export default function CameraControlsPanel({
                 <button
                   type="button"
                   onClick={resetColorGrading}
-                  className="px-2.5 py-1.5 text-xs text-zinc-400 hover:text-amber-300 transition flex items-center gap-1 whitespace-nowrap"
+                  className="px-2 py-1 text-xs text-zinc-400 hover:text-amber-300 transition flex items-center gap-1 whitespace-nowrap"
                   title="Đặt lại tất cả thông số Lightroom"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
@@ -837,7 +841,6 @@ export default function CameraControlsPanel({
           {lrSubTab === "hsl" ? (
             horizontalLayout ? (
               <div className="space-y-1.5">
-                {/* 8 Color Band Swatches (Mobile Horizontal) */}
                 <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
                   {HSL_CHANNELS.map((ch) => {
                     const adj = colorGrading.hsl[ch.id];
@@ -848,10 +851,10 @@ export default function CameraControlsPanel({
                         key={ch.id}
                         type="button"
                         onClick={() => setSelectedHslChannel(ch.id)}
-                        className={`shrink-0 flex flex-col items-center gap-1 px-1.5 py-1 rounded-xl border transition min-w-[42px] ${
+                        className={`shrink-0 flex flex-col items-center gap-1 px-1.5 py-1 rounded-lg border transition min-w-[42px] ${
                           isSelected
-                            ? "border-amber-400 bg-amber-500/15"
-                            : "border-transparent bg-[#181310]"
+                            ? "border-amber-400 bg-[#1b1b22]"
+                            : "border-transparent bg-transparent opacity-80 hover:opacity-100"
                         }`}
                       >
                         <span
@@ -861,7 +864,7 @@ export default function CameraControlsPanel({
                           style={{ backgroundColor: ch.hex }}
                         >
                           {dirty && (
-                            <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-amber-400 border border-[#120e0b]" />
+                            <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-amber-400 border border-[#141418]" />
                           )}
                         </span>
                         <span
@@ -876,7 +879,6 @@ export default function CameraControlsPanel({
                   })}
                 </div>
 
-                {/* Metric Chips (Hue / Sat / Lum) + Active Precision Ruler */}
                 <div className="pt-0.5 space-y-1">
                   <div className="flex items-center justify-between gap-2 px-0.5">
                     <div className="flex items-center gap-1.5">
@@ -888,10 +890,10 @@ export default function CameraControlsPanel({
                             key={m}
                             type="button"
                             onClick={() => setSelectedHslMetric(m)}
-                            className={`px-2 py-0.5 rounded-md text-[10px] font-mono border transition flex items-center gap-1 ${
+                            className={`px-2 py-0.5 rounded text-[10px] font-mono border transition flex items-center gap-1 ${
                               isActive
-                                ? "border-amber-400 bg-amber-500/15 text-amber-300 font-semibold"
-                                : "border-[#2f251e] bg-[#14100d] text-zinc-400"
+                                ? "border-amber-400 bg-[#1e1e26] text-amber-300 font-semibold"
+                                : "border-[#26262e] bg-[#16161a] text-zinc-400"
                             }`}
                           >
                             <span>{hslMetricConfig[m].shortLabel}</span>
@@ -926,7 +928,7 @@ export default function CameraControlsPanel({
               </div>
             ) : (
               <>
-                <div className="space-y-3.5 bg-[#161210] border border-[#3b3026] rounded-xl p-3.5">
+                <div className="space-y-3.5 bg-[#16161a] border border-[#222227] rounded-lg p-3.5">
                   <div className="grid grid-cols-8 gap-1.5">
                     {HSL_CHANNELS.map((ch) => {
                       const adj = colorGrading.hsl[ch.id];
@@ -937,10 +939,10 @@ export default function CameraControlsPanel({
                           key={ch.id}
                           type="button"
                           onClick={() => setSelectedHslChannel(ch.id)}
-                          className={`flex flex-col items-center gap-1 py-1.5 rounded-lg border transition ${
+                          className={`flex flex-col items-center gap-1 py-1.5 rounded-md border transition ${
                             isSelected
-                              ? "border-amber-400 bg-amber-500/15"
-                              : "border-[#2a211b] bg-[#120e0b] hover:border-[#4b3b2f]"
+                              ? "border-amber-400 bg-[#202028]"
+                              : "border-[#26262e] bg-[#18181d] hover:border-zinc-600"
                           }`}
                           title={`Chỉnh dải màu ${ch.label}`}
                         >
@@ -949,7 +951,7 @@ export default function CameraControlsPanel({
                             style={{ backgroundColor: ch.hex }}
                           >
                             {dirty && (
-                              <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-amber-400 border border-[#120e0b]" />
+                              <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-amber-400 border border-[#16161a]" />
                             )}
                           </span>
                           <span
@@ -964,10 +966,10 @@ export default function CameraControlsPanel({
                     })}
                   </div>
 
-                  <div className="flex items-center justify-between border-t border-[#2d241e] pt-2.5">
+                  <div className="flex items-center justify-between border-t border-[#222227] pt-2.5">
                     <div className="flex items-center gap-2 text-xs font-medium text-zinc-200">
                       <span
-                        className="w-3 h-3 rounded-full border border-white/30"
+                        className="w-3 h-3 rounded-full border border-white/25"
                         style={{ backgroundColor: activeHslMeta.hex }}
                       />
                       <span>Dải màu {activeHslMeta.label}</span>
@@ -1018,7 +1020,7 @@ export default function CameraControlsPanel({
                               parseFloat(e.target.value)
                             )
                           }
-                          className="w-full h-1.5 rounded-lg appearance-none cursor-pointer accent-amber-400"
+                          className="w-full h-1.5 rounded-lg appearance-none cursor-pointer accent-amber-500"
                           style={{ background: hslMetricConfig[m].gradient }}
                         />
                       </div>
@@ -1027,13 +1029,12 @@ export default function CameraControlsPanel({
                 </div>
 
                 <p className="text-[11px] text-zinc-500">
-                  Mẹo HSL: Chọn từng dải màu (như Cam cho tone da, Lá cho cây xanh, Lam cho bầu trời) để đổi sắc thái, rực màu hoặc độ sáng riêng biệt.
+                  Mẹo HSL: Chọn từng dải màu (Cam cho tone da, Lá cho cây xanh, Lam cho bầu trời) để cân chỉnh riêng biệt.
                 </p>
               </>
             )
           ) : horizontalLayout ? (
             <div className="space-y-1.5">
-              {/* Circular Dial Strip (Apple Photos / Lightroom style) */}
               <div className="flex items-start gap-2.5 overflow-x-auto no-scrollbar py-0.5">
                 {currentLrSliders.map((cfg) => {
                   const val = colorGrading[cfg.key];
@@ -1048,9 +1049,9 @@ export default function CameraControlsPanel({
                   const dashOffset = circumference * (1 - normRatio);
                   const ringColor =
                     cfg.key === "shadowHue"
-                      ? `hsl(${Math.round(colorGrading.shadowHue)}, 85%, 56%)`
+                      ? `hsl(${Math.round(colorGrading.shadowHue)}, 85%, 60%)`
                       : cfg.key === "highlightHue"
-                      ? `hsl(${Math.round(colorGrading.highlightHue)}, 85%, 60%)`
+                      ? `hsl(${Math.round(colorGrading.highlightHue)}, 85%, 65%)`
                       : val < defVal
                       ? "#38bdf8"
                       : "#f59e0b";
@@ -1065,8 +1066,8 @@ export default function CameraControlsPanel({
                       <div
                         className={`relative w-10 h-10 rounded-full flex items-center justify-center transition ${
                           isActive
-                            ? "bg-amber-500/15 ring-2 ring-amber-400/70"
-                            : "bg-[#1a1512]"
+                            ? "bg-[#22222b] ring-2 ring-amber-400/70"
+                            : "bg-[#18181e]"
                         }`}
                       >
                         <svg className="w-10 h-10 -rotate-90" viewBox="0 0 40 40">
@@ -1116,10 +1117,9 @@ export default function CameraControlsPanel({
                 })}
               </div>
 
-              {/* Active Precision Ruler Slider */}
               <div className="pt-0.5">
                 <div className="flex items-center justify-between text-[11px] px-1 mb-0.5">
-                  <span className="text-zinc-300 font-medium truncate">
+                  <span className="text-zinc-200 font-medium truncate">
                     {activeLrConfig.label}
                   </span>
                   <div className="flex items-center gap-2 shrink-0">
@@ -1162,17 +1162,17 @@ export default function CameraControlsPanel({
             </div>
           ) : (
             <>
-              <div className="space-y-3 bg-[#161210] border border-[#3b3026] rounded-xl p-3.5 max-h-[380px] overflow-y-auto pr-2">
+              <div className="space-y-3 bg-[#16161a] border border-[#222227] rounded-lg p-3.5 max-h-[calc(100vh-310px)] min-h-[260px] overflow-y-auto pr-2">
                 {lrSubTab === "grading" && (
-                  <div className="flex items-center justify-between gap-2 pb-2 mb-1 border-b border-[#2d241e] text-[11px]">
+                  <div className="flex items-center justify-between gap-2 pb-2 mb-1 border-b border-[#222227] text-[11px]">
                     <div className="flex items-center gap-2">
                       <span
-                        className="w-4 h-4 rounded-full border border-white/30"
+                        className="w-4 h-4 rounded-full border border-white/25"
                         style={{
                           backgroundColor:
                             colorGrading.shadowSat > 0
                               ? `hsl(${Math.round(colorGrading.shadowHue)}, ${Math.min(90, 25 + colorGrading.shadowSat * 0.7)}%, 44%)`
-                              : "#2a2420",
+                              : "#3f3f46",
                         }}
                       />
                       <span className="text-zinc-300">
@@ -1184,12 +1184,12 @@ export default function CameraControlsPanel({
                     </div>
                     <div className="flex items-center gap-2">
                       <span
-                        className="w-4 h-4 rounded-full border border-white/30"
+                        className="w-4 h-4 rounded-full border border-white/25"
                         style={{
                           backgroundColor:
                             colorGrading.highlightSat > 0
                               ? `hsl(${Math.round(colorGrading.highlightHue)}, ${Math.min(90, 25 + colorGrading.highlightSat * 0.7)}%, 62%)`
-                              : "#403730",
+                              : "#52525b",
                         }}
                       />
                       <span className="text-zinc-300">
@@ -1207,7 +1207,7 @@ export default function CameraControlsPanel({
 
               <p className="text-[11px] text-zinc-500">
                 {lrSubTab === "grading"
-                  ? "Mẹo Phân màu: Kéo Độ đậm vùng tối/sáng lên trước (ví dụ tối xanh Teal 205°, sáng cam 38°) để tạo màu điện ảnh."
+                  ? "Mẹo Phân màu: Kéo Độ đậm vùng tối/sáng lên trước (ví dụ tối xanh Teal 205°, sáng cam 38°) để tạo sắc phim điện ảnh."
                   : lrSubTab === "detail"
                   ? "Mẹo Chi tiết: Kéo Texture hoặc Độ nét sang trái để làm mịn da dịu nhẹ; chỉnh Midpoint & Cỡ hạt để tạo chất phim thật."
                   : "Mẹo: Nhấp vào tên thông số bất kỳ để đưa nhanh về giá trị chuẩn ban đầu."}
@@ -1221,13 +1221,13 @@ export default function CameraControlsPanel({
       {activeTab === "exposure" && (
         <div className={horizontalLayout ? "space-y-2" : "space-y-4"}>
           <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1 p-0.5 bg-[#120e0b] border border-[#32271f] rounded-lg shrink-0">
+            <div className="flex items-center gap-1 p-0.5 bg-[#141418] border border-[#222227] rounded-md shrink-0">
               <button
                 type="button"
                 onClick={() => updateSetting("mode", "auto")}
-                className={`px-2.5 py-1 rounded-md text-[11px] font-mono transition ${
+                className={`px-2.5 py-1 rounded text-[11px] font-mono transition ${
                   cameraSettings.mode === "auto"
-                    ? "bg-amber-600 text-white font-semibold"
+                    ? "bg-amber-500 text-zinc-950 font-semibold"
                     : "text-zinc-400 hover:text-zinc-200"
                 }`}
               >
@@ -1236,9 +1236,9 @@ export default function CameraControlsPanel({
               <button
                 type="button"
                 onClick={() => updateSetting("mode", "manual")}
-                className={`px-2.5 py-1 rounded-md text-[11px] font-mono transition ${
+                className={`px-2.5 py-1 rounded text-[11px] font-mono transition ${
                   cameraSettings.mode === "manual"
-                    ? "bg-amber-600 text-white font-semibold"
+                    ? "bg-amber-500 text-zinc-950 font-semibold"
                     : "text-zinc-400 hover:text-zinc-200"
                 }`}
               >
@@ -1248,14 +1248,14 @@ export default function CameraControlsPanel({
 
             {horizontalLayout && (
               <div className="flex-1 min-w-0 flex items-center gap-2 px-1">
-                <div className="relative flex-1 h-1.5 bg-[#120e0b] rounded-full overflow-hidden">
-                  <div className="absolute left-1/2 top-0 bottom-0 w-0.5 bg-zinc-500 -translate-x-1/2" />
+                <div className="relative flex-1 h-1.5 bg-[#24242b] rounded-full overflow-hidden">
+                  <div className="absolute left-1/2 top-0 bottom-0 w-0.5 bg-zinc-600 -translate-x-1/2" />
                   <div
                     className="absolute top-0 bottom-0 w-2 h-2 -mt-[1px] bg-amber-400 rounded-full transition-all duration-150 -translate-x-1/2"
                     style={{ left: `${meterPercent}%` }}
                   />
                 </div>
-                <span className="text-[11px] font-mono text-amber-400 tabular-nums shrink-0">
+                <span className="text-[11px] font-mono text-amber-300 tabular-nums shrink-0">
                   {formatExposureStops(exposureStops)}
                 </span>
               </div>
@@ -1274,7 +1274,6 @@ export default function CameraControlsPanel({
 
           {horizontalLayout ? (
             <div className="space-y-2">
-              {/* Horizontal scrolling camera LCD parameter chips */}
               <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
                 {(
                   [
@@ -1323,14 +1322,14 @@ export default function CameraControlsPanel({
                       key={field.id}
                       type="button"
                       onClick={() => setSelectedExposureField(field.id)}
-                      className={`px-2.5 py-1.5 rounded-xl border text-left transition whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
+                      className={`px-2.5 py-1.5 rounded-lg border text-left transition whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
                         isActive
-                          ? "border-amber-400 bg-amber-500/15 text-[#fcf9f2]"
-                          : "border-[#2f251e] bg-[#14100d] text-zinc-300"
+                          ? "border-amber-400 bg-[#1e1e25] text-zinc-100"
+                          : "border-[#26262e] bg-[#16161a] text-zinc-400"
                       }`}
                     >
-                      <span className="text-[11px] font-sans font-medium">{field.label}</span>
-                      <span className="text-[11px] font-mono text-amber-400 tabular-nums font-semibold">
+                      <span className="text-[11px] font-sans">{field.label}</span>
+                      <span className="text-[11px] font-mono text-amber-300 tabular-nums">
                         {field.val}
                       </span>
                     </button>
@@ -1338,7 +1337,6 @@ export default function CameraControlsPanel({
                 })}
               </div>
 
-              {/* Active Camera Dial / Horizontal Control */}
               {selectedExposureField === "shutter" && (
                 <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
                   {SHUTTER_SPEEDS.map((s) => {
@@ -1350,10 +1348,10 @@ export default function CameraControlsPanel({
                         key={s.value}
                         type="button"
                         onClick={() => updateManualSetting("shutterSpeed", s.value)}
-                        className={`px-3 py-2 rounded-lg text-xs font-mono tabular-nums transition whitespace-nowrap shrink-0 border ${
+                        className={`px-3 py-2 rounded-md text-xs font-mono tabular-nums transition whitespace-nowrap shrink-0 border ${
                           active
-                            ? "border-amber-400 bg-amber-500/20 text-amber-300 font-semibold"
-                            : "border-[#2f251e] bg-[#14100d] text-zinc-400 hover:text-zinc-200"
+                            ? "border-amber-400 bg-amber-500 text-zinc-950 font-semibold"
+                            : "border-[#26262e] bg-[#16161a] text-zinc-300 hover:border-zinc-500"
                         }`}
                       >
                         {s.label}
@@ -1373,10 +1371,10 @@ export default function CameraControlsPanel({
                         key={ap}
                         type="button"
                         onClick={() => updateManualSetting("aperture", ap)}
-                        className={`px-3 py-2 rounded-lg text-xs font-mono tabular-nums transition whitespace-nowrap shrink-0 border ${
+                        className={`px-3 py-2 rounded-md text-xs font-mono tabular-nums transition whitespace-nowrap shrink-0 border ${
                           active
-                            ? "border-amber-400 bg-amber-500/20 text-amber-300 font-semibold"
-                            : "border-[#2f251e] bg-[#14100d] text-zinc-400 hover:text-zinc-200"
+                            ? "border-amber-400 bg-amber-500 text-zinc-950 font-semibold"
+                            : "border-[#26262e] bg-[#16161a] text-zinc-300 hover:border-zinc-500"
                         }`}
                       >
                         f/{ap}
@@ -1396,10 +1394,10 @@ export default function CameraControlsPanel({
                         key={isoVal}
                         type="button"
                         onClick={() => updateManualSetting("iso", isoVal)}
-                        className={`px-3 py-2 rounded-lg text-xs font-mono tabular-nums transition whitespace-nowrap shrink-0 border ${
+                        className={`px-3 py-2 rounded-md text-xs font-mono tabular-nums transition whitespace-nowrap shrink-0 border ${
                           active
-                            ? "border-amber-400 bg-amber-500/20 text-amber-300 font-semibold"
-                            : "border-[#2f251e] bg-[#14100d] text-zinc-400 hover:text-zinc-200"
+                            ? "border-amber-400 bg-amber-500 text-zinc-950 font-semibold"
+                            : "border-[#26262e] bg-[#16161a] text-zinc-300 hover:border-zinc-500"
                         }`}
                       >
                         ISO {isoVal}
@@ -1412,8 +1410,8 @@ export default function CameraControlsPanel({
               {selectedExposureField === "ev" && (
                 <div className="pt-0.5">
                   <div className="flex items-center justify-between text-[11px] px-1 mb-0.5">
-                    <span className="text-zinc-300 font-medium">Bù sáng (EV)</span>
-                    <span className="font-mono text-amber-300 tabular-nums font-semibold">
+                    <span className="text-zinc-200 font-medium">Bù sáng (EV)</span>
+                    <span className="font-mono text-amber-300 tabular-nums">
                       {cameraSettings.ev > 0
                         ? `+${cameraSettings.ev.toFixed(1)}`
                         : cameraSettings.ev.toFixed(1)}{" "}
@@ -1433,8 +1431,8 @@ export default function CameraControlsPanel({
               {selectedExposureField === "kelvin" && (
                 <div className="pt-0.5">
                   <div className="flex items-center justify-between text-[11px] px-1 mb-0.5">
-                    <span className="text-zinc-300 font-medium">Nhiệt màu (WB)</span>
-                    <span className="font-mono text-amber-300 tabular-nums font-semibold">
+                    <span className="text-zinc-200 font-medium">Nhiệt màu (WB)</span>
+                    <span className="font-mono text-amber-300 tabular-nums">
                       {cameraSettings.kelvin}K
                     </span>
                   </div>
@@ -1451,19 +1449,19 @@ export default function CameraControlsPanel({
             </div>
           ) : (
             <>
-              <div className="bg-[#14100e] border border-[#3b3026] rounded-xl p-3 space-y-2">
+              <div className="bg-[#16161a] border border-[#222227] rounded-lg p-3 space-y-2">
                 <div className="flex items-center justify-between text-xs font-mono">
                   <span className="text-zinc-400">Đo sáng (Light Meter)</span>
                   <span
-                    className={`tabular-nums font-semibold ${
-                      Math.abs(exposureStops) > 1.6 ? "text-amber-400" : "text-[#f4ebd0]"
+                    className={`tabular-nums ${
+                      Math.abs(exposureStops) > 1.6 ? "text-amber-400" : "text-zinc-200"
                     }`}
                   >
                     {formatExposureStops(exposureStops)}
                   </span>
                 </div>
-                <div className="relative h-2 bg-[#231d19] rounded-full overflow-hidden">
-                  <div className="absolute left-1/2 top-0 bottom-0 w-0.5 bg-zinc-500 -translate-x-1/2" />
+                <div className="relative h-2 bg-[#24242b] rounded-full overflow-hidden">
+                  <div className="absolute left-1/2 top-0 bottom-0 w-0.5 bg-zinc-600 -translate-x-1/2" />
                   <div
                     className="absolute top-0 bottom-0 w-2.5 h-2.5 -mt-[1px] bg-amber-400 rounded-full shadow transition-all duration-150 -translate-x-1/2"
                     style={{ left: `${meterPercent}%` }}
@@ -1495,10 +1493,10 @@ export default function CameraControlsPanel({
                         key={s.value}
                         type="button"
                         onClick={() => updateManualSetting("shutterSpeed", s.value)}
-                        className={`px-2.5 py-2 rounded-lg text-[11px] font-mono tabular-nums transition whitespace-nowrap shrink-0 border ${
+                        className={`px-2.5 py-2 rounded-md text-[11px] font-mono tabular-nums transition whitespace-nowrap shrink-0 border ${
                           active
-                            ? "border-amber-500 bg-amber-500/20 text-amber-300 font-semibold"
-                            : "border-[#3b3026] bg-[#161210] text-zinc-400 hover:text-zinc-200"
+                            ? "border-amber-400 bg-amber-500 text-zinc-950 font-semibold"
+                            : "border-[#26262e] bg-[#16161a] text-zinc-300 hover:border-zinc-500"
                         }`}
                       >
                         {s.label}
@@ -1526,10 +1524,10 @@ export default function CameraControlsPanel({
                         key={ap}
                         type="button"
                         onClick={() => updateManualSetting("aperture", ap)}
-                        className={`px-2.5 py-2 rounded-lg text-[11px] font-mono tabular-nums transition whitespace-nowrap shrink-0 border ${
+                        className={`px-2.5 py-2 rounded-md text-[11px] font-mono tabular-nums transition whitespace-nowrap shrink-0 border ${
                           active
-                            ? "border-amber-500 bg-amber-500/20 text-amber-300 font-semibold"
-                            : "border-[#3b3026] bg-[#161210] text-zinc-400 hover:text-zinc-200"
+                            ? "border-amber-400 bg-amber-500 text-zinc-950 font-semibold"
+                            : "border-[#26262e] bg-[#16161a] text-zinc-300 hover:border-zinc-500"
                         }`}
                       >
                         f/{ap}
@@ -1555,10 +1553,10 @@ export default function CameraControlsPanel({
                         key={isoVal}
                         type="button"
                         onClick={() => updateManualSetting("iso", isoVal)}
-                        className={`px-2.5 py-2 rounded-lg text-[11px] font-mono tabular-nums transition whitespace-nowrap shrink-0 border ${
+                        className={`px-2.5 py-2 rounded-md text-[11px] font-mono tabular-nums transition whitespace-nowrap shrink-0 border ${
                           active
-                            ? "border-amber-500 bg-amber-500/20 text-amber-300 font-semibold"
-                            : "border-[#3b3026] bg-[#161210] text-zinc-400 hover:text-zinc-200"
+                            ? "border-amber-400 bg-amber-500 text-zinc-950 font-semibold"
+                            : "border-[#26262e] bg-[#16161a] text-zinc-300 hover:border-zinc-500"
                         }`}
                       >
                         {isoVal}
@@ -1568,7 +1566,7 @@ export default function CameraControlsPanel({
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 border-t border-[#3b3026]/80">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-[#222227]">
                 <label className="space-y-1.5 block">
                   <div className="flex items-center justify-between text-xs">
                     <span className="text-zinc-300">Bù sáng (EV)</span>

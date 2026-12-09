@@ -473,7 +473,8 @@ function applyNoiseReductionToCanvas(canvas: HTMLCanvasElement, amount: number):
  */
 export function applyLightroomGradingToCanvas(
   canvas: HTMLCanvasElement,
-  grading: ColorGrading
+  grading: ColorGrading,
+  crispnessBoost: number = 0
 ): void {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
@@ -481,6 +482,15 @@ export function applyLightroomGradingToCanvas(
   const w = canvas.width;
   const h = canvas.height;
   if (w === 0 || h === 0) return;
+
+  const minSide = Math.min(w, h);
+  const resScale = Math.max(1, minSide / 580);
+  const effectiveSharpness =
+    grading.sharpness < 0
+      ? grading.sharpness
+      : grading.sharpness === 0
+      ? crispnessBoost
+      : Math.min(100, grading.sharpness + Math.round(crispnessBoost * 0.6));
 
   // 1. Edge-preserving noise reduction before tone/detail enhancement
   if (grading.noiseReduction > 2) {
@@ -508,13 +518,13 @@ export function applyLightroomGradingToCanvas(
     grading.dehaze !== 0;
 
   if (!hasToneOrColorOps) {
-    if (grading.sharpness !== 0) {
-      applySharpnessToCanvas(canvas, grading.sharpness);
+    if (effectiveSharpness !== 0) {
+      applySharpnessToCanvas(canvas, effectiveSharpness);
     }
     return;
   }
 
-  // 2. Micro-texture (1.6px) & Midtone Clarity (4px) blur buffers
+  // 2. Micro-texture & Midtone Clarity blur buffers scaled to image resolution
   let textureBlurData: Uint8ClampedArray | null = null;
   if (Math.abs(grading.texture) >= 4) {
     const texCanvas = document.createElement("canvas");
@@ -522,7 +532,8 @@ export function applyLightroomGradingToCanvas(
     texCanvas.height = h;
     const tCtx = texCanvas.getContext("2d");
     if (tCtx) {
-      tCtx.filter = "blur(1.6px)";
+      const texRadius = Math.min(4.8, 1.6 * resScale);
+      tCtx.filter = `blur(${texRadius.toFixed(1)}px)`;
       tCtx.drawImage(canvas, 0, 0);
       textureBlurData = tCtx.getImageData(0, 0, w, h).data;
     }
@@ -535,7 +546,8 @@ export function applyLightroomGradingToCanvas(
     blurCanvas.height = h;
     const bCtx = blurCanvas.getContext("2d");
     if (bCtx) {
-      bCtx.filter = "blur(4px)";
+      const clarityRadius = Math.min(12, 4 * resScale);
+      bCtx.filter = `blur(${clarityRadius.toFixed(1)}px)`;
       bCtx.drawImage(canvas, 0, 0);
       clarityBlurData = bCtx.getImageData(0, 0, w, h).data;
     }
@@ -729,13 +741,13 @@ export function applyLightroomGradingToCanvas(
 
   ctx.putImageData(imgData, 0, 0);
 
-  if (grading.sharpness !== 0) {
-    applySharpnessToCanvas(canvas, grading.sharpness);
+  if (effectiveSharpness !== 0) {
+    applySharpnessToCanvas(canvas, effectiveSharpness);
   }
 }
 
 /**
- * Điều chỉnh độ nét ảnh trên canvas theo từng pixel: giá trị dương dùng bộ lọc Unsharp Mask 3×3 kèm ngưỡng khử nhiễu mịn; giá trị âm làm mịn dịu chân dung.
+ * Điều chỉnh độ nét ảnh trên canvas theo từng pixel: giá trị dương dùng bộ lọc Unsharp Mask thích ứng độ phân giải; giá trị âm làm mịn dịu chân dung.
  * @param canvas Phần tử canvas cần xử lý độ nét
  * @param sharpness Giá trị độ nét từ -100 đến +100
  * Created by: ntan - 06/12/2026
@@ -748,7 +760,7 @@ export function applySharpnessToCanvas(canvas: HTMLCanvasElement, sharpness: num
 
   const w = canvas.width;
   const h = canvas.height;
-  if (w < 3 || h < 3) return;
+  if (w < 5 || h < 5) return;
 
   const srcData = ctx.getImageData(0, 0, w, h);
   const src = srcData.data;
@@ -757,32 +769,35 @@ export function applySharpnessToCanvas(canvas: HTMLCanvasElement, sharpness: num
 
   const isSharpen = sharpness > 0;
   const amount = isSharpen
-    ? (sharpness / 100) * 1.65
+    ? (sharpness / 100) * 1.75
     : (Math.abs(sharpness) / 100) * 0.78;
-  const threshold = 2.5;
+  const threshold = 2.2;
   const rowStride = w * 4;
+  const step = Math.max(1, Math.min(3, Math.round(Math.min(w, h) / 680)));
+  const yStepOffset = rowStride * step;
+  const xStepOffset = 4 * step;
 
   dst.set(src);
 
-  for (let y = 1; y < h - 1; y++) {
+  for (let y = step; y < h - step; y++) {
     const rowOffset = y * rowStride;
-    for (let x = 1; x < w - 1; x++) {
+    for (let x = step; x < w - step; x++) {
       const idx = rowOffset + x * 4;
-      const top = idx - rowStride;
-      const bot = idx + rowStride;
+      const top = idx - yStepOffset;
+      const bot = idx + yStepOffset;
 
       for (let c = 0; c < 3; c++) {
         const center = src[idx + c];
         const blurred =
-          (src[top - 4 + c] +
+          (src[top - xStepOffset + c] +
             src[top + c] * 2 +
-            src[top + 4 + c] +
-            src[idx - 4 + c] * 2 +
+            src[top + xStepOffset + c] +
+            src[idx - xStepOffset + c] * 2 +
             center * 4 +
-            src[idx + 4 + c] * 2 +
-            src[bot - 4 + c] +
+            src[idx + xStepOffset + c] * 2 +
+            src[bot - xStepOffset + c] +
             src[bot + c] * 2 +
-            src[bot + 4 + c]) *
+            src[bot + xStepOffset + c]) *
           0.0625;
 
         if (isSharpen) {
