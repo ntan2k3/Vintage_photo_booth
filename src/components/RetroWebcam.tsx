@@ -1,17 +1,20 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
-  ArrowLeft,
   Camera,
   CheckCircle,
   ChevronDown,
   Film,
+  Layers,
   RefreshCw,
   Sliders,
   Sparkles,
   SunMedium,
   Trash2,
   Upload,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
+import { LAYOUTS } from "../data";
 import { CameraSettings, ColorGrading, FilmFilter, FrameLayout } from "../types";
 import {
   buildCombinedCssFilter,
@@ -26,6 +29,7 @@ import CameraControlsPanel from "./CameraControlsPanel";
 
 interface RetroWebcamProps {
   layout: FrameLayout;
+  onSelectLayout: (layout: FrameLayout) => void;
   filter: FilmFilter;
   onSelectFilter: (filter: FilmFilter) => void;
   cameraSettings: CameraSettings;
@@ -33,11 +37,11 @@ interface RetroWebcamProps {
   colorGrading: ColorGrading;
   onChangeColorGrading: (grading: ColorGrading) => void;
   soundEnabled?: boolean;
+  onToggleSound?: () => void;
   onCapturesComplete: (photos: string[]) => void;
-  onCancel: () => void;
 }
 
-type MobileBoothTool = "presets" | "lightroom" | "exposure" | "upload";
+type MobileBoothTool = "presets" | "lightroom" | "exposure" | "layout" | "upload";
 
 const MOBILE_BOOTH_ITEMS: {
   id: MobileBoothTool;
@@ -47,6 +51,7 @@ const MOBILE_BOOTH_ITEMS: {
   { id: "presets", label: "Preset", title: "Preset Màu Phim" },
   { id: "lightroom", label: "Lightroom", title: "Chỉnh Màu Lightroom" },
   { id: "exposure", label: "Máy ảnh", title: "Thông Số Máy Ảnh" },
+  { id: "layout", label: "Bố cục", title: "Bố Cục Khung Chụp" },
   { id: "upload", label: "Tải ảnh", title: "Tải Ảnh Từ Thiết Bị" },
 ];
 
@@ -57,6 +62,7 @@ const MOBILE_BOOTH_ITEMS: {
  */
 export default function RetroWebcam({
   layout,
+  onSelectLayout,
   filter,
   onSelectFilter,
   cameraSettings,
@@ -64,8 +70,8 @@ export default function RetroWebcam({
   colorGrading,
   onChangeColorGrading,
   soundEnabled = true,
+  onToggleSound,
   onCapturesComplete,
-  onCancel,
 }: RetroWebcamProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -582,6 +588,77 @@ export default function RetroWebcam({
   };
 
   /**
+   * Thay đổi bố cục khung ảnh trực tiếp ngay trong buồng chụp và điều chỉnh danh sách ảnh tải lên cho khớp số ô ảnh.
+   * @param nextLayout Bố cục khung hình mới được chọn
+   * Created by: ntan - 06/12/2026
+   */
+  const handleSelectLayout = (nextLayout: FrameLayout) => {
+    if (capturing) return;
+    onSelectLayout(nextLayout);
+    setUploadedFiles((prev) =>
+      prev.length > nextLayout.photoSlots ? prev.slice(0, nextLayout.photoSlots) : prev
+    );
+  };
+
+  /**
+   * Hiển thị hình minh họa thu gọn đại diện cho từng bố cục khung ảnh.
+   * @param layoutId Mã định danh bố cục
+   * @returns Phần tử JSX biểu tượng bố cục
+   * Created by: ntan - 06/12/2026
+   */
+  const renderLayoutMiniGraphic = (layoutId: FrameLayout["id"]) => {
+    switch (layoutId) {
+      case "polaroid":
+        return (
+          <div className="w-6 h-6 border border-zinc-700 bg-zinc-800 rounded flex items-center justify-center">
+            <div className="w-4 h-3 bg-zinc-900 border border-zinc-700 mb-0.5" />
+          </div>
+        );
+      case "single":
+        return (
+          <div className="w-5 h-6 border border-zinc-700 bg-zinc-800 rounded p-0.5 flex items-center justify-center">
+            <div className="w-full h-full bg-zinc-900" />
+          </div>
+        );
+      case "filmstrip":
+        return (
+          <div className="w-4 h-7 border border-zinc-700 bg-zinc-800 rounded p-0.5 flex flex-col gap-0.5">
+            <div className="w-full h-1 bg-zinc-900" />
+            <div className="w-full h-1 bg-zinc-900" />
+            <div className="w-full h-1 bg-zinc-900" />
+            <div className="w-full h-1 bg-zinc-900" />
+          </div>
+        );
+      case "strip3":
+        return (
+          <div className="w-5 h-7 border border-zinc-700 bg-zinc-800 rounded p-0.5 flex flex-col gap-0.5">
+            <div className="w-full h-1.5 bg-zinc-900" />
+            <div className="w-full h-1.5 bg-zinc-900" />
+            <div className="w-full h-1.5 bg-zinc-900" />
+          </div>
+        );
+      case "grid2x2":
+        return (
+          <div className="w-6 h-6 border border-zinc-700 bg-zinc-800 rounded p-0.5 grid grid-cols-2 gap-0.5">
+            <div className="bg-zinc-900" />
+            <div className="bg-zinc-900" />
+            <div className="bg-zinc-900" />
+            <div className="bg-zinc-900" />
+          </div>
+        );
+      case "postcard":
+        return (
+          <div className="w-7 h-5 border border-zinc-700 bg-zinc-800 rounded p-0.5 flex gap-0.5">
+            <div className="w-1/2 h-full bg-zinc-900" />
+            <div className="w-1/2 h-full bg-zinc-900" />
+          </div>
+        );
+      default:
+        return null;
+    }
+  };
+
+  /**
    * Bật hoặc thu gọn bảng công cụ chỉnh nhanh trên giao diện buồng chụp di động.
    * @param tool Nhóm công cụ cần mở hoặc đóng
    * Created by: ntan - 06/12/2026
@@ -631,15 +708,21 @@ export default function RetroWebcam({
           {/* Mobile Compact Top Strip inside Viewfinder (< lg) */}
           <div className="lg:hidden shrink-0 flex items-center justify-between gap-2 pb-1.5">
             <div className="flex items-center gap-2 min-w-0">
-              <button
-                type="button"
-                onClick={onCancel}
-                disabled={capturing}
-                className="h-9 px-2.5 rounded-xl bg-[#201915] border border-[#32271f] hover:border-amber-400/60 active:scale-95 text-zinc-200 text-xs font-sans font-medium flex items-center gap-1.5 shrink-0 transition disabled:opacity-50"
-              >
-                <ArrowLeft className="w-3.5 h-3.5 text-amber-400" />
-                <span>Quay lại</span>
-              </button>
+              {onToggleSound && (
+                <button
+                  type="button"
+                  onClick={onToggleSound}
+                  aria-label={soundEnabled ? "Tắt âm thanh chụp" : "Bật âm thanh chụp"}
+                  title={soundEnabled ? "Tắt âm thanh chụp" : "Bật âm thanh chụp"}
+                  className="w-9 h-9 rounded-xl bg-[#201915] border border-[#32271f] hover:border-amber-400/60 active:scale-95 text-zinc-200 flex items-center justify-center shrink-0 transition"
+                >
+                  {soundEnabled ? (
+                    <Volume2 className="w-4 h-4 text-amber-400" />
+                  ) : (
+                    <VolumeX className="w-4 h-4 text-zinc-500" />
+                  )}
+                </button>
+              )}
               <div className="flex items-center gap-1.5 min-w-0 text-[11px] font-mono text-zinc-400">
                 <span
                   className={`w-1.5 h-1.5 rounded-full shrink-0 ${
@@ -648,7 +731,7 @@ export default function RetroWebcam({
                 />
                 <span className="truncate tabular-nums">
                   {isCameraActive
-                    ? `${filter.vietnameseName} · ${layout.photoSlots} ảnh`
+                    ? `${layout.vietnameseName} · ${layout.photoSlots} ảnh`
                     : isStartingCamera
                     ? "Đang kết nối..."
                     : "Chưa có camera"}
@@ -909,7 +992,7 @@ export default function RetroWebcam({
           {/* Mobile Capture Shutter Row inside Viewfinder Frame (< lg) */}
           <div className="lg:hidden shrink-0 pt-2 flex items-center justify-between gap-2">
             <span className="text-[11px] font-mono text-zinc-400 truncate tabular-nums">
-              {exifSummary}
+              {filter.vietnameseName} · {exifSummary}
             </span>
 
             <button
@@ -944,14 +1027,6 @@ export default function RetroWebcam({
             </div>
 
             <div className="flex items-center gap-2 ml-auto">
-              <button
-                onClick={onCancel}
-                disabled={capturing}
-                className="px-4 py-2.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white rounded-xl text-sm font-sans transition whitespace-nowrap"
-              >
-                Quay lại
-              </button>
-
               <button
                 onClick={triggerCaptureSession}
                 disabled={capturing || !isCameraActive}
@@ -1041,6 +1116,51 @@ export default function RetroWebcam({
               />
             )}
 
+            {activeMobileTool === "layout" && (
+              <div className="space-y-2">
+                <div className="flex items-center justify-between text-xs gap-2">
+                  <span className="text-zinc-300 font-medium truncate">
+                    {layout.vietnameseName}
+                  </span>
+                  <span className="font-mono text-[11px] text-amber-400 tabular-nums shrink-0">
+                    {layout.photoSlots} kiểu ảnh
+                  </span>
+                </div>
+
+                <div className="flex items-stretch gap-2 overflow-x-auto no-scrollbar py-0.5">
+                  {LAYOUTS.map((item) => {
+                    const isSelected = layout.id === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => handleSelectLayout(item)}
+                        className={`w-[114px] shrink-0 p-2 rounded-xl border text-left transition flex flex-col justify-between gap-1.5 ${
+                          isSelected
+                            ? "border-amber-400 bg-amber-500/15 text-[#fcf9f2]"
+                            : "border-[#2c221b] bg-[#1c1612] text-zinc-300"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between w-full gap-1">
+                          {renderLayoutMiniGraphic(item.id)}
+                          <span
+                            className={`text-[10px] font-mono tabular-nums ${
+                              isSelected ? "text-amber-300 font-semibold" : "text-zinc-400"
+                            }`}
+                          >
+                            {item.photoSlots} ô
+                          </span>
+                        </div>
+                        <p className="text-[11px] font-medium leading-tight truncate">
+                          {item.vietnameseName}
+                        </p>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
             {activeMobileTool === "upload" && (
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-xs gap-2">
@@ -1105,13 +1225,13 @@ export default function RetroWebcam({
         </div>
       )}
 
-      {/* 3. MOBILE (< lg): Bottom Single-Row Feature Bar (Preset, Lightroom, Máy ảnh, Tải ảnh) */}
+      {/* 3. MOBILE (< lg): Bottom Single-Row Feature Bar (Preset, Lightroom, Máy ảnh, Bố cục, Tải ảnh) */}
       {!capturing && (
         <nav
           aria-label="Thanh công cụ buồng chụp di động"
           className="lg:hidden shrink-0 bg-[#0f0c0a] border-t border-[#2a211b] px-1 pt-1 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
         >
-          <div className="grid grid-cols-4 gap-0.5 items-center">
+          <div className="grid grid-cols-5 gap-0.5 items-center">
             {MOBILE_BOOTH_ITEMS.map((item) => {
               const isActive = activeMobileTool === item.id;
               return (
@@ -1133,6 +1253,7 @@ export default function RetroWebcam({
                   {item.id === "presets" && <Film className="w-[18px] h-[18px] shrink-0" />}
                   {item.id === "lightroom" && <SunMedium className="w-[18px] h-[18px] shrink-0" />}
                   {item.id === "exposure" && <Sliders className="w-[18px] h-[18px] shrink-0" />}
+                  {item.id === "layout" && <Layers className="w-[18px] h-[18px] shrink-0" />}
                   {item.id === "upload" && <Upload className="w-[18px] h-[18px] shrink-0" />}
                   <span
                     className={`text-[10px] font-sans tracking-tight truncate max-w-full ${
@@ -1148,15 +1269,49 @@ export default function RetroWebcam({
         </nav>
       )}
 
-      {/* 4. DESKTOP (lg+ only): RIGHT LIVE CAMERA DIALS & PRESET PANEL */}
+      {/* 4. DESKTOP (lg+ only): RIGHT LIVE CAMERA DIALS, LAYOUT & PRESET PANEL */}
       <div className="hidden lg:block lg:col-span-5 lg:col-start-8 lg:row-start-1 lg:row-span-2 w-full bg-[#231d19] border border-[#3b3026] rounded-2xl p-6 shadow-xl">
         <div className="mb-4 pb-3 border-b border-[#3b3026]">
           <h2 className="text-base font-space-grotesk font-bold text-[#f4ebd0] tracking-tight">
             Tinh Chỉnh Trực Tiếp
           </h2>
           <p className="text-xs text-zinc-400 mt-0.5">
-            Đổi preset màu, thông số Lightroom và phơi sáng ngay trên khung ngắm.
+            Chọn bố cục khung, preset màu, thông số Lightroom và phơi sáng ngay trên khung ngắm.
           </p>
+        </div>
+
+        {/* Compact Desktop Layout Selector */}
+        <div className="mb-4 pb-4 border-b border-[#3b3026]/80 space-y-2">
+          <div className="flex items-center justify-between text-xs">
+            <span className="text-zinc-300 font-medium flex items-center gap-1.5">
+              <Layers className="w-3.5 h-3.5 text-amber-400" />
+              Bố cục khung chụp
+            </span>
+            <span className="font-mono text-amber-400 tabular-nums">
+              {layout.vietnameseName} · {layout.photoSlots} ô
+            </span>
+          </div>
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            {LAYOUTS.map((item) => {
+              const isSelected = layout.id === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  disabled={capturing}
+                  onClick={() => handleSelectLayout(item)}
+                  className={`px-2.5 py-1.5 rounded-lg border text-left transition whitespace-nowrap shrink-0 flex items-center gap-1.5 disabled:opacity-50 ${
+                    isSelected
+                      ? "border-amber-500 bg-amber-500/15 text-amber-200 font-semibold"
+                      : "border-[#3b3026] bg-[#161210] text-zinc-400 hover:text-zinc-200"
+                  }`}
+                >
+                  <span className="text-[11px]">{item.vietnameseName}</span>
+                  <span className="text-[10px] font-mono opacity-75">({item.photoSlots})</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         <CameraControlsPanel
