@@ -13,3508 +13,5532 @@ import {
 
 export const FILTERS: FilmFilter[] = [
   {
-    id: "none",
-    name: "Original",
-    vietnameseName: "Bản Gốc",
-    description: "Màu sắc tự nhiên, chân thực từ cảm biến ống kính (đưa toàn bộ thanh Lightroom về 0).",
-    category: "popular",
-    popular: true,
-    cssFilter: "none",
-    swatchColors: ["#d6cfc2", "#8b8378"],
-    grainMultiplier: 0.35,
-    lightroomPreset: {},
+    "id": "none",
+    "name": "Original",
+    "vietnameseName": "Bản Gốc",
+    "description": "Màu sắc tự nhiên, chân thực từ cảm biến ống kính (đưa toàn bộ thanh Lightroom về 0).",
+    "category": "popular",
+    "popular": true,
+    "cssFilter": "none",
+    "swatchColors": [
+      "#d6cfc2",
+      "#8b8378"
+    ],
+    "grainMultiplier": 0.35,
+    "lightroomPreset": {}
   },
   {
-    id: "portra400",
-    name: "Kodak Portra 400",
-    vietnameseName: "Kodak Portra 400",
-    description: "Preset chân dung huyền thoại: da hồng ấm tự nhiên, vùng sáng dịu và sắc pastel nhẹ.",
-    category: "warm",
-    tags: ["popular", "retro"],
-    popular: true,
-    cssFilter: "sepia(0.1)",
-    swatchColors: ["#e8b88a", "#c97b63"],
-    tintColor: "rgba(255, 224, 189, 0.12)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.45,
-    lightroomPreset: {
-      exposure: 0.15,
-      contrast: 6,
-      highlights: -18,
-      shadows: 22,
-      whites: 8,
-      blacks: 10,
-      temperature: 14,
-      tint: 6,
-      vibrance: 14,
-      saturation: 4,
-      sharpness: 6,
-      clarity: -6,
-      grain: 18,
-    },
-  },
-
-  // --- COMMUNITY SHARED VIRAL PRESETS ---
-  {
-    id: "shared_red_mood_hiep_hoang",
-    name: "Red Mood - Hiep Hoang",
-    vietnameseName: "Red Mood · Hiệp Hoàng",
-    description: "Preset Red Mood (Hiệp Hoàng): sắc đỏ trầm cuốn hút, nâng sáng da cam mịn màng, giảm chói vùng trắng và giữ hậu cảnh dịu mắt.",
-    category: "shared",
-    tags: ["popular", "creative", "warm"],
-    popular: true,
-    cssFilter: "saturate(0.95) brightness(1.04)",
-    swatchColors: ["#b91c1c", "#475569"],
-    tintColor: "rgba(205, 58, 65, 0.12)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.25,
-    lightroomPreset: {
-      exposure: 0.57,
-      contrast: -10,
-      highlights: 20,
-      shadows: 100,
-      whites: -86,
-      blacks: 11,
-      temperature: -10,
-      tint: -1,
-      vibrance: -21,
-      saturation: 0,
-      hsl: {
-        red: { hue: -23, sat: -2, lum: -16 },
-        orange: { hue: 0, sat: -13, lum: 24 },
-        yellow: { hue: -52, sat: -32, lum: 0 },
-        green: { hue: 0, sat: 0, lum: 0 },
-        aqua: { hue: 0, sat: 14, lum: 0 },
-        blue: { hue: 0, sat: 21, lum: 13 },
-        purple: { hue: 0, sat: -29, lum: 16 },
-        magenta: { hue: 0, sat: -30, lum: 18 },
+    "id": "rni-films-3-0-vintage-agfacolor-40s",
+    "name": "Agfacolor 40s",
+    "vietnameseName": "Agfacolor 40s",
+    "description": "Bộ màu RNI Films 3.0 Vintage: nền tối mờ lì (matte fade).",
+    "category": "retro",
+    "cssFilter": "contrast(0.95)",
+    "swatchColors": [
+      "#b9aa92",
+      "#856751"
+    ],
+    "grainMultiplier": 0.68,
+    "lightroomPreset": {
+      "contrast": -40,
+      "highlights": -45,
+      "shadows": 25,
+      "whites": -20,
+      "blacks": 10,
+      "fade": 23,
+      "vibrance": -15,
+      "saturation": -10,
+      "hsl": {
+        "red": {
+          "hue": 55,
+          "sat": -10,
+          "lum": -45
+        },
+        "orange": {
+          "hue": 10,
+          "sat": 15,
+          "lum": 5
+        },
+        "yellow": {
+          "hue": 0,
+          "sat": -30,
+          "lum": -15
+        },
+        "green": {
+          "hue": 30,
+          "sat": -60,
+          "lum": -40
+        },
+        "aqua": {
+          "hue": 10,
+          "sat": -5,
+          "lum": -15
+        },
+        "blue": {
+          "hue": -15,
+          "sat": -20,
+          "lum": -30
+        },
+        "purple": {
+          "hue": 0,
+          "sat": -30,
+          "lum": 0
+        },
+        "magenta": {
+          "hue": 0,
+          "sat": -40,
+          "lum": -35
+        }
       },
-      clarity: -16,
-      dehaze: -7,
-      sharpness: 18,
-      noiseReduction: 16,
-      vignette: 0,
-      grain: 0,
+      "clarity": -20,
+      "noiseReduction": 12,
+      "grain": 15,
+      "grainSize": 90
     },
+    "tags": [
+      "creative",
+      "popular"
+    ],
+    "popular": true,
+    "fadeOverlay": "rgba(32, 30, 34, 0.18)"
   },
   {
-    id: "shared_tone_xanh_ngoc",
-    name: "Tone xanh ngoc",
-    vietnameseName: "Tone Xanh Ngọc",
-    description: "Preset Tone Xanh Ngọc: sắc lá chuyển xanh ngọc dịu nhẹ, da sáng tự nhiên, vùng tối ấm áp và chất ảnh mờ sương mềm mại.",
-    category: "shared",
-    tags: ["popular", "cool", "creative"],
-    popular: true,
-    cssFilter: "hue-rotate(6deg) saturate(0.92)",
-    swatchColors: ["#2dd4bf", "#d6b49c"],
-    tintColor: "rgba(75, 195, 180, 0.10)",
-    tintBlend: "soft-light",
-    fadeOverlay: "rgba(215, 220, 218, 0.08)",
-    grainMultiplier: 0.25,
-    lightroomPreset: {
-      exposure: 0.25,
-      contrast: -9,
-      highlights: -96,
-      shadows: 76,
-      whites: -66,
-      blacks: 55,
-      fade: 18,
-      temperature: 8,
-      tint: 16,
-      vibrance: 16,
-      saturation: -24,
-      hsl: {
-        red: { hue: 18, sat: -19, lum: 24 },
-        orange: { hue: -6, sat: -17, lum: -2 },
-        yellow: { hue: -10, sat: -41, lum: -15 },
-        green: { hue: 39, sat: -82, lum: -7 },
-        aqua: { hue: 4, sat: -94, lum: -13 },
-        blue: { hue: -25, sat: -53, lum: 15 },
-        purple: { hue: 0, sat: -70, lum: 0 },
-        magenta: { hue: 20, sat: -8, lum: 1 },
+    "id": "rni-films-3-0-vintage-agfacolor-50s",
+    "name": "Agfacolor 50s",
+    "vietnameseName": "Agfacolor 50s",
+    "description": "Bộ màu RNI Films 3.0 Vintage: bảng màu dịu nhẹ.",
+    "category": "retro",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#b9aa92",
+      "#6c5342"
+    ],
+    "grainMultiplier": 0.68,
+    "lightroomPreset": {
+      "highlights": -45,
+      "shadows": 25,
+      "whites": -20,
+      "blacks": 50,
+      "vibrance": -20,
+      "saturation": -15,
+      "hsl": {
+        "red": {
+          "hue": 55,
+          "sat": -10,
+          "lum": -45
+        },
+        "orange": {
+          "hue": 10,
+          "sat": -10,
+          "lum": -5
+        },
+        "yellow": {
+          "hue": 0,
+          "sat": -40,
+          "lum": -15
+        },
+        "green": {
+          "hue": 30,
+          "sat": -75,
+          "lum": -40
+        },
+        "aqua": {
+          "hue": 10,
+          "sat": -30,
+          "lum": -15
+        },
+        "blue": {
+          "hue": -10,
+          "sat": -25,
+          "lum": -30
+        },
+        "purple": {
+          "hue": 0,
+          "sat": -30,
+          "lum": 0
+        },
+        "magenta": {
+          "hue": 0,
+          "sat": -60,
+          "lum": -35
+        }
       },
-      shadowHue: 13,
-      shadowSat: 23,
-      highlightHue: 230,
-      highlightSat: 10,
-      colorBalance: -44,
-      texture: -14,
-      clarity: -22,
-      dehaze: -6,
-      sharpness: 38,
-      noiseReduction: 12,
-      vignette: -6,
-      vignetteMidpoint: 50,
-      grain: 0,
-    },
+      "clarity": -20,
+      "noiseReduction": 12,
+      "grain": 15,
+      "grainSize": 80
+    }
   },
   {
-    id: "shared_tet_xua_hiep_hoang",
-    name: "Tet Xua - Hiep Hoang",
-    vietnameseName: "Tết Xưa · Hiệp Hoàng",
-    description: "Preset Tết Xưa (Hiệp Hoàng): tone phim hoài cổ phủ mờ sâu, hạt phim rõ nét, sắc xanh rêu trầm ấm đậm chất Tết xưa.",
-    category: "shared",
-    tags: ["popular", "retro", "warm"],
-    popular: true,
-    cssFilter: "sepia(0.14) saturate(0.95)",
-    swatchColors: ["#b45309", "#5c6b57"],
-    tintColor: "rgba(185, 165, 115, 0.12)",
-    tintBlend: "soft-light",
-    fadeOverlay: "rgba(218, 212, 198, 0.16)",
-    grainMultiplier: 0.7,
-    lightroomPreset: {
-      exposure: -0.38,
-      contrast: -9,
-      highlights: -81,
-      shadows: -10,
-      whites: -83,
-      blacks: 37,
-      fade: 56,
-      temperature: -18,
-      tint: -3,
-      vibrance: -11,
-      saturation: 13,
-      hsl: {
-        red: { hue: 5, sat: -34, lum: -30 },
-        orange: { hue: 0, sat: 9, lum: 2 },
-        yellow: { hue: -20, sat: -48, lum: -10 },
-        green: { hue: 51, sat: -47, lum: -26 },
-        aqua: { hue: -34, sat: -18, lum: -17 },
-        blue: { hue: -26, sat: -50, lum: -33 },
-        purple: { hue: 14, sat: -40, lum: -36 },
-        magenta: { hue: 32, sat: -36, lum: -20 },
+    "id": "rni-films-3-0-vintage-agfacolor-60s",
+    "name": "Agfacolor 60s",
+    "vietnameseName": "Agfacolor 60s",
+    "description": "Bộ màu RNI Films 3.0 Vintage: cân chỉnh ánh sáng và sắc độ cân bằng tự nhiên.",
+    "category": "retro",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#b9aa92",
+      "#6c5342"
+    ],
+    "grainMultiplier": 0.68,
+    "lightroomPreset": {
+      "highlights": -45,
+      "shadows": 25,
+      "whites": -20,
+      "blacks": 50,
+      "vibrance": -15,
+      "hsl": {
+        "red": {
+          "hue": 40,
+          "sat": -40,
+          "lum": -30
+        },
+        "orange": {
+          "hue": 10,
+          "sat": -30,
+          "lum": -25
+        },
+        "yellow": {
+          "hue": 0,
+          "sat": -15,
+          "lum": -40
+        },
+        "green": {
+          "hue": 10,
+          "sat": -55,
+          "lum": -10
+        },
+        "aqua": {
+          "hue": 0,
+          "sat": -50,
+          "lum": -20
+        },
+        "blue": {
+          "hue": 15,
+          "sat": -42,
+          "lum": -25
+        },
+        "purple": {
+          "hue": 0,
+          "sat": -40,
+          "lum": -15
+        },
+        "magenta": {
+          "hue": 0,
+          "sat": -40,
+          "lum": -40
+        }
       },
-      shadowHue: 67,
-      shadowSat: 8,
-      highlightHue: 149,
-      highlightSat: 7,
-      colorBalance: 24,
-      texture: -7,
-      clarity: 7,
-      dehaze: -6,
-      sharpness: 0,
-      noiseReduction: 15,
-      vignette: 0,
-      grain: 47,
-      grainSize: 40,
-    },
+      "clarity": -20,
+      "noiseReduction": 12,
+      "grain": 15,
+      "grainSize": 80
+    }
   },
   {
-    id: "shared_couple_hiep_hoang",
-    name: "Couple - Hiep Hoang",
-    vietnameseName: "Couple · Hiệp Hoàng",
-    description: "Preset Couple (Hiệp Hoàng): lãng mạn dịu nhẹ cho ảnh đôi, da mịn ấm áp và hậu cảnh xanh trầm tối giản.",
-    category: "shared",
-    tags: ["popular", "warm", "retro"],
-    popular: true,
-    cssFilter: "sepia(0.08) saturate(0.94)",
-    swatchColors: ["#e09f87", "#4a5d5e"],
-    tintColor: "rgba(225, 178, 155, 0.11)",
-    tintBlend: "soft-light",
-    fadeOverlay: "rgba(216, 212, 208, 0.12)",
-    grainMultiplier: 0.25,
-    lightroomPreset: {
-      exposure: 0.13,
-      contrast: -9,
-      highlights: -80,
-      shadows: 76,
-      whites: -66,
-      blacks: 55,
-      fade: 34,
-      temperature: 8,
-      tint: 10,
-      vibrance: 26,
-      saturation: -24,
-      hsl: {
-        red: { hue: 18, sat: -19, lum: 24 },
-        orange: { hue: -6, sat: -18, lum: -2 },
-        yellow: { hue: -10, sat: -16, lum: -27 },
-        green: { hue: 39, sat: -95, lum: -7 },
-        aqua: { hue: 4, sat: -94, lum: -13 },
-        blue: { hue: -25, sat: -53, lum: 15 },
-        purple: { hue: 0, sat: -70, lum: 0 },
-        magenta: { hue: 20, sat: -8, lum: 1 },
+    "id": "rni-films-3-0-vintage-kodachrome-1958",
+    "name": "Kodachrome 1958",
+    "vietnameseName": "Kodachrome 1958",
+    "description": "Bộ màu RNI Films 3.0 Vintage: nền tối mờ lì (matte fade), có hạt phim analog.",
+    "category": "retro",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#b9aa92",
+      "#6c5342"
+    ],
+    "grainMultiplier": 0.82,
+    "lightroomPreset": {
+      "highlights": -60,
+      "blacks": -30,
+      "fade": 14,
+      "vibrance": -10,
+      "hsl": {
+        "red": {
+          "hue": 40,
+          "sat": -20,
+          "lum": -30
+        },
+        "orange": {
+          "hue": 10,
+          "sat": -10,
+          "lum": -15
+        },
+        "yellow": {
+          "hue": 0,
+          "sat": -15,
+          "lum": -40
+        },
+        "green": {
+          "hue": 10,
+          "sat": -55,
+          "lum": -10
+        },
+        "aqua": {
+          "hue": 0,
+          "sat": -50,
+          "lum": -20
+        },
+        "blue": {
+          "hue": 15,
+          "sat": -15,
+          "lum": -25
+        },
+        "purple": {
+          "hue": 0,
+          "sat": -40,
+          "lum": -15
+        },
+        "magenta": {
+          "hue": 0,
+          "sat": -20,
+          "lum": -40
+        }
       },
-      shadowHue: 13,
-      shadowSat: 23,
-      highlightHue: 230,
-      highlightSat: 14,
-      colorBalance: -44,
-      texture: -10,
-      clarity: -22,
-      dehaze: -6,
-      sharpness: -12,
-      noiseReduction: 10,
-      vignette: -6,
-      vignetteMidpoint: 50,
-      grain: 0,
+      "vignette": -100,
+      "vignetteMidpoint": 18,
+      "grain": 25
     },
+    "vignette": true,
+    "vignetteStrength": 0.7
   },
   {
-    id: "shared_tone_xanh_hong",
-    name: "Tone xanh hong",
-    vietnameseName: "Tone Xanh Hồng",
-    description: "Preset Tone Xanh Hồng: trong trẻo với nền xanh bạc hà dịu mát kết hợp ánh hồng phấn nhẹ ở vùng sáng.",
-    category: "shared",
-    tags: ["popular", "cool", "warm"],
-    popular: true,
-    cssFilter: "hue-rotate(-4deg) saturate(1.04)",
-    swatchColors: ["#38bdf8", "#f472b6"],
-    tintColor: "rgba(245, 165, 175, 0.11)",
-    tintBlend: "soft-light",
-    fadeOverlay: "rgba(220, 216, 220, 0.08)",
-    grainMultiplier: 0.25,
-    lightroomPreset: {
-      exposure: 0.25,
-      contrast: -18,
-      highlights: -33,
-      shadows: 81,
-      whites: -57,
-      blacks: 15,
-      fade: 18,
-      temperature: 16,
-      tint: -28,
-      vibrance: 38,
-      saturation: 0,
-      hsl: {
-        red: { hue: 17, sat: -9, lum: 0 },
-        orange: { hue: -6, sat: -19, lum: 5 },
-        yellow: { hue: -41, sat: -35, lum: 5 },
-        green: { hue: -79, sat: -80, lum: 0 },
-        aqua: { hue: 53, sat: -65, lum: 0 },
-        blue: { hue: -12, sat: -61, lum: 0 },
-        purple: { hue: 10, sat: -35, lum: 0 },
-        magenta: { hue: 10, sat: -21, lum: 0 },
+    "id": "rni-films-3-0-vintage-kodachrome-40s",
+    "name": "Kodachrome 40s",
+    "vietnameseName": "Kodachrome 40s",
+    "description": "Bộ màu RNI Films 3.0 Vintage: nền tối mờ lì (matte fade), màu sắc rực rỡ, có hạt phim analog.",
+    "category": "retro",
+    "cssFilter": "contrast(0.96)",
+    "swatchColors": [
+      "#b9aa92",
+      "#856751"
+    ],
+    "grainMultiplier": 0.9,
+    "lightroomPreset": {
+      "highlights": -45,
+      "shadows": 40,
+      "whites": -25,
+      "fade": 22,
+      "vibrance": -45,
+      "saturation": 20,
+      "hsl": {
+        "red": {
+          "hue": 40,
+          "sat": -30,
+          "lum": 0
+        },
+        "orange": {
+          "hue": 25,
+          "sat": -20,
+          "lum": -10
+        },
+        "yellow": {
+          "hue": 20,
+          "sat": -25,
+          "lum": -35
+        },
+        "green": {
+          "hue": 10,
+          "sat": -90,
+          "lum": -45
+        },
+        "aqua": {
+          "hue": 0,
+          "sat": -50,
+          "lum": -20
+        },
+        "blue": {
+          "hue": 15,
+          "sat": -15,
+          "lum": -30
+        },
+        "purple": {
+          "hue": 0,
+          "sat": -25,
+          "lum": -15
+        },
+        "magenta": {
+          "hue": 0,
+          "sat": -21,
+          "lum": -40
+        }
       },
-      highlightHue: 28,
-      highlightSat: 17,
-      texture: -5,
-      clarity: 3,
-      dehaze: 10,
-      sharpness: -6,
-      noiseReduction: 14,
-      vignette: 0,
-      grain: 0,
+      "clarity": -10,
+      "vignette": -10,
+      "grain": 30
     },
+    "tags": [
+      "creative"
+    ],
+    "fadeOverlay": "rgba(32, 30, 34, 0.18)"
   },
   {
-    id: "shared_korean_summer_hiep_hoang",
-    name: "Korean Summer - Hiep Hoang",
-    vietnameseName: "Korean Summer · Hiệp Hoàng",
-    description: "Preset Korean Summer (Hiệp Hoàng): tone mùa hè Hàn Quốc dịu mát, phủ mờ nhẹ vùng tối, lá cây xanh thanh và da sáng tự nhiên.",
-    category: "shared",
-    tags: ["popular", "cool", "warm"],
-    popular: true,
-    cssFilter: "saturate(0.92)",
-    swatchColors: ["#60a5fa", "#fca5a5"],
-    tintColor: "rgba(180, 210, 235, 0.10)",
-    tintBlend: "soft-light",
-    fadeOverlay: "rgba(218, 220, 222, 0.14)",
-    grainMultiplier: 0.25,
-    lightroomPreset: {
-      exposure: 0.18,
-      contrast: -16,
-      highlights: -74,
-      shadows: 40,
-      whites: -33,
-      blacks: 22,
-      fade: 52,
-      temperature: -18,
-      tint: 0,
-      vibrance: 49,
-      saturation: -35,
-      hsl: {
-        red: { hue: 10, sat: 1, lum: 0 },
-        orange: { hue: 5, sat: 19, lum: 5 },
-        yellow: { hue: 0, sat: -30, lum: 0 },
-        green: { hue: 56, sat: -69, lum: 0 },
-        aqua: { hue: 10, sat: -17, lum: -12 },
-        blue: { hue: -5, sat: 5, lum: -40 },
-        purple: { hue: 20, sat: -35, lum: 0 },
-        magenta: { hue: 20, sat: -35, lum: 0 },
+    "id": "rni-films-3-0-vintage-kodachrome-50s",
+    "name": "Kodachrome 50s",
+    "vietnameseName": "Kodachrome 50s",
+    "description": "Bộ màu RNI Films 3.0 Vintage: nền tối mờ lì (matte fade), có hạt phim analog.",
+    "category": "retro",
+    "cssFilter": "contrast(0.96)",
+    "swatchColors": [
+      "#b9aa92",
+      "#856751"
+    ],
+    "grainMultiplier": 0.82,
+    "lightroomPreset": {
+      "contrast": 20,
+      "highlights": -50,
+      "shadows": 30,
+      "blacks": 12,
+      "fade": 22,
+      "vibrance": -50,
+      "hsl": {
+        "red": {
+          "hue": 30,
+          "sat": -7,
+          "lum": -25
+        },
+        "orange": {
+          "hue": 20,
+          "sat": 20,
+          "lum": 5
+        },
+        "yellow": {
+          "hue": 0,
+          "sat": -25,
+          "lum": -11
+        },
+        "green": {
+          "hue": 20,
+          "sat": -50,
+          "lum": -30
+        },
+        "aqua": {
+          "hue": -20,
+          "sat": -50,
+          "lum": -20
+        },
+        "blue": {
+          "hue": 20,
+          "sat": -30,
+          "lum": -20
+        },
+        "purple": {
+          "hue": 0,
+          "sat": -14,
+          "lum": -25
+        },
+        "magenta": {
+          "hue": 0,
+          "sat": 10,
+          "lum": -40
+        }
       },
-      texture: -14,
-      clarity: 2,
-      dehaze: 0,
-      sharpness: -4,
-      noiseReduction: 12,
-      vignette: 0,
-      grain: 0,
+      "noiseReduction": 12,
+      "vignette": -10,
+      "vignetteMidpoint": 90,
+      "grain": 25
     },
+    "tags": [
+      "creative"
+    ],
+    "fadeOverlay": "rgba(32, 30, 34, 0.18)"
   },
   {
-    id: "shared_anh_cuoi_trong_treo",
-    name: "Anh Cuoi Trong Treo - HiepHoang",
-    vietnameseName: "Ảnh Cưới Trong Trẻo · Hiệp Hoàng",
-    description: "Preset Ảnh Cưới Trong Trẻo (Hiệp Hoàng): sáng bừng tinh khôi, làm mịn dịu làn da, hậu cảnh xanh mát và viền tối nhẹ tập trung chủ thể.",
-    category: "shared",
-    tags: ["popular", "cool"],
-    popular: true,
-    cssFilter: "brightness(1.06) saturate(1.04)",
-    swatchColors: ["#f8fafc", "#93c5fd"],
-    tintColor: "rgba(225, 240, 255, 0.08)",
-    tintBlend: "soft-light",
-    fadeOverlay: "rgba(225, 225, 230, 0.06)",
-    grainMultiplier: 0.2,
-    lightroomPreset: {
-      exposure: 0.48,
-      contrast: 9,
-      highlights: -91,
-      shadows: 41,
-      whites: -15,
-      blacks: -10,
-      fade: 18,
-      temperature: -18,
-      tint: 10,
-      vibrance: 35,
-      saturation: 14,
-      hsl: {
-        red: { hue: 0, sat: -13, lum: 0 },
-        orange: { hue: -7, sat: -32, lum: -5 },
-        yellow: { hue: -5, sat: -38, lum: 0 },
-        green: { hue: 0, sat: -65, lum: 0 },
-        aqua: { hue: 0, sat: 0, lum: 0 },
-        blue: { hue: 0, sat: 0, lum: 0 },
-        purple: { hue: 0, sat: -73, lum: 0 },
-        magenta: { hue: 0, sat: -83, lum: 0 },
+    "id": "rni-films-3-0-vintage-kodachrome-60s",
+    "name": "Kodachrome 60s",
+    "vietnameseName": "Kodachrome 60s",
+    "description": "Bộ màu RNI Films 3.0 Vintage: nền tối mờ lì (matte fade), có hạt phim analog.",
+    "category": "retro",
+    "cssFilter": "contrast(0.92)",
+    "swatchColors": [
+      "#b9aa92",
+      "#856751"
+    ],
+    "grainMultiplier": 0.82,
+    "lightroomPreset": {
+      "highlights": -30,
+      "shadows": 40,
+      "whites": -20,
+      "blacks": -20,
+      "fade": 40,
+      "vibrance": -5,
+      "hsl": {
+        "red": {
+          "hue": 30,
+          "sat": -20,
+          "lum": -20
+        },
+        "orange": {
+          "hue": 10,
+          "sat": 15,
+          "lum": 0
+        },
+        "yellow": {
+          "hue": 0,
+          "sat": -60,
+          "lum": -20
+        },
+        "green": {
+          "hue": 15,
+          "sat": -25,
+          "lum": -40
+        },
+        "aqua": {
+          "hue": 0,
+          "sat": 0,
+          "lum": -20
+        },
+        "blue": {
+          "hue": 10,
+          "sat": -25,
+          "lum": -25
+        },
+        "purple": {
+          "hue": 0,
+          "sat": -35,
+          "lum": 0
+        },
+        "magenta": {
+          "hue": 0,
+          "sat": -30,
+          "lum": 0
+        }
       },
-      shadowHue: 66,
-      shadowSat: 22,
-      highlightHue: 245,
-      highlightSat: 6,
-      colorBalance: -24,
-      texture: -11,
-      clarity: -21,
-      sharpness: 15,
-      noiseReduction: 6,
-      vignette: -29,
-      vignetteMidpoint: 11,
-      grain: 0,
+      "clarity": -10,
+      "grain": 25
     },
+    "tags": [
+      "creative"
+    ],
+    "fadeOverlay": "rgba(32, 30, 34, 0.18)"
   },
   {
-    id: "shared_mai_vang_hiep_hoang",
-    name: "Mai Vang - Hiep Hoang",
-    vietnameseName: "Mai Vàng · Hiệp Hoàng",
-    description: "Preset Mai Vàng (Hiệp Hoàng): nổi bật sắc vàng rực rỡ và da cam ấm giữa nền lá trầm cổ điển, phân màu ánh tím nhẹ.",
-    category: "shared",
-    tags: ["popular", "warm", "retro"],
-    popular: true,
-    cssFilter: "sepia(0.08) saturate(0.98)",
-    swatchColors: ["#facc15", "#713f12"],
-    tintColor: "rgba(245, 200, 95, 0.10)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.25,
-    lightroomPreset: {
-      exposure: -0.13,
-      contrast: -11,
-      highlights: -86,
-      shadows: 43,
-      whites: -78,
-      blacks: 26,
-      fade: 8,
-      temperature: -4,
-      tint: 2,
-      vibrance: 26,
-      saturation: -19,
-      hsl: {
-        red: { hue: 15, sat: -10, lum: -30 },
-        orange: { hue: 5, sat: 12, lum: -20 },
-        yellow: { hue: -28, sat: 2, lum: -24 },
-        green: { hue: 15, sat: -50, lum: -30 },
-        aqua: { hue: 15, sat: -31, lum: -2 },
-        blue: { hue: -7, sat: -46, lum: -26 },
-        purple: { hue: 15, sat: -5, lum: -25 },
-        magenta: { hue: 29, sat: -25, lum: -23 },
+    "id": "rni-films-3-0-vintage-kodachrome-64",
+    "name": "Kodachrome 64",
+    "vietnameseName": "Kodachrome 64",
+    "description": "Bộ màu RNI Films 3.0 Vintage: nền tối mờ lì (matte fade), có hạt phim analog.",
+    "category": "retro",
+    "cssFilter": "contrast(1.06)",
+    "swatchColors": [
+      "#b9aa92",
+      "#6c5342"
+    ],
+    "grainMultiplier": 0.82,
+    "lightroomPreset": {
+      "contrast": 20,
+      "highlights": -60,
+      "shadows": 43,
+      "blacks": -30,
+      "fade": 14,
+      "vibrance": -10,
+      "hsl": {
+        "red": {
+          "hue": 40,
+          "sat": 6,
+          "lum": -30
+        },
+        "orange": {
+          "hue": 10,
+          "sat": 55,
+          "lum": -15
+        },
+        "yellow": {
+          "hue": 0,
+          "sat": 16,
+          "lum": -40
+        },
+        "green": {
+          "hue": 10,
+          "sat": -55,
+          "lum": -10
+        },
+        "aqua": {
+          "hue": 0,
+          "sat": -50,
+          "lum": -20
+        },
+        "blue": {
+          "hue": -18,
+          "sat": -15,
+          "lum": -46
+        },
+        "purple": {
+          "hue": 0,
+          "sat": -40,
+          "lum": -15
+        },
+        "magenta": {
+          "hue": 0,
+          "sat": -20,
+          "lum": -40
+        }
       },
-      shadowHue: 278,
-      shadowSat: 8,
-      highlightHue: 262,
-      highlightSat: 8,
-      colorBalance: 0,
-      texture: 5,
-      clarity: -1,
-      sharpness: -14,
-      noiseReduction: 20,
-      vignette: 0,
-      grain: 0,
-    },
+      "clarity": 10,
+      "noiseReduction": 12,
+      "grain": 25
+    }
   },
   {
-    id: "shared_yellow_tone_hiep_hoang",
-    name: "Yellow Tone - Hiep Hoang",
-    vietnameseName: "Yellow Tone · Hiệp Hoàng",
-    description: "Preset Yellow Tone (Hiệp Hoàng): sắc vàng trầm ấm sang trọng, khử bớt xanh tím hậu cảnh và tối 4 góc nổi bật chủ thể.",
-    category: "shared",
-    tags: ["popular", "warm", "retro"],
-    popular: true,
-    cssFilter: "sepia(0.14) saturate(0.9)",
-    swatchColors: ["#eab308", "#78350f"],
-    tintColor: "rgba(235, 195, 90, 0.12)",
-    tintBlend: "soft-light",
-    fadeOverlay: "rgba(220, 212, 195, 0.09)",
-    vignette: true,
-    vignetteStrength: 0.28,
-    grainMultiplier: 0.25,
-    lightroomPreset: {
-      exposure: -0.18,
-      contrast: -4,
-      highlights: -93,
-      shadows: 24,
-      whites: -33,
-      blacks: 73,
-      fade: 26,
-      temperature: 12,
-      tint: 2,
-      vibrance: 30,
-      saturation: -22,
-      hsl: {
-        red: { hue: -5, sat: -30, lum: -40 },
-        orange: { hue: -4, sat: 7, lum: -10 },
-        yellow: { hue: -3, sat: -23, lum: -20 },
-        green: { hue: 72, sat: -95, lum: -50 },
-        aqua: { hue: 0, sat: -80, lum: 0 },
-        blue: { hue: -5, sat: -68, lum: -15 },
-        purple: { hue: 0, sat: -100, lum: 0 },
-        magenta: { hue: 0, sat: -100, lum: 0 },
+    "id": "vintage-classic-n-u-vintage-nh",
+    "name": "NÂU VINTAGE NHẸ_",
+    "vietnameseName": "NÂU VINTAGE NHẸ_",
+    "description": "Bộ màu Vintage Classic: nền tối mờ lì (matte fade), bảng màu dịu nhẹ, phân màu sáng/tối đặc trưng.",
+    "category": "retro",
+    "cssFilter": "contrast(0.91)",
+    "swatchColors": [
+      "#c5d17b",
+      "#3445a2"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "highlights": -9,
+      "blacks": -11,
+      "fade": 43,
+      "saturation": -27,
+      "hsl": {
+        "orange": {
+          "hue": 0,
+          "sat": -3,
+          "lum": -1
+        },
+        "yellow": {
+          "hue": 0,
+          "sat": 1,
+          "lum": -3
+        },
+        "aqua": {
+          "hue": 0,
+          "sat": 0,
+          "lum": 3
+        },
+        "blue": {
+          "hue": -9,
+          "sat": 0,
+          "lum": 0
+        }
       },
-      shadowHue: 50,
-      shadowSat: 15,
-      highlightHue: 240,
-      highlightSat: 0,
-      colorBalance: 0,
-      texture: -11,
-      clarity: -7,
-      sharpness: 6,
-      noiseReduction: 15,
-      vignette: -31,
-      vignetteMidpoint: 50,
-      grain: 0,
+      "shadowHue": 231,
+      "shadowSat": 32,
+      "highlightHue": 68,
+      "highlightSat": 33,
+      "colorBalance": 46
     },
+    "tags": [
+      "warm",
+      "creative"
+    ],
+    "fadeOverlay": "rgba(32, 30, 34, 0.18)",
+    "tintColor": "rgba(205, 219, 112, 0.10)",
+    "tintBlend": "soft-light"
   },
   {
-    id: "shared_ao_dai_co_ba_hiep_hoang",
-    name: "Ao Dai Co Ba - Hiep Hoang",
-    vietnameseName: "Áo Dài Cô Ba · Hiệp Hoàng",
-    description: "Preset Áo Dài Cô Ba (Hiệp Hoàng): phong cách Sài Gòn xưa rực ấm vừa phải, da trắng hồng rạng rỡ, phân màu tối xanh sáng vàng và hạt phim cổ.",
-    category: "shared",
-    tags: ["popular", "retro", "warm"],
-    popular: true,
-    cssFilter: "sepia(0.12) contrast(1.04) saturate(1.06)",
-    swatchColors: ["#f59e0b", "#0f766e"],
-    tintColor: "rgba(240, 185, 120, 0.11)",
-    tintBlend: "soft-light",
-    fadeOverlay: "rgba(218, 212, 200, 0.09)",
-    grainMultiplier: 0.55,
-    lightroomPreset: {
-      exposure: -0.06,
-      contrast: 12,
-      highlights: -83,
-      shadows: 47,
-      whites: -3,
-      blacks: -23,
-      fade: 26,
-      temperature: 10,
-      tint: 6,
-      vibrance: 26,
-      saturation: 17,
-      hsl: {
-        red: { hue: 10, sat: -6, lum: 20 },
-        orange: { hue: 15, sat: -9, lum: 34 },
-        yellow: { hue: -14, sat: -75, lum: 7 },
-        green: { hue: 7, sat: -56, lum: -10 },
-        aqua: { hue: -9, sat: -20, lum: 15 },
-        blue: { hue: -6, sat: -60, lum: 9 },
-        purple: { hue: 0, sat: -43, lum: -40 },
-        magenta: { hue: -10, sat: -58, lum: 0 },
+    "id": "vintage-classic-vintage-love-no-11",
+    "name": "Vintage love No.11",
+    "vietnameseName": "Vintage love No.11",
+    "description": "Bộ màu Vintage Classic: nền tối mờ lì (matte fade), bảng màu dịu nhẹ, phân màu sáng/tối đặc trưng, có hạt phim analog.",
+    "category": "retro",
+    "cssFilter": "contrast(0.94)",
+    "swatchColors": [
+      "#e6d565",
+      "#223fb4"
+    ],
+    "grainMultiplier": 0.77,
+    "lightroomPreset": {
+      "contrast": 17,
+      "highlights": -13,
+      "shadows": 12,
+      "fade": 28,
+      "vibrance": -8,
+      "saturation": -49,
+      "hsl": {
+        "red": {
+          "hue": -39,
+          "sat": 4,
+          "lum": 23
+        },
+        "orange": {
+          "hue": -18,
+          "sat": 16,
+          "lum": 25
+        },
+        "yellow": {
+          "hue": 0,
+          "sat": 23,
+          "lum": 0
+        },
+        "green": {
+          "hue": -5,
+          "sat": 35,
+          "lum": 2
+        },
+        "aqua": {
+          "hue": -7,
+          "sat": 23,
+          "lum": 0
+        },
+        "blue": {
+          "hue": 2,
+          "sat": 16,
+          "lum": 21
+        },
+        "purple": {
+          "hue": 23,
+          "sat": 0,
+          "lum": 0
+        },
+        "magenta": {
+          "hue": 18,
+          "sat": 0,
+          "lum": 0
+        }
       },
-      shadowHue: 195,
-      shadowSat: 13,
-      highlightHue: 36,
-      highlightSat: 10,
-      colorBalance: -100,
-      texture: -8,
-      clarity: -5,
-      dehaze: -8,
-      sharpness: -18,
-      noiseReduction: 14,
-      vignette: 0,
-      grain: 34,
-      grainSize: 25,
+      "shadowHue": 228,
+      "shadowSat": 78,
+      "highlightHue": 52,
+      "highlightSat": 76,
+      "colorBalance": 63,
+      "clarity": 35,
+      "sharpness": 14,
+      "noiseReduction": 25,
+      "vignette": -38,
+      "vignetteMidpoint": 54,
+      "grain": 21,
+      "grainSize": 36
     },
+    "tags": [
+      "warm",
+      "creative"
+    ],
+    "vignette": true,
+    "vignetteStrength": 0.38,
+    "fadeOverlay": "rgba(32, 30, 34, 0.18)",
+    "tintColor": "rgba(112, 133, 219, 0.10)",
+    "tintBlend": "soft-light"
   },
   {
-    id: "shared_luxury_wedding_hiep_hoang",
-    name: "Luxury Wedding - Hiep Hoang",
-    vietnameseName: "Luxury Wedding · Hiệp Hoàng",
-    description: "Preset Luxury Wedding (Hiệp Hoàng): sang trọng kiểu tạp chí cưới châu Âu với da mịn ấm, điểm trắng êm mắt và phân màu hổ phách - xanh lam.",
-    category: "shared",
-    tags: ["popular", "warm", "creative"],
-    popular: true,
-    cssFilter: "sepia(0.08) saturate(0.95)",
-    swatchColors: ["#d97706", "#3b82f6"],
-    tintColor: "rgba(220, 185, 130, 0.11)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.2,
-    lightroomPreset: {
-      exposure: -0.35,
-      contrast: -14,
-      highlights: -100,
-      shadows: 32,
-      whites: -100,
-      blacks: 26,
-      fade: 0,
-      temperature: 0,
-      tint: 0,
-      vibrance: 19,
-      saturation: -11,
-      hsl: {
-        red: { hue: 8, sat: -2, lum: -20 },
-        orange: { hue: 12, sat: -2, lum: 13 },
-        yellow: { hue: 10, sat: -23, lum: 0 },
-        green: { hue: 10, sat: 2, lum: 39 },
-        aqua: { hue: 13, sat: -10, lum: -32 },
-        blue: { hue: -4, sat: -60, lum: -82 },
-        purple: { hue: 35, sat: -71, lum: 0 },
-        magenta: { hue: 25, sat: -67, lum: 0 },
+    "id": "vintage-lightroom-classic-tri-x",
+    "name": "Classic Tri-X",
+    "vietnameseName": "Classic Tri-X",
+    "description": "Bộ màu Vintage Lightroom: ảnh đen trắng tương phản phim.",
+    "category": "bw",
+    "cssFilter": "grayscale(1) contrast(1.06)",
+    "swatchColors": [
+      "#e2e2df",
+      "#242426"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "exposure": 0.33,
+      "contrast": 60,
+      "highlights": -12,
+      "shadows": 3,
+      "saturation": -100,
+      "clarity": -25,
+      "noiseReduction": 24
+    },
+    "tags": [
+      "retro"
+    ]
+  },
+  {
+    "id": "vintage-lightroom-soft-parchment",
+    "name": "Soft Parchment",
+    "vietnameseName": "Soft Parchment",
+    "description": "Bộ màu Vintage Lightroom: phân màu sáng/tối đặc trưng.",
+    "category": "retro",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#d5d29a",
+      "#6c5342"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "contrast": 4,
+      "hsl": {
+        "red": {
+          "hue": 0,
+          "sat": 0,
+          "lum": 10
+        },
+        "orange": {
+          "hue": 0,
+          "sat": 0,
+          "lum": 15
+        },
+        "green": {
+          "hue": 0,
+          "sat": 23,
+          "lum": -10
+        },
+        "aqua": {
+          "hue": 0,
+          "sat": 29,
+          "lum": -23
+        },
+        "blue": {
+          "hue": 0,
+          "sat": 56,
+          "lum": -21
+        }
       },
-      shadowHue: 45,
-      shadowSat: 32,
-      highlightHue: 211,
-      highlightSat: 27,
-      colorBalance: 25,
-      texture: -18,
-      clarity: -4,
-      dehaze: 5,
-      sharpness: 0,
-      noiseReduction: 16,
-      vignette: 0,
-      grain: 0,
-    },
-  },
-  {
-    id: "shared_clean_bright",
-    name: "Clean Bright Korea",
-    vietnameseName: "Nắng Sáng Trong Veo",
-    description: "Preset Lightroom chia sẻ nhiều nhất cho ảnh cafe & chân dung: sáng bừng trong trẻo, da hồng mịn tự nhiên.",
-    category: "shared",
-    tags: ["popular", "warm"],
-    popular: true,
-    cssFilter: "none",
-    swatchColors: ["#fef3e2", "#f5c2b8"],
-    tintColor: "rgba(255, 238, 228, 0.1)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.3,
-    lightroomPreset: {
-      exposure: 0.3,
-      contrast: -10,
-      highlights: -26,
-      shadows: 34,
-      whites: 16,
-      blacks: 12,
-      temperature: 8,
-      tint: 8,
-      vibrance: 12,
-      saturation: -6,
-      sharpness: -14,
-      clarity: -10,
-      dehaze: -6,
-      grain: 6,
-    },
-  },
-  {
-    id: "shared_ash_gray",
-    name: "Moody Ash Gray",
-    vietnameseName: "Xám Khói Hàn Quốc",
-    description: "Tone xám khói tối giản cực hot trên mạng xã hội: giảm rực màu nóng, giữ chất ảnh lạnh sang hiện đại.",
-    category: "shared",
-    tags: ["popular", "cool"],
-    popular: true,
-    cssFilter: "none",
-    swatchColors: ["#94a3b8", "#334155"],
-    tintColor: "rgba(130, 145, 165, 0.1)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.4,
-    lightroomPreset: {
-      exposure: -0.05,
-      contrast: 12,
-      highlights: -22,
-      shadows: 14,
-      whites: -12,
-      blacks: 22,
-      temperature: -18,
-      tint: -4,
-      vibrance: -16,
-      saturation: -32,
-      sharpness: 10,
-      clarity: 14,
-      dehaze: 8,
-      vignette: -18,
-      grain: 14,
-    },
-  },
-  {
-    id: "shared_dalat_mist",
-    name: "Dalat Morning Mist",
-    vietnameseName: "Đà Lạt Mờ Sương",
-    description: "Công thức chỉnh màu Đà Lạt nổi tiếng cộng đồng: xanh thông trầm dịu, sương mờ nhẹ và hơi ấm nắng sớm.",
-    category: "shared",
-    tags: ["popular", "cool", "retro"],
-    popular: true,
-    cssFilter: "hue-rotate(6deg)",
-    swatchColors: ["#5f7d6e", "#d6cfc0"],
-    tintColor: "rgba(105, 148, 132, 0.14)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.45,
-    lightroomPreset: {
-      exposure: 0.05,
-      contrast: -8,
-      highlights: -24,
-      shadows: 24,
-      whites: -10,
-      blacks: 26,
-      temperature: -12,
-      tint: -10,
-      vibrance: -10,
-      saturation: -14,
-      sharpness: 4,
-      clarity: -8,
-      dehaze: -22,
-      vignette: -16,
-      grain: 18,
-    },
-  },
-  {
-    id: "shared_creamy_skin",
-    name: "Creamy Milk Skin",
-    vietnameseName: "Sữa Kem Mịn Da",
-    description: "Preset beauty & selfie được lưu nhiều nhất: làm mịn nhẹ làn da, nâng sáng vùng tối và giảm sắc vàng gắt.",
-    category: "shared",
-    tags: ["popular", "warm"],
-    popular: true,
-    cssFilter: "none",
-    swatchColors: ["#fde6dc", "#e8b4a8"],
-    tintColor: "rgba(255, 224, 218, 0.14)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.25,
-    lightroomPreset: {
-      exposure: 0.25,
-      contrast: -12,
-      highlights: -20,
-      shadows: 36,
-      whites: 12,
-      blacks: 14,
-      temperature: 6,
-      tint: 10,
-      vibrance: 10,
-      saturation: -8,
-      sharpness: -24,
-      clarity: -18,
-      dehaze: -8,
-      vignette: 12,
-    },
-  },
-  {
-    id: "shared_mocha_editorial",
-    name: "Mocha Editorial",
-    vietnameseName: "Nâu Tây Sang Trọng",
-    description: "Tone nâu tây tạp chí thời trang & quán cafe: trầm ấm, có chiều sâu, giữ sắc da tự nhiên sang trọng.",
-    category: "shared",
-    tags: ["popular", "warm", "retro"],
-    popular: true,
-    cssFilter: "sepia(0.16)",
-    swatchColors: ["#8b5e3c", "#d6bea6"],
-    tintColor: "rgba(168, 120, 82, 0.12)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.4,
-    lightroomPreset: {
-      exposure: -0.05,
-      contrast: 14,
-      highlights: -28,
-      shadows: 18,
-      whites: -14,
-      blacks: 20,
-      temperature: 20,
-      tint: 6,
-      vibrance: -8,
-      saturation: -20,
-      sharpness: 12,
-      clarity: 10,
-      dehaze: 6,
-      vignette: -22,
-      grain: 15,
-    },
-  },
-  {
-    id: "shared_burnt_sunset",
-    name: "Teal & Burnt Orange",
-    vietnameseName: "Cam Cháy Hoàng Hôn",
-    description: "Preset du lịch & biển chiều được chia sẻ rộng rãi với sắc cam cháy rực ấm đối lập vùng tối xanh lam.",
-    category: "shared",
-    tags: ["popular", "creative"],
-    popular: true,
-    cssFilter: "hue-rotate(-8deg)",
-    swatchColors: ["#d95d24", "#1b6b7a"],
-    tintColor: "rgba(28, 125, 145, 0.12)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.4,
-    lightroomPreset: {
-      exposure: 0.05,
-      contrast: 22,
-      highlights: -26,
-      shadows: 24,
-      whites: 10,
-      blacks: -8,
-      temperature: 22,
-      tint: 8,
-      vibrance: 26,
-      saturation: 12,
-      sharpness: 14,
-      clarity: 16,
-      dehaze: 14,
-      vignette: -26,
-      grain: 10,
-    },
-  },
-  {
-    id: "shared_dark_forest",
-    name: "Dark Forest Moody",
-    vietnameseName: "Rừng Xanh Trầm Lắng",
-    description: "Preset phong cảnh & OOTD tone xanh rêu tối huyền bí, nổi bật chủ thể giữa nền lá cây trầm.",
-    category: "shared",
-    tags: ["cool", "creative"],
-    cssFilter: "hue-rotate(10deg)",
-    swatchColors: ["#254436", "#8c9e8d"],
-    tintColor: "rgba(42, 92, 68, 0.14)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.45,
-    lightroomPreset: {
-      exposure: -0.25,
-      contrast: 20,
-      highlights: -32,
-      shadows: 12,
-      whites: -18,
-      blacks: 16,
-      temperature: -14,
-      tint: -12,
-      vibrance: -12,
-      saturation: -22,
-      sharpness: 14,
-      clarity: 18,
-      dehaze: 12,
-      vignette: -34,
-      grain: 18,
-    },
-  },
-  {
-    id: "shared_euro_matte",
-    name: "Euro Film Matte",
-    vietnameseName: "Châu Âu Cổ Điển",
-    description: "Tone ảnh đường phố Paris/Milan được yêu thích: bóng đen mờ nhẹ, sắc vàng kem cổ kính và tương phản tinh tế.",
-    category: "shared",
-    tags: ["retro", "warm"],
-    cssFilter: "sepia(0.14)",
-    swatchColors: ["#c4a882", "#3b3530"],
-    tintColor: "rgba(210, 185, 145, 0.12)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.5,
-    lightroomPreset: {
-      exposure: 0.05,
-      contrast: 10,
-      highlights: -24,
-      shadows: 20,
-      whites: -10,
-      blacks: 28,
-      temperature: 12,
-      tint: 4,
-      vibrance: -10,
-      saturation: -16,
-      sharpness: 8,
-      clarity: 6,
-      vignette: -22,
-      grain: 24,
-    },
-  },
-  {
-    id: "shared_santorini_blue",
-    name: "Santorini Summer Breeze",
-    vietnameseName: "Biển Xanh Santorini",
-    description: "Bộ lọc mùa hè nổi tiếng cho ảnh du lịch biển & trời xanh: màu trắng tinh khôi, xanh dương mát rượi.",
-    category: "shared",
-    tags: ["popular", "cool"],
-    popular: true,
-    cssFilter: "hue-rotate(4deg)",
-    swatchColors: ["#0ea5e9", "#f8fafc"],
-    tintColor: "rgba(120, 200, 245, 0.1)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.3,
-    lightroomPreset: {
-      exposure: 0.2,
-      contrast: 12,
-      highlights: -20,
-      shadows: 26,
-      whites: 20,
-      blacks: -6,
-      temperature: -18,
-      tint: -2,
-      vibrance: 24,
-      saturation: 8,
-      sharpness: 14,
-      clarity: 10,
-      dehaze: 12,
-      grain: 4,
-    },
-  },
-  {
-    id: "shared_dark_luxury",
-    name: "Dark Luxury Contrast",
-    vietnameseName: "Tối Sang Chảnh",
-    description: "Preset chụp đêm, studio & thời trang cá tính: tương phản sắc cạnh, điểm đen sâu và khử sương nét căng.",
-    category: "shared",
-    tags: ["creative"],
-    cssFilter: "none",
-    swatchColors: ["#a1886f", "#12100e"],
-    grainMultiplier: 0.4,
-    lightroomPreset: {
-      exposure: -0.2,
-      contrast: 28,
-      highlights: -26,
-      shadows: -12,
-      whites: 12,
-      blacks: -24,
-      temperature: 6,
-      tint: 4,
-      vibrance: -8,
-      saturation: -18,
-      sharpness: 22,
-      clarity: 26,
-      dehaze: 18,
-      vignette: -38,
-      grain: 12,
-    },
-  },
-  {
-    id: "shared_sakura_air",
-    name: "Sakura Pink Air",
-    vietnameseName: "Hoa Anh Đào Nhật Bản",
-    description: "Tone ảnh Nhật Bản nhẹ nhàng phủ sắc hồng phấn dịu mắt, giảm tương phản và nâng sáng vùng tối mượt mà.",
-    category: "shared",
-    tags: ["popular", "warm"],
-    popular: true,
-    cssFilter: "none",
-    swatchColors: ["#fbcfe8", "#e0f2fe"],
-    tintColor: "rgba(255, 204, 224, 0.14)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.35,
-    lightroomPreset: {
-      exposure: 0.25,
-      contrast: -12,
-      highlights: -22,
-      shadows: 30,
-      whites: 14,
-      blacks: 16,
-      temperature: -4,
-      tint: 20,
-      vibrance: 14,
-      saturation: -6,
-      sharpness: -8,
-      clarity: -12,
-      dehaze: -10,
-      vignette: 10,
-      grain: 10,
-    },
-  },
-  {
-    id: "shared_autumn_honey",
-    name: "Autumn Honey Gold",
-    vietnameseName: "Nắng Vàng Mùa Thu",
-    description: "Công thức màu thu vàng mật ong ấm áp, rất hợp chụp ngoại cảnh lá vàng, dã ngoại và ánh chiều.",
-    category: "shared",
-    tags: ["warm", "retro"],
-    cssFilter: "sepia(0.14)",
-    swatchColors: ["#eab308", "#9a3412"],
-    tintColor: "rgba(255, 188, 92, 0.12)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.45,
-    lightroomPreset: {
-      exposure: 0.1,
-      contrast: 12,
-      highlights: -22,
-      shadows: 20,
-      whites: 6,
-      blacks: 14,
-      temperature: 32,
-      tint: 8,
-      vibrance: 18,
-      saturation: 6,
-      sharpness: 8,
-      clarity: 4,
-      vignette: -18,
-      grain: 16,
-    },
-  },
-  {
-    id: "shared_ricoh_positive",
-    name: "Ricoh GR Positive Film",
-    vietnameseName: "Ricoh GR Positive Film",
-    description: "Giả lập màu Positive Film trứ danh của máy ảnh đường phố Ricoh GR: tương phản đanh, màu đậm nét cổ điển.",
-    category: "shared",
-    tags: ["popular", "retro"],
-    popular: true,
-    cssFilter: "none",
-    swatchColors: ["#2d5a7b", "#c95b3c"],
-    tintColor: "rgba(60, 95, 120, 0.08)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.5,
-    lightroomPreset: {
-      exposure: -0.05,
-      contrast: 28,
-      highlights: -14,
-      shadows: -10,
-      whites: 10,
-      blacks: -12,
-      temperature: 4,
-      tint: -4,
-      vibrance: 16,
-      saturation: 10,
-      sharpness: 20,
-      clarity: 22,
-      dehaze: 14,
-      vignette: -32,
-      grain: 22,
-    },
-  },
-  {
-    id: "shared_reggies_portra",
-    name: "Reggie's Portra Recipe",
-    vietnameseName: "Fuji Reggie's Portra",
-    description: "Công thức giả lập Fujifilm nổi tiếng nhất toàn cầu: cân bằng mọi ánh sáng, tông da ấm và màu sắc tự nhiên.",
-    category: "shared",
-    tags: ["popular", "fuji", "retro"],
-    popular: true,
-    cssFilter: "sepia(0.08)",
-    swatchColors: ["#d4a373", "#6b8e78"],
-    tintColor: "rgba(235, 198, 150, 0.1)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.45,
-    lightroomPreset: {
-      exposure: 0.1,
-      contrast: 10,
-      highlights: -20,
-      shadows: 18,
-      whites: 4,
-      blacks: 12,
-      temperature: 14,
-      tint: -4,
-      vibrance: 10,
-      saturation: -4,
-      sharpness: 8,
-      clarity: 4,
-      vignette: -12,
-      grain: 20,
-    },
-  },
-
-  // --- FUJIFILM POPULAR PRESETS ---
-  {
-    id: "classicchrome",
-    name: "Fuji Classic Chrome",
-    vietnameseName: "Fuji Classic Chrome",
-    description: "Giả lập phim được yêu thích nhất của Fujifilm: màu trầm thanh lịch, tương phản sâu, chất ảnh phóng sự tạp chí.",
-    category: "fuji",
-    tags: ["popular", "retro"],
-    popular: true,
-    cssFilter: "sepia(0.08)",
-    swatchColors: ["#6f8a8e", "#b59d7e"],
-    tintColor: "rgba(95, 132, 138, 0.12)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.45,
-    lightroomPreset: {
-      exposure: -0.05,
-      contrast: 18,
-      highlights: -16,
-      shadows: 10,
-      whites: -6,
-      blacks: 20,
-      temperature: -6,
-      tint: -4,
-      vibrance: -10,
-      saturation: -24,
-      sharpness: 10,
-      clarity: 12,
-      grain: 20,
-    },
-  },
-  {
-    id: "classicneg",
-    name: "Fuji Classic Neg",
-    vietnameseName: "Fuji Classic Neg",
-    description: "Tông xanh rêu lạnh ở vùng tối, vùng sáng ấm hồng và độ tương phản gắt đặc trưng ảnh đường phố Fuji.",
-    category: "fuji",
-    tags: ["popular", "retro"],
-    popular: true,
-    cssFilter: "hue-rotate(4deg) sepia(0.06)",
-    swatchColors: ["#3d6e62", "#d98c6c"],
-    tintColor: "rgba(62, 128, 108, 0.16)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.5,
-    lightroomPreset: {
-      exposure: -0.05,
-      contrast: 24,
-      highlights: -14,
-      shadows: 8,
-      whites: 6,
-      blacks: 16,
-      temperature: 6,
-      tint: -10,
-      vibrance: 6,
-      saturation: -10,
-      sharpness: 12,
-      clarity: 14,
-      vignette: -26,
-      grain: 24,
-    },
-  },
-  {
-    id: "nostalgicneg",
-    name: "Fuji Nostalgic Neg",
-    vietnameseName: "Fuji Nostalgic Neg",
-    description: "Sắc hổ phách ấm ở vùng sáng kết hợp vùng tối dịu êm theo phong cách New Color thập niên 1970.",
-    category: "fuji",
-    tags: ["popular", "warm", "retro"],
-    popular: true,
-    cssFilter: "sepia(0.18) hue-rotate(-5deg)",
-    swatchColors: ["#d98f4e", "#6b4735"],
-    tintColor: "rgba(235, 165, 90, 0.14)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.45,
-    lightroomPreset: {
-      exposure: 0.05,
-      contrast: 10,
-      highlights: -20,
-      shadows: 22,
-      whites: -8,
-      blacks: 18,
-      temperature: 22,
-      tint: 4,
-      vibrance: 14,
-      saturation: 8,
-      sharpness: 6,
-      clarity: -4,
-      grain: 20,
-    },
-  },
-  {
-    id: "fuji400h",
-    name: "Fuji Pro 400H",
-    vietnameseName: "Fuji Pro 400H",
-    description: "Tông Nhật Bản trong trẻo, vùng tối ánh xanh bạc hà nhẹ, màu sắc thanh thoát.",
-    category: "fuji",
-    tags: ["popular", "cool"],
-    popular: true,
-    cssFilter: "hue-rotate(8deg)",
-    swatchColors: ["#9ed4c4", "#f0e5cf"],
-    tintColor: "rgba(130, 215, 195, 0.14)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.4,
-    lightroomPreset: {
-      exposure: 0.2,
-      contrast: -8,
-      highlights: -18,
-      shadows: 26,
-      whites: 10,
-      blacks: 12,
-      temperature: -8,
-      tint: -10,
-      vibrance: 12,
-      saturation: 4,
-      sharpness: 4,
-      clarity: -8,
-      grain: 16,
-    },
-  },
-  {
-    id: "eternacinema",
-    name: "Fuji Eterna Cinema",
-    vietnameseName: "Fuji Eterna Điện Ảnh",
-    description: "Phim điện ảnh Fujifilm với độ tương phản dịu nhẹ, sắc màu tự nhiên và chuyển sắc mượt mà.",
-    category: "fuji",
-    tags: ["cool"],
-    cssFilter: "hue-rotate(4deg)",
-    swatchColors: ["#688794", "#c5cbcd"],
-    tintColor: "rgba(105, 145, 160, 0.12)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.4,
-    lightroomPreset: {
-      exposure: 0.05,
-      contrast: -14,
-      highlights: -26,
-      shadows: 28,
-      whites: -12,
-      blacks: 26,
-      temperature: -10,
-      tint: -4,
-      vibrance: -12,
-      saturation: -20,
-      sharpness: -4,
-      clarity: -10,
-      dehaze: -10,
-      grain: 14,
-    },
-  },
-  {
-    id: "velvia50",
-    name: "Fuji Velvia 50",
-    vietnameseName: "Fuji Velvia 50 Rực Rỡ",
-    description: "Phim slide nổi tiếng với màu sắc đậm đà, xanh thẳm và độ tương phản ấn tượng.",
-    category: "fuji",
-    tags: ["creative"],
-    cssFilter: "hue-rotate(-4deg)",
-    swatchColors: ["#1d6fa5", "#e04f5f"],
-    grainMultiplier: 0.35,
-    lightroomPreset: {
-      exposure: -0.05,
-      contrast: 26,
-      highlights: -12,
-      shadows: -8,
-      whites: 12,
-      blacks: -16,
-      temperature: 4,
-      tint: 6,
-      vibrance: 34,
-      saturation: 28,
-      sharpness: 18,
-      clarity: 16,
-      dehaze: 12,
-      vignette: -28,
-      grain: 10,
-    },
-  },
-  {
-    id: "superia400",
-    name: "Fuji Superia 400",
-    vietnameseName: "Fuji Superia 400",
-    description: "Cuộn phim quốc dân Fujicolor mang sắc xanh lục dịu đặc trưng ở vùng tối và nét đời thường hoài cổ.",
-    category: "fuji",
-    tags: ["retro", "popular"],
-    popular: true,
-    cssFilter: "hue-rotate(10deg)",
-    swatchColors: ["#4d8c6a", "#e6b873"],
-    tintColor: "rgba(92, 175, 128, 0.14)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.5,
-    lightroomPreset: {
-      exposure: 0.05,
-      contrast: 12,
-      highlights: -14,
-      shadows: 14,
-      blacks: 18,
-      temperature: 4,
-      tint: -14,
-      vibrance: 14,
-      saturation: 6,
-      sharpness: 8,
-      clarity: 4,
-      grain: 26,
-    },
-  },
-  {
-    id: "fujiacros",
-    name: "Fuji Acros 100",
-    vietnameseName: "Fuji Acros Đen Trắng",
-    description: "Giả lập đen trắng trứ danh của Fujifilm: sắc nét tinh tế, vùng tối sâu và hạt mịn cao cấp.",
-    category: "fuji",
-    tags: ["bw"],
-    cssFilter: "grayscale(1)",
-    swatchColors: ["#e4e4e7", "#18181b"],
-    grainMultiplier: 0.45,
-    lightroomPreset: {
-      exposure: 0.05,
-      contrast: 28,
-      highlights: -14,
-      shadows: 8,
-      whites: 14,
-      blacks: -14,
-      sharpness: 20,
-      clarity: 22,
-      vignette: -26,
-      grain: 20,
-    },
-  },
-  {
-    id: "cubanneg",
-    name: "Fuji Classic Cuban Neg",
-    vietnameseName: "Fuji Classic Cuban",
-    description: "Công thức giả lập phim cực hot của Fujifilm: sắc hổ phách ấm sâu, xanh rêu trầm và vùng tối điện ảnh.",
-    category: "fuji",
-    tags: ["popular", "retro", "warm"],
-    popular: true,
-    cssFilter: "sepia(0.16) hue-rotate(-6deg)",
-    swatchColors: ["#c87d4b", "#3d5245"],
-    tintColor: "rgba(218, 138, 72, 0.15)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.5,
-    lightroomPreset: {
-      exposure: -0.1,
-      contrast: 24,
-      highlights: -22,
-      shadows: 14,
-      whites: -8,
-      blacks: 20,
-      temperature: 24,
-      tint: -6,
-      vibrance: 8,
-      saturation: -8,
-      sharpness: 12,
-      clarity: 16,
-      vignette: -30,
-      grain: 24,
-    },
-  },
-  {
-    id: "pacificblues",
-    name: "Fuji Pacific Blues",
-    vietnameseName: "Fuji Pacific Blues",
-    description: "Tông xanh biển dịu mát kết hợp làn da hồng ấm nhẹ theo phong cách ảnh du lịch bờ biển.",
-    category: "fuji",
-    tags: ["cool", "popular"],
-    popular: true,
-    cssFilter: "hue-rotate(8deg)",
-    swatchColors: ["#3c7c96", "#e4c2a2"],
-    tintColor: "rgba(70, 145, 175, 0.14)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.45,
-    lightroomPreset: {
-      exposure: 0.05,
-      contrast: 14,
-      highlights: -18,
-      shadows: 18,
-      blacks: 16,
-      temperature: -14,
-      tint: 4,
-      vibrance: 10,
-      saturation: -10,
-      sharpness: 10,
-      clarity: 6,
-      grain: 18,
-    },
-  },
-  {
-    id: "brightsummer",
-    name: "Fuji Bright Summer",
-    vietnameseName: "Fuji Nắng Hè Trong Trẻo",
-    description: "Ánh sáng mùa hè Nhật Bản tươi sáng, vùng tối dịu nhẹ và sắc pastel thanh mát.",
-    category: "fuji",
-    tags: ["popular", "warm"],
-    popular: true,
-    cssFilter: "sepia(0.06)",
-    swatchColors: ["#f2d399", "#8ec5b9"],
-    tintColor: "rgba(255, 232, 185, 0.15)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.35,
-    lightroomPreset: {
-      exposure: 0.3,
-      contrast: -8,
-      highlights: -20,
-      shadows: 30,
-      whites: 16,
-      blacks: 10,
-      temperature: 14,
-      tint: 2,
-      vibrance: 18,
-      saturation: 8,
-      sharpness: 6,
-      clarity: -6,
-      grain: 10,
-    },
-  },
-  {
-    id: "fujiasia",
-    name: "Fuji Astia Soft",
-    vietnameseName: "Fuji Astia Mịn Màng",
-    description: "Tái tạo tông da mịn màng, chuyển sắc dịu mắt dành riêng cho chụp chân dung trong nhà.",
-    category: "fuji",
-    tags: ["warm"],
-    cssFilter: "sepia(0.08)",
-    swatchColors: ["#f0b7a4", "#d9d2c5"],
-    tintColor: "rgba(255, 205, 195, 0.12)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.35,
-    lightroomPreset: {
-      exposure: 0.15,
-      contrast: -6,
-      highlights: -18,
-      shadows: 24,
-      whites: 8,
-      blacks: 8,
-      temperature: 10,
-      tint: 10,
-      vibrance: 14,
-      saturation: 4,
-      sharpness: -12,
-      clarity: -10,
-      grain: 10,
-    },
-  },
-  {
-    id: "bleachbypass",
-    name: "Fuji Bleach Bypass",
-    vietnameseName: "Fuji Bạc Đậm (Bleach)",
-    description: "Giữ lại lớp bạc trên phim tạo tương phản mạnh, màu trầm lạnh gai góc kiểu phim hành động.",
-    category: "fuji",
-    tags: ["creative"],
-    cssFilter: "none",
-    swatchColors: ["#7b848c", "#272b30"],
-    grainMultiplier: 0.55,
-    lightroomPreset: {
-      exposure: -0.15,
-      contrast: 36,
-      highlights: -10,
-      shadows: -16,
-      whites: 14,
-      blacks: -18,
-      temperature: -10,
-      tint: -4,
-      vibrance: -24,
-      saturation: -48,
-      sharpness: 24,
-      clarity: 32,
-      dehaze: 22,
-      vignette: -36,
-      grain: 28,
-    },
-  },
-  {
-    id: "realaace",
-    name: "Fuji Reala Ace",
-    vietnameseName: "Fuji Reala Ace",
-    description: "Giả lập phim thế hệ mới của Fujifilm: màu sắc chân thực, dải tương phản mượt mà và tông da sáng sạch.",
-    category: "fuji",
-    tags: ["popular", "retro"],
-    popular: true,
-    cssFilter: "none",
-    swatchColors: ["#5f8c7a", "#e6c6a8"],
-    tintColor: "rgba(110, 155, 138, 0.08)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.35,
-    lightroomPreset: {
-      exposure: 0.1,
-      contrast: 12,
-      highlights: -16,
-      shadows: 18,
-      whites: 8,
-      blacks: 6,
-      temperature: 2,
-      tint: -4,
-      vibrance: 10,
-      saturation: 2,
-      sharpness: 12,
-      clarity: 8,
-      grain: 14,
-    },
-  },
-  {
-    id: "provia100f",
-    name: "Fuji Provia 100F",
-    vietnameseName: "Fuji Provia 100F Chuẩn",
-    description: "Phim dương bản tiêu chuẩn của Fujifilm cho độ chuyển màu cân bằng, sắc nét và trung thực mọi điều kiện sáng.",
-    category: "fuji",
-    tags: ["popular"],
-    popular: true,
-    cssFilter: "none",
-    swatchColors: ["#3b82f6", "#f59e0b"],
-    grainMultiplier: 0.3,
-    lightroomPreset: {
-      exposure: 0.05,
-      contrast: 14,
-      highlights: -10,
-      shadows: 10,
-      whites: 10,
-      blacks: -8,
-      vibrance: 16,
-      saturation: 12,
-      sharpness: 16,
-      clarity: 10,
-      grain: 10,
-    },
-  },
-  {
-    id: "natura1600",
-    name: "Fuji Natura 1600",
-    vietnameseName: "Fuji Natura 1600 Thiếu Sáng",
-    description: "Cuộn phim ISO cao huyền thoại của Nhật Bản: vùng tối ánh xanh ngọc nhẹ, giữ chi tiết dịu mắt khi chụp đêm.",
-    category: "fuji",
-    tags: ["cool", "popular"],
-    popular: true,
-    cssFilter: "hue-rotate(8deg)",
-    swatchColors: ["#5ea89c", "#d8c7b8"],
-    tintColor: "rgba(115, 200, 185, 0.14)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.6,
-    lightroomPreset: {
-      exposure: 0.2,
-      contrast: -6,
-      highlights: -22,
-      shadows: 28,
-      blacks: 22,
-      temperature: -8,
-      tint: -10,
-      vibrance: 6,
-      saturation: -6,
-      sharpness: 4,
-      clarity: -6,
-      grain: 38,
-    },
-  },
-  {
-    id: "fujic200",
-    name: "Fuji C200 Daylight",
-    vietnameseName: "Fuji C200 Đời Thường",
-    description: "Phim màu phổ thông dễ chụp nhất của Fuji với sắc xanh lá tươi dịu và tông vàng nắng nhẹ nhàng.",
-    category: "fuji",
-    tags: ["retro", "warm"],
-    cssFilter: "hue-rotate(4deg) sepia(0.08)",
-    swatchColors: ["#68a36f", "#ebd094"],
-    tintColor: "rgba(165, 210, 145, 0.1)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.45,
-    lightroomPreset: {
-      exposure: 0.1,
-      contrast: 8,
-      highlights: -14,
-      shadows: 16,
-      blacks: 8,
-      temperature: 10,
-      tint: -6,
-      vibrance: 14,
-      saturation: 6,
-      sharpness: 8,
-      grain: 22,
-    },
-  },
-
-  // --- RETRO & VINTAGE PRESETS ---
-  {
-    id: "hk90s",
-    name: "Hong Kong 90s",
-    vietnameseName: "Hồng Kông Thập Niên 90",
-    description: "Cảm hứng điện ảnh Vương Gia Vệ: ánh xanh ngọc lục bảo pha vàng ấm đèn neon và bóng mờ hoài niệm.",
-    category: "retro",
-    tags: ["popular", "creative"],
-    popular: true,
-    cssFilter: "hue-rotate(18deg) sepia(0.14)",
-    swatchColors: ["#1b7a6c", "#e6a23c"],
-    tintColor: "rgba(45, 165, 130, 0.18)",
-    tintBlend: "soft-light",
-    halation: true,
-    grainMultiplier: 0.55,
-    lightroomPreset: {
-      exposure: -0.1,
-      contrast: 18,
-      highlights: -18,
-      shadows: 14,
-      blacks: 20,
-      temperature: -12,
-      tint: -18,
-      vibrance: 20,
-      saturation: 12,
-      sharpness: 6,
-      clarity: 8,
-      vignette: -38,
-      grain: 32,
-    },
-  },
-  {
-    id: "retro1978",
-    name: "Retro 1978 Autumn",
-    vietnameseName: "Retro Mùa Thu 1978",
-    description: "Sắc vàng cam ấm áp pha lớp đen mờ (matte fade) đậm chất ảnh kỷ niệm cuối thập niên 70.",
-    category: "retro",
-    tags: ["popular", "warm"],
-    popular: true,
-    cssFilter: "sepia(0.24) hue-rotate(-8deg)",
-    swatchColors: ["#d4813b", "#5c3b28"],
-    tintColor: "rgba(242, 168, 82, 0.14)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.5,
-    lightroomPreset: {
-      exposure: 0.05,
-      contrast: 4,
-      highlights: -22,
-      shadows: 20,
-      whites: -10,
-      blacks: 28,
-      temperature: 26,
-      tint: 6,
-      vibrance: 14,
-      saturation: 6,
-      sharpness: 4,
-      clarity: -4,
-      vignette: -32,
-      grain: 28,
-    },
-  },
-  {
-    id: "colorplus200",
-    name: "Kodak ColorPlus 200",
-    vietnameseName: "Kodak ColorPlus 200",
-    description: "Cuộn phim vintage mộc mạc thập niên 80–90 với sắc vàng nắng dịu và tông da ấm chân thật.",
-    category: "retro",
-    tags: ["warm", "popular"],
-    popular: true,
-    cssFilter: "sepia(0.18)",
-    swatchColors: ["#e3a842", "#8f5129"],
-    tintColor: "rgba(255, 208, 120, 0.12)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.5,
-    lightroomPreset: {
-      exposure: 0.1,
-      contrast: 10,
-      highlights: -16,
-      shadows: 16,
-      blacks: 14,
-      temperature: 22,
-      tint: 4,
-      vibrance: 16,
-      saturation: 10,
-      sharpness: 6,
-      grain: 26,
-    },
-  },
-  {
-    id: "ektar100",
-    name: "Kodak Ektar 100",
-    vietnameseName: "Kodak Ektar 100",
-    description: "Màu ấm rực rỡ, sắc đỏ và xanh sâu đậm chuẩn ảnh du lịch châu Âu cổ điển.",
-    category: "retro",
-    tags: ["warm"],
-    cssFilter: "sepia(0.08) hue-rotate(-4deg)",
-    swatchColors: ["#d9534f", "#3a6ea5"],
-    tintColor: "rgba(255, 165, 110, 0.1)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.4,
-    lightroomPreset: {
-      exposure: 0,
-      contrast: 22,
-      highlights: -14,
-      shadows: 10,
-      whites: 10,
-      blacks: -10,
-      temperature: 12,
-      tint: 8,
-      vibrance: 28,
-      saturation: 22,
-      sharpness: 16,
-      clarity: 14,
-      dehaze: 8,
-      grain: 14,
-    },
-  },
-  {
-    id: "agfavista",
-    name: "Agfa Vista 200",
-    vietnameseName: "Agfa Vista 200 Vintage",
-    description: "Tông hồng đỏ dịu nhẹ ở vùng sáng kết hợp bóng xanh lạnh đặc trưng phim cổ điển Đức.",
-    category: "retro",
-    tags: ["creative"],
-    cssFilter: "hue-rotate(-10deg) sepia(0.1)",
-    swatchColors: ["#d46a7e", "#4e6d8c"],
-    tintColor: "rgba(225, 125, 145, 0.12)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.5,
-    lightroomPreset: {
-      exposure: 0.05,
-      contrast: 12,
-      highlights: -16,
-      shadows: 14,
-      blacks: 18,
-      temperature: -4,
-      tint: 16,
-      vibrance: 18,
-      saturation: 12,
-      sharpness: 8,
-      grain: 24,
-    },
-  },
-  {
-    id: "vintage1960",
-    name: "Vintage Fade 1960s",
-    vietnameseName: "Ảnh Phai Màu 1960s",
-    description: "Màu sắc phai thời gian, độ tương phản dịu nhẹ với ánh vàng kem cổ kính của ảnh thập niên 60.",
-    category: "retro",
-    tags: ["warm"],
-    cssFilter: "sepia(0.32)",
-    swatchColors: ["#d8c39e", "#7d6850"],
-    tintColor: "rgba(240, 215, 170, 0.18)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.55,
-    lightroomPreset: {
-      exposure: 0.15,
-      contrast: -16,
-      highlights: -24,
-      shadows: 26,
-      whites: -12,
-      blacks: 36,
-      temperature: 24,
-      tint: 4,
-      vibrance: -16,
-      saturation: -26,
-      sharpness: -8,
-      clarity: -12,
-      dehaze: -18,
-      vignette: -36,
-      grain: 34,
-    },
-  },
-  {
-    id: "kodakgold",
-    name: "Kodak Gold 200",
-    vietnameseName: "Kodak Gold 200",
-    description: "Sắc vàng mật ong rực rỡ của cuộn phim du lịch mùa hè thập niên 90.",
-    category: "warm",
-    tags: ["popular", "retro"],
-    popular: true,
-    cssFilter: "sepia(0.16)",
-    swatchColors: ["#f2b705", "#b85d19"],
-    tintColor: "rgba(255, 196, 86, 0.14)",
-    tintBlend: "overlay",
-    grainMultiplier: 0.45,
-    lightroomPreset: {
-      exposure: 0.05,
-      contrast: 14,
-      highlights: -16,
-      shadows: 14,
-      whites: 8,
-      blacks: 6,
-      temperature: 26,
-      tint: 6,
-      vibrance: 22,
-      saturation: 18,
-      sharpness: 10,
-      clarity: 6,
-      grain: 22,
-    },
-  },
-  {
-    id: "cinestill800t",
-    name: "CineStill 800T",
-    vietnameseName: "CineStill 800T",
-    description: "Phim điện ảnh ban đêm với tông xanh tungsten lạnh và quầng sáng halation đỏ ấm.",
-    category: "cool",
-    tags: ["popular"],
-    popular: true,
-    cssFilter: "hue-rotate(12deg)",
-    swatchColors: ["#2d6a8e", "#e0533c"],
-    tintColor: "rgba(56, 128, 176, 0.16)",
-    tintBlend: "soft-light",
-    halation: true,
-    grainMultiplier: 0.55,
-    lightroomPreset: {
-      exposure: -0.1,
-      contrast: 18,
-      highlights: -18,
-      shadows: 16,
-      blacks: 10,
-      temperature: -26,
-      tint: 8,
-      vibrance: 18,
-      saturation: 10,
-      sharpness: 8,
-      clarity: 10,
-      vignette: -38,
-      grain: 30,
-    },
-  },
-  {
-    id: "ilfordhp5",
-    name: "Ilford HP5 Plus",
-    vietnameseName: "Ilford HP5 Đen Trắng",
-    description: "Cuộn phim đen trắng kinh điển với sắc xám bạc mượt mà và hạt film rõ nét.",
-    category: "bw",
-    tags: ["popular", "retro"],
-    popular: true,
-    cssFilter: "grayscale(1)",
-    swatchColors: ["#d4d4d8", "#27272a"],
-    grainMultiplier: 0.55,
-    lightroomPreset: {
-      exposure: 0.05,
-      contrast: 22,
-      highlights: -12,
-      shadows: 14,
-      whites: 10,
-      blacks: 8,
-      sharpness: 14,
-      clarity: 16,
-      vignette: -28,
-      grain: 36,
-    },
-  },
-  {
-    id: "sepia",
-    name: "Nostalgia Sepia",
-    vietnameseName: "Hoài Niệm Sepia",
-    description: "Tông nâu vàng cổ kính, gợi lại ký ức ảnh tiệm rửa thập niên 1920.",
-    category: "warm",
-    tags: ["retro"],
-    cssFilter: "sepia(0.8)",
-    swatchColors: ["#b58453", "#4a331d"],
-    sepiaOverlay: true,
-    grainMultiplier: 0.5,
-    lightroomPreset: {
-      exposure: -0.1,
-      contrast: 12,
-      highlights: -16,
-      shadows: 14,
-      blacks: 14,
-      temperature: 24,
-      tint: 8,
-      sharpness: 4,
-      clarity: 6,
-      vignette: -32,
-      grain: 24,
-    },
-  },
-  {
-    id: "noir",
-    name: "Noir B&W",
-    vietnameseName: "Băng Đen Noir",
-    description: "Độ tương phản gắt, bóng đổ sâu thẳm phong cách điện ảnh trinh thám cổ điển.",
-    category: "bw",
-    tags: ["retro"],
-    cssFilter: "grayscale(1)",
-    swatchColors: ["#71717a", "#09090b"],
-    grainMultiplier: 0.5,
-    lightroomPreset: {
-      exposure: -0.25,
-      contrast: 44,
-      highlights: -10,
-      shadows: -18,
-      whites: 18,
-      blacks: -28,
-      sharpness: 20,
-      clarity: 28,
-      dehaze: 18,
-      vignette: -52,
-      grain: 32,
-    },
-  },
-  {
-    id: "polaroid1970",
-    name: "Vintage Polaroid",
-    vietnameseName: "Polaroid 1970s",
-    description: "Màu phai nhẹ hoài cổ, vùng tối hơi nâng sáng với lớp phủ ấm dịu.",
-    category: "retro",
-    tags: ["popular", "warm"],
-    popular: true,
-    cssFilter: "sepia(0.18)",
-    swatchColors: ["#e7d4b5", "#997b56"],
-    tintColor: "rgba(235, 210, 165, 0.16)",
-    tintBlend: "screen",
-    grainMultiplier: 0.45,
-    lightroomPreset: {
-      exposure: 0.15,
-      contrast: -10,
-      highlights: -22,
-      shadows: 22,
-      whites: -8,
-      blacks: 26,
-      temperature: 14,
-      tint: -4,
-      vibrance: -8,
-      saturation: -14,
-      sharpness: -6,
-      clarity: -8,
-      vignette: -32,
-      grain: 20,
-    },
-  },
-  {
-    id: "lomo800",
-    name: "Lomography 800",
-    vietnameseName: "Lomo 800 Rực Rỡ",
-    description: "Màu sắc bão hòa mạnh, tương phản cao và tối 4 góc đặc trưng máy ảnh film Lomo.",
-    category: "creative",
-    tags: ["retro"],
-    cssFilter: "hue-rotate(-6deg)",
-    swatchColors: ["#e11d48", "#f59e0b"],
-    grainMultiplier: 0.55,
-    lightroomPreset: {
-      exposure: -0.05,
-      contrast: 30,
-      highlights: -10,
-      shadows: -6,
-      whites: 14,
-      blacks: -12,
-      temperature: 10,
-      tint: 8,
-      vibrance: 36,
-      saturation: 32,
-      sharpness: 12,
-      clarity: 16,
-      vignette: -60,
-      grain: 32,
-    },
-  },
-  {
-    id: "tealorange",
-    name: "Teal & Orange",
-    vietnameseName: "Lam & Cam Điện Ảnh",
-    description: "Phân tách màu điện ảnh hiện đại giữa vùng tối xanh lam và tông da cam ấm.",
-    category: "creative",
-    cssFilter: "hue-rotate(-8deg) sepia(0.06)",
-    swatchColors: ["#0d9488", "#ea580c"],
-    tintColor: "rgba(20, 130, 145, 0.12)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.35,
-    lightroomPreset: {
-      exposure: 0,
-      contrast: 18,
-      highlights: -18,
-      shadows: 14,
-      blacks: -6,
-      temperature: 14,
-      tint: -6,
-      vibrance: 24,
-      saturation: 14,
-      sharpness: 14,
-      clarity: 14,
-      dehaze: 10,
-      vignette: -20,
-      grain: 10,
-    },
-  },
-  {
-    id: "y2kdigicam",
-    name: "Y2K Digicam",
-    vietnameseName: "Máy Ảnh Số Y2K",
-    description: "Chất ảnh CCD đầu những năm 2000: sắc lạnh nhẹ, tương phản đanh, hơi lóa flash.",
-    category: "cool",
-    tags: ["popular", "retro"],
-    popular: true,
-    cssFilter: "hue-rotate(6deg)",
-    swatchColors: ["#60a5fa", "#cbd5e1"],
-    tintColor: "rgba(180, 215, 255, 0.12)",
-    tintBlend: "screen",
-    grainMultiplier: 0.35,
-    lightroomPreset: {
-      exposure: 0.2,
-      contrast: 22,
-      highlights: 12,
-      shadows: 10,
-      whites: 16,
-      blacks: -8,
-      temperature: -16,
-      tint: 4,
-      vibrance: 16,
-      saturation: 10,
-      sharpness: 20,
-      clarity: 14,
-      grain: 14,
-    },
-  },
-
-  // --- CURATED KOREAN, JAPANESE, WARM & CREATIVE PRESETS ---
-  {
-    id: "seoulmilk",
-    name: "Seoul Milk Pastel",
-    vietnameseName: "Seoul Sữa Đào Hàn Quốc",
-    description: "Tông photobooth Hàn Quốc được ưa chuộng nhất: sáng da hồng kem trong veo, tương phản dịu nhẹ.",
-    category: "warm",
-    tags: ["popular", "shared"],
-    popular: true,
-    cssFilter: "sepia(0.06)",
-    swatchColors: ["#fce1d6", "#f4b8b0"],
-    tintColor: "rgba(255, 216, 210, 0.18)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.3,
-    lightroomPreset: {
-      exposure: 0.28,
-      contrast: -10,
-      highlights: -20,
-      shadows: 32,
-      whites: 12,
-      blacks: 14,
-      temperature: 10,
-      tint: 14,
-      vibrance: 10,
-      saturation: -4,
-      sharpness: -16,
-      clarity: -12,
-      grain: 8,
-    },
-  },
-  {
-    id: "kyotopastel",
-    name: "Kyoto Pastel Air",
-    vietnameseName: "Kyoto Pastel Nhẹ Nhàng",
-    description: "Màu ảnh phim Nhật Bản thanh thoát với ánh xanh phấn mát mắt và vùng sáng mềm mại.",
-    category: "cool",
-    tags: ["popular", "shared"],
-    popular: true,
-    cssFilter: "hue-rotate(6deg)",
-    swatchColors: ["#b8d8e8", "#e8dcd0"],
-    tintColor: "rgba(185, 222, 240, 0.16)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.35,
-    lightroomPreset: {
-      exposure: 0.22,
-      contrast: -10,
-      highlights: -22,
-      shadows: 26,
-      whites: 10,
-      blacks: 12,
-      temperature: -14,
-      tint: -6,
-      vibrance: 8,
-      saturation: -6,
-      sharpness: -6,
-      clarity: -10,
-      dehaze: -8,
-      grain: 10,
-    },
-  },
-  {
-    id: "goldenhour",
-    name: "Golden Hour Glow",
-    vietnameseName: "Hoàng Hôn Nắng Vàng",
-    description: "Phủ ánh nắng mật ong rực ấm lên khung hình, tôn da và tạo chiều sâu lãng mạn.",
-    category: "warm",
-    tags: ["popular", "retro"],
-    popular: true,
-    cssFilter: "sepia(0.18) hue-rotate(-6deg)",
-    swatchColors: ["#f59e0b", "#d97706"],
-    tintColor: "rgba(255, 185, 85, 0.18)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.4,
-    lightroomPreset: {
-      exposure: 0.1,
-      contrast: 10,
-      highlights: -20,
-      shadows: 18,
-      blacks: 8,
-      temperature: 34,
-      tint: 8,
-      vibrance: 24,
-      saturation: 12,
-      sharpness: 6,
-      clarity: -4,
-      vignette: -20,
-      grain: 14,
-    },
-  },
-  {
-    id: "ambermocha",
-    name: "Amber Mocha Matte",
-    vietnameseName: "Cà Phê Sữa Trầm Ấm",
-    description: "Tông nâu cà phê rang và kem sữa, bóng đen nâng mờ dịu theo gu ảnh lifestyle vintage.",
-    category: "warm",
-    tags: ["retro", "popular"],
-    popular: true,
-    cssFilter: "sepia(0.2)",
-    swatchColors: ["#8c5e3c", "#d9c2a7"],
-    tintColor: "rgba(175, 122, 78, 0.15)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.45,
-    lightroomPreset: {
-      exposure: 0.05,
-      contrast: 8,
-      highlights: -22,
-      shadows: 20,
-      whites: -10,
-      blacks: 26,
-      temperature: 22,
-      tint: 6,
-      vibrance: -8,
-      saturation: -16,
-      sharpness: 6,
-      clarity: 4,
-      vignette: -24,
-      grain: 20,
-    },
-  },
-  {
-    id: "pariscafe",
-    name: "Parisian Cafe 1988",
-    vietnameseName: "Quán Cà Phê Paris 1988",
-    description: "Màu cổ điển châu Âu pha chút ấm áp của gỗ cũ, ánh đèn vàng và lớp mờ hoài niệm.",
-    category: "retro",
-    tags: ["warm"],
-    cssFilter: "sepia(0.24)",
-    swatchColors: ["#a67c52", "#4a382b"],
-    tintColor: "rgba(215, 175, 120, 0.15)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.5,
-    lightroomPreset: {
-      exposure: 0,
-      contrast: 10,
-      highlights: -20,
-      shadows: 16,
-      blacks: 24,
-      temperature: 18,
-      tint: 4,
-      vibrance: -4,
-      saturation: -12,
-      sharpness: 6,
-      vignette: -32,
-      grain: 26,
-    },
-  },
-  {
-    id: "trix400",
-    name: "Kodak Tri-X 400",
-    vietnameseName: "Kodak Tri-X Đen Trắng",
-    description: "Cuộn phim đen trắng huyền thoại của giới phóng sự: tương phản đanh, sắc độ trung thực và hạt film giàu cảm xúc.",
-    category: "bw",
-    tags: ["popular", "retro"],
-    popular: true,
-    cssFilter: "grayscale(1)",
-    swatchColors: ["#e5e5e5", "#171717"],
-    grainMultiplier: 0.55,
-    lightroomPreset: {
-      exposure: -0.05,
-      contrast: 34,
-      highlights: -10,
-      shadows: 4,
-      whites: 16,
-      blacks: -18,
-      sharpness: 20,
-      clarity: 24,
-      vignette: -32,
-      grain: 40,
-    },
-  },
-  {
-    id: "silvergelatin",
-    name: "Silver Gelatin 1950",
-    vietnameseName: "Ảnh Bạc Ngà 1950",
-    description: "Ảnh đen trắng pha ngà giấy cổ điển thập niên 50 với vùng tối dịu mượt.",
-    category: "bw",
-    tags: ["retro"],
-    cssFilter: "grayscale(0.92) sepia(0.18)",
-    swatchColors: ["#e7dfc8", "#3b352d"],
-    grainMultiplier: 0.5,
-    lightroomPreset: {
-      exposure: 0.05,
-      contrast: 12,
-      highlights: -18,
-      shadows: 18,
-      blacks: 24,
-      temperature: 10,
-      sharpness: 8,
-      clarity: 6,
-      vignette: -34,
-      grain: 26,
-    },
-  },
-  {
-    id: "vhs1994",
-    name: "VHS Camcorder 1994",
-    vietnameseName: "Băng Từ VHS 1994",
-    description: "Chất màu máy quay cầm tay thập niên 90: bóng tối ám tím xanh nhẹ và ánh sáng hơi lóe cổ điển.",
-    category: "retro",
-    tags: ["creative"],
-    cssFilter: "hue-rotate(-14deg) sepia(0.12)",
-    swatchColors: ["#7c6bb8", "#e89c78"],
-    tintColor: "rgba(130, 105, 195, 0.14)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.6,
-    lightroomPreset: {
-      exposure: 0.05,
-      contrast: 6,
-      highlights: -14,
-      shadows: 18,
-      blacks: 24,
-      temperature: -8,
-      tint: 16,
-      vibrance: 14,
-      saturation: 8,
-      sharpness: -14,
-      clarity: -10,
-      vignette: -36,
-      grain: 38,
-    },
-  },
-  {
-    id: "midnightneon",
-    name: "Midnight Neon Cyan",
-    vietnameseName: "Đêm Neon Lam Tím",
-    description: "Tông chụp đêm hiện đại với bóng xanh cyan sâu và ánh sáng hồng tím nổi bật.",
-    category: "cool",
-    tags: ["creative"],
-    cssFilter: "hue-rotate(16deg)",
-    swatchColors: ["#06b6d4", "#a855f7"],
-    tintColor: "rgba(32, 165, 210, 0.16)",
-    tintBlend: "soft-light",
-    halation: true,
-    grainMultiplier: 0.45,
-    lightroomPreset: {
-      exposure: -0.15,
-      contrast: 24,
-      highlights: -10,
-      shadows: 8,
-      blacks: -12,
-      temperature: -28,
-      tint: 18,
-      vibrance: 32,
-      saturation: 22,
-      sharpness: 14,
-      clarity: 16,
-      vignette: -42,
-      grain: 22,
-    },
-  },
-  {
-    id: "cyberlavender",
-    name: "Dreamy Lavender",
-    vietnameseName: "Tím Oải Hương Mơ Màng",
-    description: "Ánh tím pastel dịu ngọt, làm mềm tương phản tạo chất ảnh mộng mơ sáng tạo.",
-    category: "creative",
-    tags: ["cool"],
-    cssFilter: "hue-rotate(-18deg)",
-    swatchColors: ["#c4b5fd", "#fbcfe8"],
-    tintColor: "rgba(190, 165, 245, 0.18)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.35,
-    lightroomPreset: {
-      exposure: 0.2,
-      contrast: -6,
-      highlights: -18,
-      shadows: 24,
-      blacks: 16,
-      temperature: -12,
-      tint: 26,
-      vibrance: 16,
-      saturation: 6,
-      sharpness: -10,
-      clarity: -12,
-      grain: 12,
-    },
-  },
-  {
-    id: "portra800",
-    name: "Kodak Portra 800",
-    vietnameseName: "Kodak Portra 800",
-    description: "Đậm đà và ấm áp hơn Portra 400, lý tưởng cho chân dung hoàng hôn và ánh đèn vàng buổi tối.",
-    category: "warm",
-    tags: ["popular", "retro"],
-    popular: true,
-    cssFilter: "sepia(0.14)",
-    swatchColors: ["#e09f67", "#9e5438"],
-    tintColor: "rgba(255, 198, 138, 0.14)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.5,
-    lightroomPreset: {
-      exposure: 0.1,
-      contrast: 14,
-      highlights: -16,
-      shadows: 20,
-      whites: 6,
-      blacks: 8,
-      temperature: 20,
-      tint: 8,
-      vibrance: 22,
-      saturation: 12,
-      sharpness: 8,
-      clarity: 2,
-      grain: 26,
-    },
-  },
-  {
-    id: "vision3_250d",
-    name: "Kodak Vision3 250D",
-    vietnameseName: "Kodak Vision3 Điện Ảnh",
-    description: "Cuộn phim quay nhựa Hollywood ban ngày với dải sáng rộng, vùng tối xanh trầm và quầng sáng dịu.",
-    category: "retro",
-    tags: ["popular", "warm"],
-    popular: true,
-    cssFilter: "sepia(0.1) hue-rotate(-3deg)",
-    swatchColors: ["#2f6d73", "#e2a96b"],
-    tintColor: "rgba(75, 140, 145, 0.1)",
-    tintBlend: "soft-light",
-    halation: true,
-    grainMultiplier: 0.45,
-    lightroomPreset: {
-      exposure: 0.05,
-      contrast: 10,
-      highlights: -26,
-      shadows: 26,
-      whites: -6,
-      blacks: 16,
-      temperature: 10,
-      tint: -4,
-      vibrance: 14,
-      saturation: 6,
-      sharpness: 8,
-      clarity: 4,
-      grain: 20,
-    },
-  },
-  {
-    id: "ektachrome100",
-    name: "Kodak Ektachrome E100",
-    vietnameseName: "Kodak Ektachrome E100",
-    description: "Phim slide thời trang cao cấp với sắc xanh dương sâu lạnh, màu trắng tinh khiết và độ tương phản sắc nét.",
-    category: "cool",
-    tags: ["popular"],
-    popular: true,
-    cssFilter: "hue-rotate(6deg)",
-    swatchColors: ["#2563eb", "#e2e8f0"],
-    tintColor: "rgba(95, 155, 235, 0.1)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.3,
-    lightroomPreset: {
-      exposure: 0.05,
-      contrast: 18,
-      highlights: -10,
-      shadows: 8,
-      whites: 14,
-      blacks: -10,
-      temperature: -18,
-      tint: 2,
-      vibrance: 18,
-      saturation: 10,
-      sharpness: 18,
-      clarity: 14,
-      dehaze: 8,
-      grain: 10,
-    },
-  },
-  {
-    id: "cinestill50d",
-    name: "CineStill 50D",
-    vietnameseName: "CineStill 50D Ban Ngày",
-    description: "Phim điện ảnh ISO thấp cực mịn, sắc nắng ấm tự nhiên cùng hiệu ứng halation đỏ nhẹ quanh vùng chói.",
-    category: "warm",
-    tags: ["creative"],
-    cssFilter: "sepia(0.08)",
-    swatchColors: ["#f2a679", "#b3543a"],
-    halation: true,
-    grainMultiplier: 0.3,
-    lightroomPreset: {
-      exposure: 0.15,
-      contrast: 10,
-      highlights: -20,
-      shadows: 20,
-      whites: 8,
-      blacks: 6,
-      temperature: 12,
-      tint: 6,
-      vibrance: 16,
-      saturation: 10,
-      sharpness: 12,
-      clarity: 4,
-      grain: 8,
-    },
-  },
-  {
-    id: "kodachrome64",
-    name: "Kodachrome 64",
-    vietnameseName: "Kodachrome 64 Kinh Điển",
-    description: "Màu ảnh tạp chí National Geographic thập niên 70: sắc đỏ son rực và xanh lam trầm đầy hoài niệm.",
-    category: "retro",
-    tags: ["popular", "warm"],
-    popular: true,
-    cssFilter: "sepia(0.18) hue-rotate(-4deg)",
-    swatchColors: ["#b91c1c", "#1e3a8a"],
-    tintColor: "rgba(210, 150, 95, 0.14)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.45,
-    lightroomPreset: {
-      exposure: -0.05,
-      contrast: 24,
-      highlights: -14,
-      shadows: 8,
-      whites: 8,
-      blacks: -12,
-      temperature: 14,
-      tint: 6,
-      vibrance: 20,
-      saturation: 12,
-      sharpness: 16,
-      clarity: 16,
-      vignette: -30,
-      grain: 20,
-    },
-  },
-  {
-    id: "jejublue",
-    name: "Summer Jeju Blue",
-    vietnameseName: "Biển Xanh Jeju Hàn Quốc",
-    description: "Tông xanh da trời trong vắt và làn da sáng khỏe đặc trưng ảnh chụp mùa hè tại đảo Jeju.",
-    category: "cool",
-    tags: ["popular", "shared"],
-    popular: true,
-    cssFilter: "hue-rotate(5deg)",
-    swatchColors: ["#38bdf8", "#fef3c7"],
-    tintColor: "rgba(115, 205, 245, 0.14)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.3,
-    lightroomPreset: {
-      exposure: 0.2,
-      contrast: 6,
-      highlights: -18,
-      shadows: 26,
-      whites: 16,
-      blacks: 6,
-      temperature: -14,
-      tint: 2,
-      vibrance: 20,
-      saturation: 10,
-      sharpness: 10,
-      clarity: 4,
-      grain: 8,
-    },
-  },
-  {
-    id: "matchakyoto",
-    name: "Matcha Kyoto Cafe",
-    vietnameseName: "Trà Xanh Matcha Kyoto",
-    description: "Ánh xanh rêu matcha dịu nhẹ kết hợp sắc kem ấm, rất hợp phong cách tối giản kiểu Nhật.",
-    category: "cool",
-    tags: ["retro", "shared"],
-    cssFilter: "hue-rotate(12deg)",
-    swatchColors: ["#6b8f71", "#ede0c8"],
-    tintColor: "rgba(118, 165, 122, 0.15)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.4,
-    lightroomPreset: {
-      exposure: 0.1,
-      contrast: -4,
-      highlights: -20,
-      shadows: 24,
-      whites: -6,
-      blacks: 18,
-      temperature: -6,
-      tint: -16,
-      vibrance: -6,
-      saturation: -12,
-      sharpness: 4,
-      clarity: -4,
-      grain: 16,
-    },
-  },
-  {
-    id: "dalgonacaramel",
-    name: "Dalgona Caramel",
-    vietnameseName: "Kẹo Caramel Ngọt Ấm",
-    description: "Tông nâu mật đường ấm dịu, làm mịn tương phản tạo vẻ ngọt ngào cổ điển cho ảnh chân dung.",
-    category: "warm",
-    tags: ["popular", "shared"],
-    popular: true,
-    cssFilter: "sepia(0.18)",
-    swatchColors: ["#d49a6a", "#f5e1c8"],
-    tintColor: "rgba(235, 175, 115, 0.16)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.35,
-    lightroomPreset: {
-      exposure: 0.15,
-      contrast: -6,
-      highlights: -20,
-      shadows: 24,
-      blacks: 16,
-      temperature: 22,
-      tint: 6,
-      vibrance: 10,
-      saturation: 4,
-      sharpness: -10,
-      clarity: -8,
-      grain: 14,
-    },
-  },
-  {
-    id: "leicamono",
-    name: "Leica M Monochrom",
-    vietnameseName: "Leica Đen Trắng Sắc Sảo",
-    description: "Chất ảnh đơn sắc tương phản vi mô cao cấp kiểu Leica với sắc đen sâu thẳm và chuyển xám mượt.",
-    category: "bw",
-    tags: ["popular"],
-    popular: true,
-    cssFilter: "grayscale(1)",
-    swatchColors: ["#f4f4f5", "#09090b"],
-    grainMultiplier: 0.4,
-    lightroomPreset: {
-      exposure: 0,
-      contrast: 38,
-      highlights: -12,
-      shadows: 4,
-      whites: 18,
-      blacks: -22,
-      sharpness: 26,
-      clarity: 30,
-      dehaze: 14,
-      vignette: -30,
-      grain: 16,
-    },
-  },
-  {
-    id: "lomopurple",
-    name: "LomoChrome Purple",
-    vietnameseName: "Lomo Tím Nghệ Thuật",
-    description: "Cuộn phim đổi phổ màu độc đáo của Lomography biến sắc xanh lá thành tím mộng mơ đầy cá tính.",
-    category: "creative",
-    tags: ["retro"],
-    cssFilter: "hue-rotate(-38deg)",
-    swatchColors: ["#7e22ce", "#ec4899"],
-    tintColor: "rgba(148, 70, 210, 0.16)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.55,
-    lightroomPreset: {
-      exposure: -0.05,
-      contrast: 20,
-      highlights: -14,
-      shadows: 10,
-      blacks: -8,
-      temperature: -8,
-      tint: 34,
-      vibrance: 28,
-      saturation: 22,
-      sharpness: 10,
-      clarity: 12,
-      vignette: -36,
-      grain: 28,
-    },
-  },
-
-  // --- EXTRACTED FROM GOOGLE DRIVE .LRTEMPLATE PACK ---
-  {
-    id: "drive_rni_agfa60s",
-    name: "RNI Agfacolor 60s",
-    vietnameseName: "RNI Agfacolor Thập Niên 60",
-    description: "Trích xuất từ bộ RNI Films 3.0 Vintage: bóng tối nâng mờ đậm chất thập niên 60, vùng sáng dịu và hạt mịn cổ điển.",
-    category: "retro",
-    tags: ["shared", "warm", "popular"],
-    popular: true,
-    cssFilter: "sepia(0.14)",
-    swatchColors: ["#d4a678", "#5b483a"],
-    tintColor: "rgba(232, 184, 128, 0.14)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.4,
-    lightroomPreset: {
-      exposure: 0.05,
-      contrast: 8,
-      highlights: -45,
-      shadows: 25,
-      whites: -20,
-      blacks: 50,
-      temperature: 10,
-      vibrance: -15,
-      clarity: -20,
-      grain: 15,
-    },
-  },
-  {
-    id: "drive_rni_agfaxps160",
-    name: "RNI Agfacolor XPS 160",
-    vietnameseName: "RNI Agfacolor XPS 160",
-    description: "Trích xuất từ bộ RNI Films 3.0: độ tương phản cực dịu, khử gắt vùng sáng và màu film phẳng thanh thoát.",
-    category: "retro",
-    tags: ["shared", "cool"],
-    cssFilter: "sepia(0.08)",
-    swatchColors: ["#9bb0a5", "#d8cbb8"],
-    tintColor: "rgba(175, 195, 185, 0.1)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.45,
-    lightroomPreset: {
-      contrast: -45,
-      highlights: -45,
-      shadows: 25,
-      whites: -10,
-      blacks: 10,
-      vibrance: -5,
-      saturation: -10,
-      clarity: -10,
-      vignette: -5,
-      grain: 20,
-    },
-  },
-  {
-    id: "drive_vsco_astia100f",
-    name: "VSCO Fuji Astia 100F",
-    vietnameseName: "VSCO Fuji Astia 100F",
-    description: "Trích xuất từ VSCO Film 04: S-curve cân bằng, nâng điểm đen nhẹ và giữ sắc độ tự nhiên sắc nét.",
-    category: "fuji",
-    tags: ["shared", "popular"],
-    popular: true,
-    cssFilter: "none",
-    swatchColors: ["#d99b82", "#7ca395"],
-    tintColor: "rgba(235, 195, 175, 0.08)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.4,
-    lightroomPreset: {
-      contrast: 12,
-      highlights: -25,
-      shadows: 15,
-      blacks: 25,
-      saturation: 5,
-      sharpness: 15,
-      grain: 15,
-    },
-  },
-  {
-    id: "drive_vsco_superia800",
-    name: "VSCO Fuji Superia 800",
-    vietnameseName: "VSCO Fuji Superia 800",
-    description: "Trích xuất từ VSCO Film 02: bóng tối ánh xanh ngọc nhẹ đặc trưng Fuji cùng hạt phim ISO 800 rõ nét.",
-    category: "fuji",
-    tags: ["shared", "retro"],
-    cssFilter: "hue-rotate(6deg)",
-    swatchColors: ["#518574", "#d9be94"],
-    tintColor: "rgba(92, 168, 145, 0.14)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.55,
-    lightroomPreset: {
-      highlights: -10,
-      shadows: 20,
-      whites: -10,
-      blacks: 25,
-      tint: -8,
-      saturation: -5,
-      grain: 45,
-    },
-  },
-  {
-    id: "drive_vsco_neopan1600",
-    name: "VSCO Fuji Neopan 1600",
-    vietnameseName: "VSCO Fuji Neopan 1600",
-    description: "Trích xuất từ VSCO Film 02: phim đen trắng ISO cao kinh điển của Fuji, vùng tối mờ nhẹ và hạt mạnh.",
-    category: "bw",
-    tags: ["shared", "fuji"],
-    cssFilter: "grayscale(1)",
-    swatchColors: ["#d4d4d8", "#18181b"],
-    grainMultiplier: 0.6,
-    lightroomPreset: {
-      highlights: -30,
-      shadows: 30,
-      whites: -5,
-      blacks: 30,
-      grain: 55,
-    },
-  },
-  {
-    id: "drive_vsco_agfascala200",
-    name: "VSCO Agfa Scala 200",
-    vietnameseName: "VSCO Agfa Scala Đen Trắng",
-    description: "Trích xuất từ VSCO Film 04: phim dương bản đen trắng sắc nét, vùng tối nâng dịu và chuyển xám mịn.",
-    category: "bw",
-    tags: ["shared"],
-    cssFilter: "grayscale(1)",
-    swatchColors: ["#e4e4e7", "#3f3f46"],
-    grainMultiplier: 0.4,
-    lightroomPreset: {
-      highlights: -15,
-      shadows: 25,
-      blacks: 25,
-      sharpness: 15,
-      grain: 20,
-    },
-  },
-  {
-    id: "drive_pp_fineart",
-    name: "PP Fine Art Film B&W",
-    vietnameseName: "PP Fine Art Đen Trắng",
-    description: "Trích xuất từ PP Fine Art Film Collection: đen trắng nghệ thuật tương phản cao, sáng khối và sắc cạnh.",
-    category: "bw",
-    tags: ["shared", "creative"],
-    cssFilter: "grayscale(1)",
-    swatchColors: ["#fafafa", "#171717"],
-    grainMultiplier: 0.35,
-    lightroomPreset: {
-      exposure: 0.4,
-      contrast: 48,
-      highlights: 14,
-      shadows: 52,
-      whites: -24,
-      blacks: -27,
-      clarity: 44,
-    },
-  },
-  {
-    id: "drive_pp_faded",
-    name: "PP Faded Film",
-    vietnameseName: "PP Phim Phai Màu Ấm",
-    description: "Trích xuất từ PP Fine Art Film: giảm bão hòa mạnh pha ánh vàng hổ phách vùng tối, rất hợp ảnh chân dung hoài niệm.",
-    category: "retro",
-    tags: ["shared", "warm"],
-    cssFilter: "sepia(0.16)",
-    swatchColors: ["#d9b584", "#473b32"],
-    tintColor: "rgba(218, 165, 92, 0.16)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.4,
-    lightroomPreset: {
-      exposure: 0.35,
-      contrast: -4,
-      highlights: -17,
-      shadows: 20,
-      whites: -42,
-      blacks: 9,
-      temperature: 12,
-      vibrance: 25,
-      saturation: -48,
-      sharpness: 20,
-      clarity: 7,
-    },
-  },
-  {
-    id: "drive_pp_luxecocoa",
-    name: "PP Luxe Cocoa",
-    vietnameseName: "PP Nâu Ca Cao Cổ Điển",
-    description: "Trích xuất từ PP Fine Art Film: đơn sắc pha tông nâu ca cao sang trọng, giữ độ nét chân dung rõ ràng.",
-    category: "bw",
-    tags: ["shared", "warm"],
-    cssFilter: "grayscale(0.88) sepia(0.24)",
-    swatchColors: ["#b58d72", "#2b1e19"],
-    tintColor: "rgba(182, 128, 96, 0.14)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.35,
-    lightroomPreset: {
-      contrast: 16,
-      shadows: -10,
-      whites: 14,
-      temperature: 12,
-      tint: 8,
-      sharpness: 45,
-    },
-  },
-  {
-    id: "drive_pp_coralbliss",
-    name: "PP Coral Bliss",
-    vietnameseName: "PP San Hô Pastel",
-    description: "Trích xuất từ PP Pretty Pastels: ánh hồng san hô ấm ở vùng sáng kết hợp chút tím lạnh vùng tối.",
-    category: "warm",
-    tags: ["shared", "popular"],
-    popular: true,
-    cssFilter: "none",
-    swatchColors: ["#fda4af", "#c4b5fd"],
-    tintColor: "rgba(255, 198, 165, 0.14)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.3,
-    lightroomPreset: {
-      exposure: 0.33,
-      contrast: 10,
-      highlights: -11,
-      shadows: -13,
-      blacks: -10,
-      tint: 26,
-      vibrance: 25,
-      vignette: -10,
-    },
-  },
-  {
-    id: "drive_pp_alabaster",
-    name: "PP Alabaster Pastel",
-    vietnameseName: "PP Thạch Cao Thanh Lịch",
-    description: "Trích xuất từ PP Pretty Pastels: tương phản vừa, khử rực nhẹ cùng split-tone vàng kem và xanh lam dịu.",
-    category: "cool",
-    tags: ["shared"],
-    cssFilter: "none",
-    swatchColors: ["#e2e8f0", "#d6c7a9"],
-    tintColor: "rgba(225, 222, 185, 0.12)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.35,
-    lightroomPreset: {
-      contrast: 28,
-      blacks: 15,
-      saturation: -15,
-      clarity: 10,
-    },
-  },
-  {
-    id: "drive_1969vogue",
-    name: "1969 Vogue Editorial",
-    vietnameseName: "1969 Vogue Tạp Chí Cổ",
-    description: "Trích xuất từ bộ Retro Style: màu trầm khử bão hòa, đen sâu và sắc vàng-tím split-tone kiểu thời trang thập niên 60.",
-    category: "retro",
-    tags: ["shared", "creative"],
-    cssFilter: "sepia(0.12)",
-    swatchColors: ["#c4b07b", "#3f324d"],
-    tintColor: "rgba(180, 162, 128, 0.14)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.4,
-    lightroomPreset: {
-      exposure: 0.2,
-      contrast: 8,
-      highlights: -12,
-      shadows: 11,
-      whites: -11,
-      blacks: -24,
-      vibrance: -16,
-      saturation: -40,
-    },
-  },
-  {
-    id: "drive_nau_vintage",
-    name: "Nâu Vintage Nhẹ",
-    vietnameseName: "Nâu Vintage Nhẹ (Drive)",
-    description: "Trích xuất từ thư mục VINTAGE: giữ sáng tự nhiên, giảm bão hòa nhẹ và phủ ánh vàng nâu hoài niệm dễ dùng.",
-    category: "warm",
-    tags: ["shared", "retro", "popular"],
-    popular: true,
-    cssFilter: "sepia(0.14)",
-    swatchColors: ["#c7a97e", "#5b534b"],
-    tintColor: "rgba(218, 198, 138, 0.14)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.4,
-    lightroomPreset: {
-      highlights: -9,
-      blacks: -11,
-      temperature: 14,
-      saturation: -27,
-    },
-  },
-  {
-    id: "drive_vintagelove11",
-    name: "Vintage Love No.11",
-    vietnameseName: "Vintage Love Số 11",
-    description: "Trích xuất từ thư mục VINTAGE: khối rõ nét, giảm bão hòa sâu kèm tối 4 góc và lớp màu vàng-lam cổ kính.",
-    category: "retro",
-    tags: ["shared"],
-    cssFilter: "sepia(0.16)",
-    swatchColors: ["#b59862", "#2f3d52"],
-    tintColor: "rgba(205, 175, 110, 0.16)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.45,
-    lightroomPreset: {
-      contrast: 21,
-      highlights: -32,
-      shadows: 16,
-      saturation: -45,
-      vibrance: -8,
-      clarity: 35,
-      vignette: -38,
-      grain: 21,
-    },
-  },
-  {
-    id: "drive_touch_green",
-    name: "Touch of Vintage Green",
-    vietnameseName: "Ánh Xanh Cổ Điển",
-    description: "Trích xuất từ Vintage Lightroom Presets: tăng sáng ấm, giảm rực màu mạnh với phủ xanh ô-liu dịu mắt.",
-    category: "retro",
-    tags: ["shared", "cool"],
-    cssFilter: "hue-rotate(8deg) sepia(0.1)",
-    swatchColors: ["#7d9674", "#d9cdb2"],
-    tintColor: "rgba(128, 168, 132, 0.16)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.35,
-    lightroomPreset: {
-      exposure: 0.35,
-      contrast: 23,
-      shadows: 12,
-      temperature: 10,
-      vibrance: -36,
-      saturation: 3,
-      sharpness: 28,
-      clarity: -4,
-    },
-  },
-  {
-    id: "drive_fuji_nps160",
-    name: "Fuji NPS 160 Lo-Fi Cream",
-    vietnameseName: "Fuji NPS 160 Kem Sữa",
-    description: "Trích xuất từ Preset Vintage: tông kem nhẹ cổ điển, hạt film vừa phải và tối viền tinh tế.",
-    category: "fuji",
-    tags: ["shared", "retro"],
-    cssFilter: "sepia(0.1)",
-    swatchColors: ["#e6d2b5", "#6a6475"],
-    tintColor: "rgba(235, 215, 175, 0.14)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.5,
-    lightroomPreset: {
-      highlights: -18,
-      vibrance: -8,
-      saturation: -12,
-      clarity: 6,
-      vignette: -13,
-      grain: 34,
-    },
-  },
-  {
-    id: "drive_vintage_wedding",
-    name: "Vintage Wedding 06",
-    vietnameseName: "Ảnh Cưới Vintage Dịu",
-    description: "Trích xuất từ 40 Vintage Wedding Presets: nâng sáng vùng tối mượt, giữ chi tiết váy trắng và sắc độ thanh lịch.",
-    category: "warm",
-    tags: ["shared", "popular"],
-    popular: true,
-    cssFilter: "none",
-    swatchColors: ["#f3e5d8", "#94b5b2"],
-    tintColor: "rgba(210, 232, 228, 0.1)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.3,
-    lightroomPreset: {
-      contrast: 10,
-      highlights: -16,
-      shadows: 30,
-      whites: -16,
-      blacks: 14,
-      saturation: 5,
-      sharpness: 22,
-      clarity: 15,
-    },
-  },
-
-  // --- FULL VSCO FILM LR4 STANDARD PACK (FROM GOOGLE DRIVE FOLDER) ---
-  {
-    id: "vsco01_jpeg_fixer",
-    name: "- JPEG CONTRAST FIXER -",
-    vietnameseName: "VSCO Giảm Gắt JPEG",
-    description: "Công cụ giảm tương phản (-25) giúp ảnh JPEG đỡ gắt trước hoặc sau khi phối màu VSCO Film.",
-    category: "vsco",
-    tags: ["creative"],
-    cssFilter: "none",
-    swatchColors: ["#cbd5e1", "#64748b"],
-    grainMultiplier: 0.3,
-    lightroomPreset: {
-      contrast: -25,
-    },
-  },
-  {
-    id: "vsco01_fuji160c",
-    name: "S - Fuji 160C",
-    vietnameseName: "VSCO Fuji 160C",
-    description: "Fuji 160C chuẩn: giữ sáng tốt, sắc màu êm dịu với tông xanh lá nhẹ ở vùng tối.",
-    category: "vsco",
-    tags: ["fuji", "retro", "popular"],
-    popular: true,
-    cssFilter: "hue-rotate(3deg)",
-    swatchColors: ["#8fb8a6", "#e6cfb3"],
-    tintColor: "rgba(130, 185, 165, 0.1)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.35,
-    lightroomPreset: {
-      contrast: 8,
-      highlights: -10,
-      shadows: 10,
-      whites: -20,
-      blacks: 8,
-      tint: -4,
-      sharpness: 10,
-      grain: 15,
-    },
-  },
-  {
-    id: "vsco01_fuji160c_plus",
-    name: "S - Fuji 160C +",
-    vietnameseName: "VSCO Fuji 160C +",
-    description: "Fuji 160C biến thể Fade +: nâng mờ điểm đen (+28) và khử sáng mạnh (-25) cho chất ảnh film cũ dịu mắt.",
-    category: "vsco",
-    tags: ["fuji", "retro"],
-    cssFilter: "hue-rotate(3deg)",
-    swatchColors: ["#99bfae", "#d9c2a3"],
-    tintColor: "rgba(145, 190, 170, 0.12)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.4,
-    lightroomPreset: {
-      contrast: 8,
-      highlights: -25,
-      shadows: 10,
-      whites: -25,
-      blacks: 28,
-      tint: -4,
-      sharpness: 10,
-      grain: 20,
-    },
-  },
-  {
-    id: "vsco01_fuji160c_minus",
-    name: "S - Fuji 160C -",
-    vietnameseName: "VSCO Fuji 160C -",
-    description: "Fuji 160C biến thể sạch (-): ít fade, độ tương phản S-curve gọn và hạt rất mịn (10).",
-    category: "vsco",
-    tags: ["fuji"],
-    cssFilter: "hue-rotate(2deg)",
-    swatchColors: ["#7ea896", "#ebd6ba"],
-    tintColor: "rgba(120, 175, 155, 0.08)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.3,
-    lightroomPreset: {
-      contrast: 10,
-      highlights: -10,
-      shadows: 10,
-      whites: -25,
-      blacks: 4,
-      sharpness: 10,
-      grain: 10,
-    },
-  },
-  {
-    id: "vsco01_fuji400h",
-    name: "S - Fuji 400H",
-    vietnameseName: "VSCO Fuji 400H",
-    description: "Fuji Pro 400H chuẩn VSCO: vùng sáng mịn, ánh xanh bạc hà nhẹ và hạt film 25 cân bằng.",
-    category: "vsco",
-    tags: ["fuji", "cool", "popular"],
-    popular: true,
-    cssFilter: "hue-rotate(5deg)",
-    swatchColors: ["#9ad1c0", "#f2e4ce"],
-    tintColor: "rgba(135, 205, 185, 0.12)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.4,
-    lightroomPreset: {
-      contrast: 10,
-      highlights: -10,
-      shadows: 15,
-      whites: -30,
-      blacks: 14,
-      temperature: -4,
-      tint: -6,
-      sharpness: 10,
-      grain: 25,
-    },
-  },
-  {
-    id: "vsco01_fuji400h_plus",
-    name: "S - Fuji 400H +",
-    vietnameseName: "VSCO Fuji 400H +",
-    description: "Fuji 400H biến thể Fade +: nâng vùng tối mạnh (blacks +30) tạo lớp sương vintage mềm mại.",
-    category: "vsco",
-    tags: ["fuji", "cool"],
-    cssFilter: "hue-rotate(6deg)",
-    swatchColors: ["#a8d6c7", "#ebe0cf"],
-    tintColor: "rgba(145, 210, 190, 0.14)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.45,
-    lightroomPreset: {
-      contrast: 8,
-      highlights: -10,
-      shadows: 15,
-      whites: -30,
-      blacks: 30,
-      temperature: -4,
-      tint: -8,
-      sharpness: 10,
-      grain: 30,
-    },
-  },
-  {
-    id: "vsco01_fuji400h_minus",
-    name: "S - Fuji 400H -",
-    vietnameseName: "VSCO Fuji 400H -",
-    description: "Fuji 400H biến thể trong (-): giữ đen sâu nhẹ, màu sắc thanh thoát và hạt mịn hơn (20).",
-    category: "vsco",
-    tags: ["fuji", "cool"],
-    cssFilter: "hue-rotate(4deg)",
-    swatchColors: ["#8bc4b2", "#f5ead7"],
-    tintColor: "rgba(125, 195, 175, 0.1)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.35,
-    lightroomPreset: {
-      contrast: 12,
-      highlights: -10,
-      shadows: 15,
-      whites: -30,
-      blacks: 8,
-      tint: -4,
-      sharpness: 10,
-      grain: 20,
-    },
-  },
-  {
-    id: "vsco01_fuji800z",
-    name: "S - Fuji 800Z",
-    vietnameseName: "VSCO Fuji 800Z",
-    description: "Fuji 800Z chuẩn: nền tối nâng mờ rõ (+32), sắc xanh lục nhẹ ở vùng tối và hạt film 40.",
-    category: "vsco",
-    tags: ["fuji", "retro"],
-    cssFilter: "hue-rotate(6deg)",
-    swatchColors: ["#689c87", "#e3cfb2"],
-    tintColor: "rgba(110, 175, 145, 0.12)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.5,
-    lightroomPreset: {
-      contrast: 10,
-      highlights: -15,
-      shadows: 15,
-      whites: -25,
-      blacks: 32,
-      tint: -6,
-      sharpness: 10,
-      grain: 40,
-    },
-  },
-  {
-    id: "vsco01_fuji800z_plus",
-    name: "S - Fuji 800Z +",
-    vietnameseName: "VSCO Fuji 800Z +",
-    description: "Fuji 800Z biến thể Fade +: bóng đen nâng mờ cao (+42) đậm chất phim quá hạn thập niên 90.",
-    category: "vsco",
-    tags: ["fuji", "retro"],
-    cssFilter: "hue-rotate(6deg) sepia(0.06)",
-    swatchColors: ["#7ba895", "#e8d5b9"],
-    tintColor: "rgba(130, 185, 155, 0.14)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.55,
-    lightroomPreset: {
-      contrast: 8,
-      highlights: -15,
-      shadows: 15,
-      whites: -25,
-      blacks: 42,
-      temperature: 4,
-      tint: -6,
-      sharpness: 10,
-      grain: 45,
-    },
-  },
-  {
-    id: "vsco01_fuji800z_minus",
-    name: "S - Fuji 800Z -",
-    vietnameseName: "VSCO Fuji 800Z -",
-    description: "Fuji 800Z biến thể nhẹ (-): fade vừa (+22), giữ vùng tối chắc hơn cùng hạt 35.",
-    category: "vsco",
-    tags: ["fuji", "retro"],
-    cssFilter: "hue-rotate(5deg)",
-    swatchColors: ["#598f79", "#dec8ab"],
-    tintColor: "rgba(105, 168, 138, 0.1)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.45,
-    lightroomPreset: {
-      contrast: 12,
-      highlights: -15,
-      shadows: 15,
-      whites: -25,
-      blacks: 22,
-      tint: -4,
-      sharpness: 10,
-      grain: 35,
-    },
-  },
-  {
-    id: "vsco01_ilford_hp5",
-    name: "S - Ilford HP5",
-    vietnameseName: "VSCO Ilford HP5",
-    description: "Đen trắng Ilford HP5 chuẩn VSCO: tương phản cân bằng, nâng điểm đen nhẹ (+16) và hạt film 45.",
-    category: "vsco",
-    tags: ["bw", "retro"],
-    cssFilter: "grayscale(1)",
-    swatchColors: ["#d4d4d8", "#27272a"],
-    grainMultiplier: 0.55,
-    lightroomPreset: {
-      contrast: 14,
-      highlights: -5,
-      shadows: 10,
-      whites: -5,
-      blacks: 16,
-      sharpness: 10,
-      grain: 45,
-    },
-  },
-  {
-    id: "vsco01_ilford_hp5_plus",
-    name: "S - Ilford HP5 +",
-    vietnameseName: "VSCO Ilford HP5 +",
-    description: "Ilford HP5 biến thể Fade +: bóng đen nâng mờ đậm (+48) kiểu ảnh tráng đẩy phim đen trắng.",
-    category: "vsco",
-    tags: ["bw", "retro"],
-    cssFilter: "grayscale(1)",
-    swatchColors: ["#d4d4d8", "#3f3f46"],
-    grainMultiplier: 0.6,
-    lightroomPreset: {
-      contrast: 12,
-      highlights: -5,
-      shadows: 10,
-      whites: -5,
-      blacks: 48,
-      sharpness: 10,
-      grain: 50,
-    },
-  },
-  {
-    id: "vsco01_ilford_hp5_minus",
-    name: "S - Ilford HP5 -",
-    vietnameseName: "VSCO Ilford HP5 -",
-    description: "Ilford HP5 biến thể tương phản (-): nền đen sâu gọn, không fade và hạt film 40.",
-    category: "vsco",
-    tags: ["bw"],
-    cssFilter: "grayscale(1)",
-    swatchColors: ["#e4e4e7", "#18181b"],
-    grainMultiplier: 0.5,
-    lightroomPreset: {
-      contrast: 18,
-      highlights: -5,
-      shadows: 10,
-      whites: -5,
-      blacks: -4,
-      sharpness: 10,
-      grain: 40,
-    },
-  },
-  {
-    id: "vsco01_portra160",
-    name: "S - Kodak Portra 160",
-    vietnameseName: "VSCO Kodak Portra 160",
-    description: "Portra 160 chuẩn VSCO: da sáng sạch, vùng tối dịu nhẹ (+8) và hạt mịn đặc trưng ISO 160.",
-    category: "vsco",
-    tags: ["warm", "popular"],
-    popular: true,
-    cssFilter: "sepia(0.08)",
-    swatchColors: ["#f0c9a8", "#b87a5e"],
-    tintColor: "rgba(255, 224, 195, 0.1)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.35,
-    lightroomPreset: {
-      contrast: 6,
-      shadows: 10,
-      whites: -10,
-      blacks: 8,
-      temperature: 10,
-      tint: 4,
-      sharpness: 10,
-      grain: 20,
-    },
-  },
-  {
-    id: "vsco01_portra160_plus",
-    name: "S - Kodak Portra 160 +",
-    vietnameseName: "VSCO Kodak Portra 160 +",
-    description: "Portra 160 biến thể Fade +: nâng điểm đen (+28) tạo sắc kem cổ điển và hạt film 30.",
-    category: "vsco",
-    tags: ["warm", "retro"],
-    cssFilter: "sepia(0.1)",
-    swatchColors: ["#f2d2b6", "#c48c70"],
-    tintColor: "rgba(255, 226, 196, 0.12)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.45,
-    lightroomPreset: {
-      contrast: 4,
-      shadows: 10,
-      blacks: 28,
-      temperature: 12,
-      tint: 4,
-      sharpness: 10,
-      grain: 30,
-    },
-  },
-  {
-    id: "vsco01_portra160_minus",
-    name: "S - Kodak Portra 160 -",
-    vietnameseName: "VSCO Kodak Portra 160 -",
-    description: "Portra 160 biến thể trong (-): không nâng đen, màu trong trẻo và hạt mịn 20.",
-    category: "vsco",
-    tags: ["warm"],
-    cssFilter: "sepia(0.06)",
-    swatchColors: ["#ecc09c", "#ad6e52"],
-    tintColor: "rgba(255, 220, 188, 0.08)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.35,
-    lightroomPreset: {
-      contrast: 10,
-      shadows: 10,
-      temperature: 8,
-      tint: 4,
-      sharpness: 10,
-      grain: 20,
-    },
-  },
-  {
-    id: "vsco01_portra400",
-    name: "S - Kodak Portra 400",
-    vietnameseName: "VSCO Kodak Portra 400",
-    description: "Portra 400 huyền thoại của VSCO: Highlights -10, Shadows +20, Whites -10, Saturation +5 và hạt 25.",
-    category: "vsco",
-    tags: ["warm", "retro", "popular"],
-    popular: true,
-    cssFilter: "sepia(0.09)",
-    swatchColors: ["#e8b88a", "#c97b63"],
-    tintColor: "rgba(255, 220, 185, 0.11)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.4,
-    lightroomPreset: {
-      contrast: 8,
-      highlights: -10,
-      shadows: 20,
-      whites: -10,
-      blacks: 8,
-      temperature: 10,
-      tint: 4,
-      saturation: 5,
-      sharpness: 10,
-      grain: 25,
-    },
-  },
-  {
-    id: "vsco01_portra400_plus",
-    name: "S - Kodak Portra 400 +",
-    vietnameseName: "VSCO Kodak Portra 400 +",
-    description: "Portra 400 biến thể Fade +: nâng điểm đen rõ (+24), giữ tông da ấm và hạt film 35.",
-    category: "vsco",
-    tags: ["warm", "retro"],
-    cssFilter: "sepia(0.11)",
-    swatchColors: ["#ecc299", "#cc886e"],
-    tintColor: "rgba(255, 222, 188, 0.13)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.45,
-    lightroomPreset: {
-      contrast: 6,
-      highlights: -10,
-      shadows: 20,
-      whites: -10,
-      blacks: 24,
-      temperature: 12,
-      tint: 4,
-      saturation: 5,
-      sharpness: 10,
-      grain: 35,
-    },
-  },
-  {
-    id: "vsco01_portra400_minus",
-    name: "S - Kodak Portra 400 -",
-    vietnameseName: "VSCO Kodak Portra 400 -",
-    description: "Portra 400 biến thể sạch (-): giữ độ sâu vùng tối tự nhiên, hạt nhẹ (20) và sắc ấm cân bằng.",
-    category: "vsco",
-    tags: ["warm"],
-    cssFilter: "sepia(0.08)",
-    swatchColors: ["#e3b081", "#bd6f57"],
-    tintColor: "rgba(255, 218, 180, 0.1)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.35,
-    lightroomPreset: {
-      contrast: 10,
-      highlights: -10,
-      shadows: 20,
-      whites: -10,
-      temperature: 8,
-      tint: 4,
-      saturation: 5,
-      sharpness: 10,
-      grain: 20,
-    },
-  },
-  {
-    id: "vsco01_portra800",
-    name: "S - Kodak Portra 800",
-    vietnameseName: "VSCO Kodak Portra 800",
-    description: "Portra 800 chuẩn VSCO: ấm sâu hơn Portra 400 với Highlights -15, Shadows +15 và hạt film 40.",
-    category: "vsco",
-    tags: ["warm", "retro", "popular"],
-    popular: true,
-    cssFilter: "sepia(0.12)",
-    swatchColors: ["#e09f67", "#9e5438"],
-    tintColor: "rgba(255, 206, 155, 0.12)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.5,
-    lightroomPreset: {
-      contrast: 10,
-      highlights: -15,
-      shadows: 15,
-      whites: -10,
-      blacks: 12,
-      temperature: 16,
-      tint: 4,
-      sharpness: 10,
-      grain: 40,
-    },
-  },
-  {
-    id: "vsco01_portra800_plus",
-    name: "S - Kodak Portra 800 +",
-    vietnameseName: "VSCO Kodak Portra 800 +",
-    description: "Portra 800 biến thể Fade +: nâng điểm đen (+28) tạo nền ảnh ấm dịu và hạt film 45.",
-    category: "vsco",
-    tags: ["warm", "retro"],
-    cssFilter: "sepia(0.14)",
-    swatchColors: ["#e5ac7a", "#ab6649"],
-    tintColor: "rgba(255, 210, 160, 0.14)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.55,
-    lightroomPreset: {
-      contrast: 8,
-      highlights: -15,
-      shadows: 15,
-      whites: -10,
-      blacks: 28,
-      temperature: 18,
-      tint: 6,
-      sharpness: 10,
-      grain: 45,
-    },
-  },
-  {
-    id: "vsco01_portra800_plusplus",
-    name: "S - Kodak Portra 800 ++",
-    vietnameseName: "VSCO Kodak Portra 800 ++",
-    description: "Portra 800 biến thể ++: bóng đen mờ xanh-xám đậm (+38) đặc trưng phim hết hạn và hạt film 45.",
-    category: "vsco",
-    tags: ["warm", "retro"],
-    cssFilter: "sepia(0.16)",
-    swatchColors: ["#d4a67f", "#665c69"],
-    tintColor: "rgba(220, 198, 175, 0.14)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.55,
-    lightroomPreset: {
-      contrast: 6,
-      highlights: -15,
-      shadows: 15,
-      whites: -10,
-      blacks: 38,
-      temperature: 14,
-      tint: 4,
-      sharpness: 10,
-      grain: 45,
-    },
-  },
-  {
-    id: "vsco01_portra800_minus",
-    name: "S - Kodak Portra 800 -",
-    vietnameseName: "VSCO Kodak Portra 800 -",
-    description: "Portra 800 biến thể gọn (-): điểm đen chắc, ít mờ đục và hạt film vừa phải (30).",
-    category: "vsco",
-    tags: ["warm"],
-    cssFilter: "sepia(0.1)",
-    swatchColors: ["#d99459", "#8f482c"],
-    tintColor: "rgba(255, 200, 148, 0.1)",
-    tintBlend: "soft-light",
-    grainMultiplier: 0.45,
-    lightroomPreset: {
-      contrast: 12,
-      highlights: -15,
-      shadows: 15,
-      whites: -10,
-      blacks: 4,
-      temperature: 14,
-      tint: 4,
-      sharpness: 10,
-      grain: 30,
-    },
-  },
-  {
-    id: "vsco01_tmax3200",
-    name: "S - Kodak T-MAX 3200",
-    vietnameseName: "VSCO Kodak T-MAX 3200",
-    description: "T-MAX 3200 chuẩn VSCO: đen trắng ISO cực cao, bóng mờ (+36) và hạt film tối đa phong cách đường phố đêm.",
-    category: "vsco",
-    tags: ["bw", "retro"],
-    cssFilter: "grayscale(1)",
-    swatchColors: ["#d4d4d8", "#27272a"],
-    grainMultiplier: 0.7,
-    lightroomPreset: {
-      contrast: 18,
-      highlights: -15,
-      shadows: 10,
-      whites: -20,
-      blacks: 36,
-      sharpness: 10,
-      grain: 75,
-    },
-  },
-  {
-    id: "vsco01_tmax3200_plus",
-    name: "S - Kodak T-MAX 3200 +",
-    vietnameseName: "VSCO Kodak T-MAX 3200 +",
-    description: "T-MAX 3200 biến thể Fade +: nâng điểm đen rất cao (+58) kết hợp hạt film dày đặc đầy gai góc.",
-    category: "vsco",
-    tags: ["bw", "retro"],
-    cssFilter: "grayscale(1)",
-    swatchColors: ["#cbd5e1", "#52525b"],
-    grainMultiplier: 0.75,
-    lightroomPreset: {
-      contrast: 14,
-      highlights: -15,
-      shadows: 10,
-      whites: -20,
-      blacks: 58,
-      sharpness: 10,
-      grain: 82,
-    },
-  },
-  {
-    id: "vsco01_tmax3200_minus",
-    name: "S - Kodak T-MAX 3200 -",
-    vietnameseName: "VSCO Kodak T-MAX 3200 -",
-    description: "T-MAX 3200 biến thể (-): tương phản cao hơn với điểm đen gọn (+18) và hạt film mạnh.",
-    category: "vsco",
-    tags: ["bw"],
-    cssFilter: "grayscale(1)",
-    swatchColors: ["#e4e4e7", "#18181b"],
-    grainMultiplier: 0.65,
-    lightroomPreset: {
-      contrast: 22,
-      highlights: -15,
-      shadows: 10,
-      whites: -20,
-      blacks: 18,
-      sharpness: 10,
-      grain: 68,
-    },
-  },
-  {
-    id: "vsco01_trix400",
-    name: "S - Kodak TRI-X 400",
-    vietnameseName: "VSCO Kodak TRI-X 400",
-    description: "Tri-X 400 chuẩn VSCO: đen trắng phóng sự huyền thoại với vùng tối nâng nhẹ (+16) và hạt film 50.",
-    category: "vsco",
-    tags: ["bw", "retro", "popular"],
-    popular: true,
-    cssFilter: "grayscale(1)",
-    swatchColors: ["#e5e5e5", "#171717"],
-    grainMultiplier: 0.55,
-    lightroomPreset: {
-      contrast: 20,
-      highlights: -20,
-      shadows: 10,
-      blacks: 16,
-      sharpness: 10,
-      grain: 50,
-    },
-  },
-  {
-    id: "vsco01_trix400_plus",
-    name: "S - Kodak TRI-X 400 +",
-    vietnameseName: "VSCO Kodak TRI-X 400 +",
-    description: "Tri-X 400 biến thể +: tăng độ sâu S-curve, bóng tối mờ nhẹ (+22) và hạt film 55.",
-    category: "vsco",
-    tags: ["bw", "retro"],
-    cssFilter: "grayscale(1)",
-    swatchColors: ["#e4e4e7", "#27272a"],
-    grainMultiplier: 0.6,
-    lightroomPreset: {
-      contrast: 26,
-      highlights: -20,
-      shadows: 20,
-      blacks: 22,
-      sharpness: 10,
-      grain: 55,
-    },
-  },
-  {
-    id: "vsco01_trix400_plusplus",
-    name: "S - Kodak TRI-X 400 ++",
-    vietnameseName: "VSCO Kodak TRI-X 400 ++",
-    description: "Tri-X 400 biến thể ++: bóng đen mờ đậm (+48), tương phản S-curve mạnh và hạt film 60.",
-    category: "vsco",
-    tags: ["bw", "retro"],
-    cssFilter: "grayscale(1)",
-    swatchColors: ["#d4d4d8", "#3f3f46"],
-    grainMultiplier: 0.65,
-    lightroomPreset: {
-      contrast: 24,
-      highlights: -20,
-      shadows: 20,
-      blacks: 48,
-      sharpness: 10,
-      grain: 60,
-    },
-  },
-  {
-    id: "vsco01_trix400_minus",
-    name: "S - Kodak TRI-X 400 -",
-    vietnameseName: "VSCO Kodak TRI-X 400 -",
-    description: "Tri-X 400 biến thể sạch (-): không fade, tương phản gãy gọn và hạt film vừa phải (40).",
-    category: "vsco",
-    tags: ["bw"],
-    cssFilter: "grayscale(1)",
-    swatchColors: ["#f4f4f5", "#09090b"],
-    grainMultiplier: 0.5,
-    lightroomPreset: {
-      contrast: 22,
-      highlights: -20,
-      shadows: 10,
-      blacks: -8,
-      sharpness: 10,
-      grain: 40,
-    },
-  },
+      "highlightHue": 57,
+      "highlightSat": 24,
+      "colorBalance": 9,
+      "noiseReduction": 12,
+      "vignette": -32
+    },
+    "tags": [
+      "warm",
+      "creative"
+    ],
+    "vignette": true,
+    "vignetteStrength": 0.32,
+    "tintColor": "rgba(219, 213, 112, 0.10)",
+    "tintBlend": "soft-light"
+  },
+  {
+    "id": "vintage-lightroom-touch-of-vintage-green",
+    "name": "Touch of Vintage Green",
+    "vietnameseName": "Touch of Vintage Green",
+    "description": "Bộ màu Vintage Lightroom: tông ấm cổ điển, phân màu sáng/tối đặc trưng.",
+    "category": "retro",
+    "cssFilter": "contrast(1.06) sepia(0.06)",
+    "swatchColors": [
+      "#bfd874",
+      "#24668a"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "exposure": 0.4,
+      "contrast": 18,
+      "highlights": -18,
+      "shadows": 4,
+      "temperature": 14,
+      "tint": -1,
+      "vibrance": -40,
+      "saturation": 3,
+      "hsl": {
+        "red": {
+          "hue": -15,
+          "sat": -27,
+          "lum": 20
+        },
+        "orange": {
+          "hue": 22,
+          "sat": 10,
+          "lum": 55
+        },
+        "yellow": {
+          "hue": 38,
+          "sat": 10,
+          "lum": 6
+        },
+        "green": {
+          "hue": 21,
+          "sat": -31,
+          "lum": 5
+        },
+        "aqua": {
+          "hue": 27,
+          "sat": 21,
+          "lum": 0
+        },
+        "blue": {
+          "hue": -19,
+          "sat": 33,
+          "lum": 23
+        },
+        "purple": {
+          "hue": 3,
+          "sat": 27,
+          "lum": 0
+        },
+        "magenta": {
+          "hue": 23,
+          "sat": 27,
+          "lum": 21
+        }
+      },
+      "shadowHue": 201,
+      "shadowSat": 41,
+      "highlightHue": 75,
+      "highlightSat": 30,
+      "colorBalance": 38,
+      "clarity": -4,
+      "sharpness": 34,
+      "noiseReduction": 100
+    },
+    "tags": [
+      "warm",
+      "creative"
+    ],
+    "tintColor": "rgba(112, 181, 219, 0.10)",
+    "tintBlend": "soft-light"
+  },
+  {
+    "id": "vintage-lightroom-vintage-fade",
+    "name": "Vintage Fade",
+    "vietnameseName": "Vintage Fade",
+    "description": "Bộ màu Vintage Lightroom: tông ấm cổ điển, bảng màu dịu nhẹ, phân màu sáng/tối đặc trưng.",
+    "category": "retro",
+    "cssFilter": "sepia(0.17)",
+    "swatchColors": [
+      "#e2e468",
+      "#7f5f2e"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "contrast": 4,
+      "highlights": -21,
+      "shadows": 21,
+      "temperature": 43,
+      "tint": -1,
+      "vibrance": -10,
+      "saturation": -35,
+      "hsl": {
+        "red": {
+          "hue": 0,
+          "sat": -40,
+          "lum": 10
+        },
+        "orange": {
+          "hue": 0,
+          "sat": -40,
+          "lum": 10
+        },
+        "yellow": {
+          "hue": 0,
+          "sat": -40,
+          "lum": 0
+        },
+        "green": {
+          "hue": 0,
+          "sat": -30,
+          "lum": 0
+        },
+        "aqua": {
+          "hue": 0,
+          "sat": -40,
+          "lum": 10
+        },
+        "blue": {
+          "hue": 0,
+          "sat": -50,
+          "lum": 20
+        },
+        "purple": {
+          "hue": 0,
+          "sat": -50,
+          "lum": 20
+        },
+        "magenta": {
+          "hue": 0,
+          "sat": -50,
+          "lum": 10
+        }
+      },
+      "shadowHue": 36,
+      "shadowSat": 27,
+      "highlightHue": 61,
+      "highlightSat": 22,
+      "colorBalance": -17,
+      "clarity": -15,
+      "noiseReduction": 12
+    },
+    "tags": [
+      "warm",
+      "creative"
+    ],
+    "tintColor": "rgba(219, 176, 112, 0.10)",
+    "tintBlend": "soft-light"
+  },
+  {
+    "id": "vintage-vegas-vintage-vegas-test2",
+    "name": "Vintage Vegas [test2]",
+    "vietnameseName": "Vintage Vegas [test2]",
+    "description": "Bộ màu Vintage Vegas: bảng màu dịu nhẹ, phân màu sáng/tối đặc trưng.",
+    "category": "retro",
+    "cssFilter": "contrast(1.06)",
+    "swatchColors": [
+      "#e4e665",
+      "#1c2d92"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "exposure": 0.1,
+      "contrast": 54,
+      "highlights": -8,
+      "shadows": 19,
+      "saturation": -31,
+      "hsl": {
+        "orange": {
+          "hue": 0,
+          "sat": -41,
+          "lum": 0
+        },
+        "yellow": {
+          "hue": 2,
+          "sat": -77,
+          "lum": 0
+        },
+        "green": {
+          "hue": 0,
+          "sat": 0,
+          "lum": 3
+        },
+        "blue": {
+          "hue": 8,
+          "sat": 62,
+          "lum": 0
+        },
+        "purple": {
+          "hue": 0,
+          "sat": 41,
+          "lum": 6
+        },
+        "magenta": {
+          "hue": 0,
+          "sat": 23,
+          "lum": 0
+        }
+      },
+      "shadowHue": 231,
+      "shadowSat": 52,
+      "highlightHue": 61,
+      "highlightSat": 76,
+      "colorBalance": -25,
+      "clarity": 37,
+      "noiseReduction": 12
+    },
+    "tags": [
+      "warm",
+      "creative"
+    ],
+    "tintColor": "rgba(217, 219, 112, 0.10)",
+    "tintBlend": "soft-light"
+  },
+  {
+    "id": "vintage-winter-berry-pie",
+    "name": "Berry Pie",
+    "vietnameseName": "Berry Pie",
+    "description": "Bộ màu Vintage Winter: nền tối mờ lì (matte fade), phân màu sáng/tối đặc trưng.",
+    "category": "retro",
+    "cssFilter": "contrast(0.94)",
+    "swatchColors": [
+      "#b9aa92",
+      "#854691"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "highlights": -100,
+      "fade": 31,
+      "hsl": {
+        "yellow": {
+          "hue": 0,
+          "sat": -2,
+          "lum": 0
+        },
+        "green": {
+          "hue": 35,
+          "sat": -55,
+          "lum": 0
+        },
+        "aqua": {
+          "hue": 100,
+          "sat": 12,
+          "lum": 0
+        },
+        "blue": {
+          "hue": 0,
+          "sat": 16,
+          "lum": 0
+        },
+        "purple": {
+          "hue": 0,
+          "sat": 15,
+          "lum": 0
+        }
+      },
+      "shadowHue": 291,
+      "shadowSat": 13,
+      "colorBalance": 2,
+      "clarity": 9,
+      "noiseReduction": 12
+    },
+    "tags": [
+      "cool",
+      "creative"
+    ],
+    "fadeOverlay": "rgba(32, 30, 34, 0.18)"
+  },
+  {
+    "id": "vintage-winter-cool-morning",
+    "name": "Cool Morning",
+    "vietnameseName": "Cool Morning",
+    "description": "Bộ màu Vintage Winter: nền tối mờ lì (matte fade), phân màu sáng/tối đặc trưng.",
+    "category": "retro",
+    "cssFilter": "contrast(0.94)",
+    "swatchColors": [
+      "#bfab8c",
+      "#443c9a"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "highlights": -100,
+      "shadows": 17,
+      "fade": 31,
+      "hsl": {
+        "yellow": {
+          "hue": 0,
+          "sat": -2,
+          "lum": 0
+        },
+        "green": {
+          "hue": 35,
+          "sat": -55,
+          "lum": 0
+        },
+        "aqua": {
+          "hue": 100,
+          "sat": 12,
+          "lum": 0
+        },
+        "blue": {
+          "hue": 0,
+          "sat": 16,
+          "lum": 0
+        }
+      },
+      "shadowHue": 245,
+      "shadowSat": 23,
+      "highlightHue": 175,
+      "highlightSat": 8,
+      "colorBalance": 2,
+      "clarity": 43,
+      "noiseReduction": 12
+    },
+    "tags": [
+      "cool",
+      "creative"
+    ],
+    "fadeOverlay": "rgba(32, 30, 34, 0.18)",
+    "tintColor": "rgba(121, 112, 219, 0.10)",
+    "tintBlend": "soft-light"
+  },
+  {
+    "id": "vintage-winter-country-winter",
+    "name": "Country Winter",
+    "vietnameseName": "Country Winter",
+    "description": "Bộ màu Vintage Winter: nền tối mờ lì (matte fade), phân màu sáng/tối đặc trưng.",
+    "category": "retro",
+    "cssFilter": "contrast(0.94)",
+    "swatchColors": [
+      "#b9aa92",
+      "#374a9f"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "highlights": -100,
+      "fade": 31,
+      "hsl": {
+        "red": {
+          "hue": 0,
+          "sat": 17,
+          "lum": 0
+        },
+        "orange": {
+          "hue": 0,
+          "sat": 23,
+          "lum": 0
+        },
+        "yellow": {
+          "hue": 3,
+          "sat": 36,
+          "lum": 0
+        },
+        "green": {
+          "hue": -100,
+          "sat": -55,
+          "lum": 0
+        },
+        "aqua": {
+          "hue": 45,
+          "sat": 12,
+          "lum": 0
+        },
+        "blue": {
+          "hue": -30,
+          "sat": 16,
+          "lum": 0
+        },
+        "purple": {
+          "hue": -43,
+          "sat": 15,
+          "lum": 0
+        }
+      },
+      "shadowHue": 229,
+      "shadowSat": 29,
+      "colorBalance": 2,
+      "clarity": 13,
+      "noiseReduction": 12
+    },
+    "tags": [
+      "cool",
+      "creative"
+    ],
+    "fadeOverlay": "rgba(32, 30, 34, 0.18)",
+    "tintColor": "rgba(112, 131, 219, 0.10)",
+    "tintBlend": "soft-light"
+  },
+  {
+    "id": "vintage-winter-sweet-frost",
+    "name": "Sweet Frost",
+    "vietnameseName": "Sweet Frost",
+    "description": "Bộ màu Vintage Winter: nền tối mờ lì (matte fade), phân màu sáng/tối đặc trưng.",
+    "category": "retro",
+    "cssFilter": "contrast(0.94)",
+    "swatchColors": [
+      "#c9c482",
+      "#2e22b4"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "highlights": -100,
+      "fade": 31,
+      "hsl": {
+        "yellow": {
+          "hue": 0,
+          "sat": -2,
+          "lum": 0
+        },
+        "green": {
+          "hue": 35,
+          "sat": -55,
+          "lum": 0
+        },
+        "aqua": {
+          "hue": 100,
+          "sat": 12,
+          "lum": 0
+        },
+        "blue": {
+          "hue": 0,
+          "sat": 16,
+          "lum": 0
+        }
+      },
+      "shadowHue": 245,
+      "shadowSat": 54,
+      "highlightHue": 56,
+      "highlightSat": 22,
+      "colorBalance": 2,
+      "clarity": 3,
+      "noiseReduction": 12
+    },
+    "tags": [
+      "warm",
+      "cool",
+      "creative"
+    ],
+    "fadeOverlay": "rgba(32, 30, 34, 0.18)",
+    "tintColor": "rgba(121, 112, 219, 0.10)",
+    "tintBlend": "soft-light"
+  },
+  {
+    "id": "t-nhi-n-natural-natural-light-collection-01-lr4",
+    "name": "Natural Light Collection 01 Lr4 color-shop",
+    "vietnameseName": "Natural Light Collection 01 Lr4 color-shop",
+    "description": "Bộ màu Tự nhiên (Natural): tông ấm cổ điển, nền tối mờ lì (matte fade), màu sắc rực rỡ, phân màu sáng/tối đặc trưng, có hạt phim analog.",
+    "category": "pretty",
+    "cssFilter": "contrast(0.88) sepia(0.22)",
+    "swatchColors": [
+      "#d9e665",
+      "#5836a0"
+    ],
+    "grainMultiplier": 0.79,
+    "lightroomPreset": {
+      "contrast": 60,
+      "highlights": -30,
+      "shadows": 30,
+      "whites": 10,
+      "fade": 62,
+      "temperature": 100,
+      "tint": -28,
+      "vibrance": 30,
+      "saturation": -30,
+      "hsl": {
+        "red": {
+          "hue": 0,
+          "sat": 20,
+          "lum": 40
+        },
+        "orange": {
+          "hue": 0,
+          "sat": 5,
+          "lum": 5
+        },
+        "yellow": {
+          "hue": 0,
+          "sat": 5,
+          "lum": 0
+        },
+        "green": {
+          "hue": 0,
+          "sat": 5,
+          "lum": 0
+        },
+        "aqua": {
+          "hue": -10,
+          "sat": 0,
+          "lum": 0
+        },
+        "blue": {
+          "hue": -10,
+          "sat": 0,
+          "lum": 0
+        }
+      },
+      "shadowHue": 259,
+      "shadowSat": 30,
+      "highlightHue": 66,
+      "highlightSat": 34,
+      "colorBalance": 20,
+      "clarity": 50,
+      "sharpness": 25,
+      "noiseReduction": 12,
+      "grain": 23,
+      "grainSize": 10
+    },
+    "tags": [
+      "warm",
+      "creative"
+    ],
+    "fadeOverlay": "rgba(32, 30, 34, 0.18)",
+    "tintColor": "rgba(208, 219, 112, 0.10)",
+    "tintBlend": "soft-light"
+  },
+  {
+    "id": "t-nhi-n-natural-natural-light-collection-04-lr4",
+    "name": "Natural Light Collection 04 Lr4 color-shop",
+    "vietnameseName": "Natural Light Collection 04 Lr4 color-shop",
+    "description": "Bộ màu Tự nhiên (Natural): nền tối mờ lì (matte fade), phân màu sáng/tối đặc trưng, có hạt phim analog.",
+    "category": "pretty",
+    "cssFilter": "contrast(0.89)",
+    "swatchColors": [
+      "#bbc784",
+      "#934343"
+    ],
+    "grainMultiplier": 0.89,
+    "lightroomPreset": {
+      "contrast": 55,
+      "highlights": -40,
+      "shadows": 80,
+      "whites": -25,
+      "blacks": 68,
+      "fade": 56,
+      "temperature": 3,
+      "tint": 10,
+      "hsl": {
+        "red": {
+          "hue": 30,
+          "sat": -10,
+          "lum": 10
+        },
+        "orange": {
+          "hue": 0,
+          "sat": -20,
+          "lum": 20
+        },
+        "yellow": {
+          "hue": -25,
+          "sat": -20,
+          "lum": 0
+        },
+        "green": {
+          "hue": 0,
+          "sat": 0,
+          "lum": -5
+        },
+        "aqua": {
+          "hue": -20,
+          "sat": 0,
+          "lum": 0
+        },
+        "blue": {
+          "hue": -20,
+          "sat": 0,
+          "lum": 0
+        },
+        "purple": {
+          "hue": 40,
+          "sat": 0,
+          "lum": 10
+        },
+        "magenta": {
+          "hue": 20,
+          "sat": 0,
+          "lum": 10
+        }
+      },
+      "shadowHue": 0,
+      "shadowSat": 16,
+      "highlightHue": 71,
+      "highlightSat": 17,
+      "sharpness": 15,
+      "noiseReduction": 12,
+      "grain": 29,
+      "grainSize": 28
+    },
+    "tags": [
+      "warm",
+      "creative"
+    ],
+    "fadeOverlay": "rgba(32, 30, 34, 0.18)"
+  },
+  {
+    "id": "t-nhi-n-natural-natural-light-collection-07-lr4",
+    "name": "Natural Light Collection 07 Lr4 color-shop",
+    "vietnameseName": "Natural Light Collection 07 Lr4 color-shop",
+    "description": "Bộ màu Tự nhiên (Natural): tông ấm cổ điển, nền tối mờ lì (matte fade), màu sắc rực rỡ, phân màu sáng/tối đặc trưng, có hạt phim analog.",
+    "category": "pretty",
+    "cssFilter": "contrast(0.9) sepia(0.22)",
+    "swatchColors": [
+      "#b365e6",
+      "#2d31a9"
+    ],
+    "grainMultiplier": 0.98,
+    "lightroomPreset": {
+      "contrast": 80,
+      "highlights": -30,
+      "shadows": 25,
+      "whites": -20,
+      "blacks": -60,
+      "fade": 52,
+      "temperature": 100,
+      "tint": -10,
+      "vibrance": 15,
+      "saturation": -3,
+      "hsl": {
+        "red": {
+          "hue": 30,
+          "sat": -15,
+          "lum": 20
+        },
+        "orange": {
+          "hue": 30,
+          "sat": -10,
+          "lum": 20
+        },
+        "yellow": {
+          "hue": -10,
+          "sat": -20,
+          "lum": 0
+        },
+        "green": {
+          "hue": 10,
+          "sat": -25,
+          "lum": -15
+        },
+        "aqua": {
+          "hue": 0,
+          "sat": -5,
+          "lum": 0
+        },
+        "blue": {
+          "hue": 5,
+          "sat": -20,
+          "lum": -20
+        },
+        "purple": {
+          "hue": 15,
+          "sat": -30,
+          "lum": 0
+        },
+        "magenta": {
+          "hue": 25,
+          "sat": -10,
+          "lum": 0
+        }
+      },
+      "shadowHue": 238,
+      "shadowSat": 40,
+      "highlightHue": 276,
+      "highlightSat": 13,
+      "clarity": 40,
+      "noiseReduction": 12,
+      "grain": 35,
+      "grainSize": 35
+    },
+    "tags": [
+      "warm",
+      "creative"
+    ],
+    "fadeOverlay": "rgba(32, 30, 34, 0.18)",
+    "tintColor": "rgba(112, 115, 219, 0.10)",
+    "tintBlend": "soft-light"
+  },
+  {
+    "id": "t-nhi-n-natural-natural-light-collection-10-lr4",
+    "name": "Natural Light Collection 10 Lr4 color-shop",
+    "vietnameseName": "Natural Light Collection 10 Lr4 color-shop",
+    "description": "Bộ màu Tự nhiên (Natural): ảnh đen trắng tương phản phim, có hạt phim analog.",
+    "category": "bw",
+    "cssFilter": "grayscale(1) contrast(0.89)",
+    "swatchColors": [
+      "#d9d8d2",
+      "#49494c"
+    ],
+    "grainMultiplier": 1.5,
+    "lightroomPreset": {
+      "contrast": 5,
+      "highlights": -35,
+      "shadows": 70,
+      "whites": 70,
+      "blacks": -35,
+      "fade": 56,
+      "temperature": 3,
+      "tint": 10,
+      "saturation": -100,
+      "clarity": -10,
+      "sharpness": 12,
+      "noiseReduction": 12,
+      "grain": 85,
+      "grainSize": 30
+    },
+    "tags": [
+      "pretty",
+      "creative"
+    ],
+    "fadeOverlay": "rgba(32, 30, 34, 0.18)"
+  },
+  {
+    "id": "vintage-wedding-vintage-wedding-01",
+    "name": "Vintage Wedding - 01",
+    "vietnameseName": "Vintage Wedding - 01",
+    "description": "Bộ màu Vintage Wedding: nền tối mờ lì (matte fade), màu sắc rực rỡ, có hạt phim analog.",
+    "category": "pretty",
+    "cssFilter": "contrast(0.94)",
+    "swatchColors": [
+      "#beab8d",
+      "#856751"
+    ],
+    "grainMultiplier": 0.81,
+    "lightroomPreset": {
+      "contrast": 10,
+      "highlights": -60,
+      "shadows": 69,
+      "whites": -19,
+      "blacks": -5,
+      "fade": 28,
+      "vibrance": 21,
+      "saturation": -10,
+      "hsl": {
+        "orange": {
+          "hue": 0,
+          "sat": 0,
+          "lum": 16
+        },
+        "yellow": {
+          "hue": 15,
+          "sat": -11,
+          "lum": 10
+        },
+        "green": {
+          "hue": 13,
+          "sat": -13,
+          "lum": 6
+        },
+        "aqua": {
+          "hue": 4,
+          "sat": -16,
+          "lum": 0
+        },
+        "blue": {
+          "hue": -9,
+          "sat": 0,
+          "lum": -9
+        }
+      },
+      "highlightHue": 49,
+      "highlightSat": 7,
+      "sharpness": 57,
+      "noiseReduction": 12,
+      "grain": 24
+    },
+    "tags": [
+      "retro",
+      "creative"
+    ],
+    "fadeOverlay": "rgba(32, 30, 34, 0.18)"
+  },
+  {
+    "id": "vintage-wedding-vintage-wedding-06",
+    "name": "Vintage Wedding - 06",
+    "vietnameseName": "Vintage Wedding - 06",
+    "description": "Bộ màu Vintage Wedding: cân chỉnh ánh sáng và sắc độ cân bằng tự nhiên.",
+    "category": "pretty",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#c0ab8c",
+      "#71523d"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "contrast": 10,
+      "highlights": -16,
+      "shadows": 30,
+      "whites": -16,
+      "blacks": 14,
+      "saturation": 5,
+      "hsl": {
+        "red": {
+          "hue": 6,
+          "sat": -1,
+          "lum": 0
+        },
+        "orange": {
+          "hue": 0,
+          "sat": -18,
+          "lum": 0
+        },
+        "yellow": {
+          "hue": 0,
+          "sat": -19,
+          "lum": 0
+        },
+        "green": {
+          "hue": 28,
+          "sat": -36,
+          "lum": 0
+        },
+        "aqua": {
+          "hue": 15,
+          "sat": 2,
+          "lum": 19
+        },
+        "blue": {
+          "hue": -4,
+          "sat": -32,
+          "lum": -4
+        },
+        "magenta": {
+          "hue": 13,
+          "sat": -20,
+          "lum": 10
+        }
+      },
+      "shadowHue": 176,
+      "shadowSat": 7,
+      "highlightHue": 0,
+      "highlightSat": 9,
+      "clarity": 15,
+      "sharpness": 24,
+      "noiseReduction": 22
+    },
+    "tags": [
+      "retro"
+    ]
+  },
+  {
+    "id": "vintage-wedding-vintage-wedding-12",
+    "name": "Vintage Wedding - 12",
+    "vietnameseName": "Vintage Wedding - 12",
+    "description": "Bộ màu Vintage Wedding: nền tối mờ lì (matte fade), màu sắc rực rỡ, có hạt phim analog.",
+    "category": "pretty",
+    "cssFilter": "contrast(0.95)",
+    "swatchColors": [
+      "#beab8d",
+      "#8c664a"
+    ],
+    "grainMultiplier": 0.9,
+    "lightroomPreset": {
+      "contrast": 55,
+      "highlights": -18,
+      "shadows": 30,
+      "whites": 61,
+      "blacks": 70,
+      "fade": 26,
+      "vibrance": -15,
+      "saturation": 20,
+      "hsl": {
+        "yellow": {
+          "hue": 6,
+          "sat": -51,
+          "lum": 0
+        },
+        "green": {
+          "hue": 40,
+          "sat": -40,
+          "lum": 0
+        },
+        "aqua": {
+          "hue": 4,
+          "sat": -30,
+          "lum": 0
+        },
+        "blue": {
+          "hue": 17,
+          "sat": 0,
+          "lum": 6
+        }
+      },
+      "shadowHue": 216,
+      "shadowSat": 8,
+      "highlightHue": 53,
+      "highlightSat": 7,
+      "sharpness": 89,
+      "noiseReduction": 12,
+      "grain": 30,
+      "grainSize": 27
+    },
+    "tags": [
+      "retro",
+      "creative"
+    ],
+    "fadeOverlay": "rgba(32, 30, 34, 0.18)"
+  },
+  {
+    "id": "vintage-wedding-vintage-wedding-19",
+    "name": "Vintage Wedding - 19",
+    "vietnameseName": "Vintage Wedding - 19",
+    "description": "Bộ màu Vintage Wedding: nền tối mờ lì (matte fade), phân màu sáng/tối đặc trưng.",
+    "category": "pretty",
+    "cssFilter": "contrast(0.95)",
+    "swatchColors": [
+      "#a9a1ce",
+      "#4b3b9c"
+    ],
+    "grainMultiplier": 0.68,
+    "lightroomPreset": {
+      "contrast": 12,
+      "highlights": 10,
+      "shadows": 35,
+      "whites": 10,
+      "blacks": 35,
+      "fade": 26,
+      "vibrance": -10,
+      "shadowHue": 250,
+      "shadowSat": 25,
+      "highlightHue": 250,
+      "highlightSat": 12,
+      "sharpness": 81,
+      "noiseReduction": 6,
+      "grain": 15
+    },
+    "tags": [
+      "retro",
+      "cool",
+      "creative"
+    ],
+    "fadeOverlay": "rgba(32, 30, 34, 0.18)",
+    "tintColor": "rgba(130, 112, 219, 0.10)",
+    "tintBlend": "soft-light"
+  },
+  {
+    "id": "vintage-wedding-vintage-wedding-26",
+    "name": "Vintage Wedding - 26",
+    "vietnameseName": "Vintage Wedding - 26",
+    "description": "Bộ màu Vintage Wedding: nền tối mờ lì (matte fade), màu sắc rực rỡ, phân màu sáng/tối đặc trưng.",
+    "category": "pretty",
+    "cssFilter": "contrast(0.94)",
+    "swatchColors": [
+      "#d0b79f",
+      "#856751"
+    ],
+    "grainMultiplier": 0.66,
+    "lightroomPreset": {
+      "contrast": 15,
+      "highlights": 5,
+      "shadows": 28,
+      "whites": 26,
+      "blacks": 28,
+      "fade": 28,
+      "vibrance": 25,
+      "saturation": 5,
+      "hsl": {
+        "yellow": {
+          "hue": 6,
+          "sat": -31,
+          "lum": 0
+        },
+        "green": {
+          "hue": 40,
+          "sat": -25,
+          "lum": 0
+        },
+        "aqua": {
+          "hue": 4,
+          "sat": -30,
+          "lum": 0
+        },
+        "blue": {
+          "hue": 0,
+          "sat": 0,
+          "lum": 6
+        }
+      },
+      "highlightHue": 29,
+      "highlightSat": 15,
+      "clarity": 37,
+      "sharpness": 81,
+      "noiseReduction": 6,
+      "grain": 14,
+      "grainSize": 65
+    },
+    "tags": [
+      "retro",
+      "warm",
+      "creative"
+    ],
+    "fadeOverlay": "rgba(32, 30, 34, 0.18)"
+  },
+  {
+    "id": "vintage-wedding-vintage-wedding-35-b-w",
+    "name": "Vintage Wedding - 35 b&w",
+    "vietnameseName": "Vintage Wedding - 35 b&w",
+    "description": "Bộ màu Vintage Wedding: ảnh đen trắng tương phản phim.",
+    "category": "bw",
+    "cssFilter": "grayscale(1) contrast(0.92)",
+    "swatchColors": [
+      "#d9d8d2",
+      "#49494c"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "contrast": 22,
+      "highlights": 12,
+      "shadows": 56,
+      "whites": 41,
+      "blacks": -25,
+      "fade": 41,
+      "saturation": -100,
+      "shadowHue": 34,
+      "shadowSat": 5,
+      "highlightHue": 72,
+      "highlightSat": 5,
+      "sharpness": 76,
+      "noiseReduction": 12
+    },
+    "tags": [
+      "pretty",
+      "retro",
+      "creative"
+    ],
+    "fadeOverlay": "rgba(32, 30, 34, 0.18)"
+  },
+  {
+    "id": "pretty-fine-art-film-azure-mist-pretty-presets-l",
+    "name": "Azure Mist {Pretty Presets LR4-LR5}",
+    "vietnameseName": "Azure Mist {Pretty Presets LR4-LR5}",
+    "description": "Bộ màu Pretty Fine Art Film: nền tối mờ lì (matte fade), bảng màu dịu nhẹ, phân màu sáng/tối đặc trưng.",
+    "category": "pretty",
+    "cssFilter": "contrast(0.92)",
+    "swatchColors": [
+      "#a1b4ce",
+      "#856751"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "fade": 41,
+      "saturation": -100,
+      "hsl": {
+        "red": {
+          "hue": 0,
+          "sat": 55,
+          "lum": 31
+        },
+        "orange": {
+          "hue": 0,
+          "sat": 55,
+          "lum": 26
+        },
+        "yellow": {
+          "hue": 0,
+          "sat": 14,
+          "lum": 0
+        },
+        "green": {
+          "hue": 0,
+          "sat": 55,
+          "lum": 21
+        },
+        "aqua": {
+          "hue": 0,
+          "sat": 55,
+          "lum": 0
+        },
+        "blue": {
+          "hue": 0,
+          "sat": 55,
+          "lum": 17
+        },
+        "purple": {
+          "hue": 0,
+          "sat": 19,
+          "lum": 7
+        },
+        "magenta": {
+          "hue": 0,
+          "sat": 17,
+          "lum": 31
+        }
+      },
+      "highlightHue": 215,
+      "highlightSat": 12,
+      "colorBalance": 52,
+      "sharpness": 25,
+      "noiseReduction": 12
+    },
+    "tags": [
+      "cool",
+      "creative"
+    ],
+    "fadeOverlay": "rgba(32, 30, 34, 0.18)"
+  },
+  {
+    "id": "pretty-fine-art-film-faded-film-pretty-presets-l",
+    "name": "Faded Film {Pretty Presets LR4-LR5}",
+    "vietnameseName": "Faded Film {Pretty Presets LR4-LR5}",
+    "description": "Bộ màu Pretty Fine Art Film: nền tối mờ lì (matte fade), màu sắc rực rỡ, phân màu sáng/tối đặc trưng.",
+    "category": "pretty",
+    "cssFilter": "contrast(0.9)",
+    "swatchColors": [
+      "#b9aa92",
+      "#b48b22"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "exposure": 0.6,
+      "contrast": -4,
+      "highlights": -17,
+      "shadows": 20,
+      "whites": -52,
+      "blacks": 9,
+      "fade": 50,
+      "vibrance": 25,
+      "saturation": -55,
+      "hsl": {
+        "yellow": {
+          "hue": -6,
+          "sat": 9,
+          "lum": 0
+        }
+      },
+      "shadowHue": 43,
+      "shadowSat": 64,
+      "colorBalance": 84,
+      "clarity": 7,
+      "sharpness": 25,
+      "noiseReduction": 100
+    },
+    "tags": [
+      "creative"
+    ],
+    "fadeOverlay": "rgba(32, 30, 34, 0.18)",
+    "tintColor": "rgba(219, 188, 112, 0.10)",
+    "tintBlend": "soft-light"
+  },
+  {
+    "id": "pretty-fine-art-film-fine-art-film-pretty-preset",
+    "name": "Fine Art Film {Pretty Presets LR4-LR5}",
+    "vietnameseName": "Fine Art Film {Pretty Presets LR4-LR5}",
+    "description": "Bộ màu Pretty Fine Art Film: ảnh đen trắng tương phản phim.",
+    "category": "bw",
+    "cssFilter": "grayscale(1) contrast(0.89)",
+    "swatchColors": [
+      "#d9d8d2",
+      "#49494c"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "exposure": 0.71,
+      "contrast": 55,
+      "highlights": 14,
+      "shadows": 62,
+      "whites": -24,
+      "blacks": -27,
+      "fade": 55,
+      "saturation": -100,
+      "clarity": 44
+    },
+    "tags": [
+      "pretty",
+      "creative"
+    ],
+    "fadeOverlay": "rgba(32, 30, 34, 0.18)"
+  },
+  {
+    "id": "pretty-fine-art-film-luxe-cocoa-pretty-presets-l",
+    "name": "Luxe Cocoa {Pretty Presets LR4-LR5}",
+    "vietnameseName": "Luxe Cocoa {Pretty Presets LR4-LR5}",
+    "description": "Bộ màu Pretty Fine Art Film: ảnh đen trắng tương phản phim.",
+    "category": "bw",
+    "cssFilter": "grayscale(1) contrast(0.92)",
+    "swatchColors": [
+      "#d0cdc8",
+      "#463535"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "fade": 40,
+      "saturation": -100,
+      "shadowHue": 360,
+      "shadowSat": 31,
+      "highlightHue": 37,
+      "highlightSat": 21,
+      "colorBalance": 100,
+      "sharpness": 60,
+      "noiseReduction": 35
+    },
+    "tags": [
+      "pretty",
+      "creative"
+    ],
+    "fadeOverlay": "rgba(32, 30, 34, 0.18)"
+  },
+  {
+    "id": "pretty-fine-art-film-luxe-noir-pretty-presets-lr",
+    "name": "Luxe Noir {Pretty Presets LR4-LR5}",
+    "vietnameseName": "Luxe Noir {Pretty Presets LR4-LR5}",
+    "description": "Bộ màu Pretty Fine Art Film: ảnh đen trắng tương phản phim.",
+    "category": "bw",
+    "cssFilter": "grayscale(1) contrast(0.9)",
+    "swatchColors": [
+      "#d9d8d2",
+      "#283653"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "fade": 51,
+      "saturation": -100,
+      "shadowHue": 220,
+      "shadowSat": 89,
+      "highlightHue": 210,
+      "highlightSat": 4,
+      "colorBalance": 100,
+      "sharpness": 70,
+      "noiseReduction": 35,
+      "vignette": -2
+    },
+    "tags": [
+      "pretty",
+      "creative"
+    ],
+    "fadeOverlay": "rgba(32, 30, 34, 0.18)"
+  },
+  {
+    "id": "pretty-fine-art-film-matte-color-pretty-presets",
+    "name": "Matte Color {Pretty Presets LR4-LR5}",
+    "vietnameseName": "Matte Color {Pretty Presets LR4-LR5}",
+    "description": "Bộ màu Pretty Fine Art Film: nền tối mờ lì (matte fade).",
+    "category": "pretty",
+    "cssFilter": "contrast(0.9)",
+    "swatchColors": [
+      "#c7bba8",
+      "#856751"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "highlights": 20,
+      "shadows": 41,
+      "whites": 24,
+      "blacks": 20,
+      "fade": 48,
+      "noiseReduction": 12
+    },
+    "tags": [
+      "creative"
+    ],
+    "fadeOverlay": "rgba(32, 30, 34, 0.18)"
+  },
+  {
+    "id": "pretty-fine-art-film-nostalgic-film-pretty-prese",
+    "name": "Nostalgic Film {Pretty Presets LR4-LR5}",
+    "vietnameseName": "Nostalgic Film {Pretty Presets LR4-LR5}",
+    "description": "Bộ màu Pretty Fine Art Film: ảnh đen trắng tương phản phim.",
+    "category": "bw",
+    "cssFilter": "grayscale(1) contrast(0.91)",
+    "swatchColors": [
+      "#cfcec9",
+      "#44363d"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "contrast": 9,
+      "highlights": 8,
+      "whites": -19,
+      "blacks": -49,
+      "fade": 44,
+      "saturation": -100,
+      "shadowHue": 329,
+      "shadowSat": 26,
+      "highlightHue": 53,
+      "highlightSat": 11,
+      "colorBalance": 65,
+      "clarity": 35,
+      "noiseReduction": 12
+    },
+    "tags": [
+      "pretty",
+      "creative"
+    ],
+    "fadeOverlay": "rgba(32, 30, 34, 0.18)"
+  },
+  {
+    "id": "pretty-dreamy-baby-baby-blue-raw-lr4-pretty-pres",
+    "name": "Baby Blue RAW LR4 Pretty Presets_",
+    "vietnameseName": "Baby Blue RAW LR4 Pretty Presets_",
+    "description": "Bộ màu Pretty Dreamy Baby: tông lạnh trong trẻo, màu sắc rực rỡ, phân màu sáng/tối đặc trưng.",
+    "category": "pretty",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#d9c873",
+      "#512d81"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "exposure": 0.98,
+      "contrast": -32,
+      "highlights": -37,
+      "shadows": 37,
+      "whites": -56,
+      "blacks": 49,
+      "temperature": -16,
+      "tint": -4,
+      "vibrance": 36,
+      "saturation": -19,
+      "hsl": {
+        "red": {
+          "hue": -31,
+          "sat": -7,
+          "lum": 15
+        },
+        "orange": {
+          "hue": 0,
+          "sat": -19,
+          "lum": 0
+        },
+        "blue": {
+          "hue": 5,
+          "sat": 7,
+          "lum": 0
+        }
+      },
+      "shadowHue": 266,
+      "shadowSat": 29,
+      "highlightHue": 50,
+      "highlightSat": 30,
+      "colorBalance": 55,
+      "clarity": 5,
+      "noiseReduction": 12
+    },
+    "tags": [
+      "warm",
+      "cool",
+      "creative"
+    ],
+    "tintColor": "rgba(219, 201, 112, 0.10)",
+    "tintBlend": "soft-light"
+  },
+  {
+    "id": "pretty-dreamy-baby-color-light-raw-lr4-pretty-pr",
+    "name": "Color & Light RAW LR4 Pretty Presets_",
+    "vietnameseName": "Color & Light RAW LR4 Pretty Presets_",
+    "description": "Bộ màu Pretty Dreamy Baby: tông lạnh trong trẻo, màu sắc rực rỡ, phân màu sáng/tối đặc trưng.",
+    "category": "pretty",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#c9d973",
+      "#764d38"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "exposure": 1.1,
+      "contrast": -24,
+      "highlights": -34,
+      "shadows": 17,
+      "whites": -27,
+      "blacks": -1,
+      "temperature": -10,
+      "tint": 4,
+      "vibrance": 17,
+      "saturation": -17,
+      "hsl": {
+        "orange": {
+          "hue": 14,
+          "sat": -17,
+          "lum": 2
+        },
+        "aqua": {
+          "hue": 0,
+          "sat": 19,
+          "lum": 0
+        },
+        "blue": {
+          "hue": 0,
+          "sat": 29,
+          "lum": 0
+        }
+      },
+      "shadowHue": 21,
+      "shadowSat": 14,
+      "highlightHue": 69,
+      "highlightSat": 35,
+      "colorBalance": -76,
+      "clarity": -5,
+      "noiseReduction": 12
+    },
+    "tags": [
+      "warm",
+      "cool",
+      "creative"
+    ],
+    "tintColor": "rgba(203, 219, 112, 0.10)",
+    "tintBlend": "soft-light"
+  },
+  {
+    "id": "pretty-dreamy-baby-color-me-pretty-raw-lr4-prett",
+    "name": "Color Me Pretty RAW LR4 Pretty Presets",
+    "vietnameseName": "Color Me Pretty RAW LR4 Pretty Presets",
+    "description": "Bộ màu Pretty Dreamy Baby: tông lạnh trong trẻo, màu sắc rực rỡ, phân màu sáng/tối đặc trưng.",
+    "category": "pretty",
+    "cssFilter": "contrast(1.06)",
+    "swatchColors": [
+      "#d0d07c",
+      "#512a84"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "exposure": 0.85,
+      "contrast": 67,
+      "highlights": -5,
+      "shadows": 59,
+      "whites": -48,
+      "blacks": 25,
+      "temperature": -13,
+      "tint": -11,
+      "vibrance": 27,
+      "saturation": -29,
+      "hsl": {
+        "blue": {
+          "hue": 0,
+          "sat": 12,
+          "lum": 0
+        }
+      },
+      "shadowHue": 266,
+      "shadowSat": 33,
+      "highlightHue": 60,
+      "highlightSat": 20,
+      "colorBalance": 45,
+      "clarity": -17
+    },
+    "tags": [
+      "warm",
+      "cool",
+      "creative"
+    ],
+    "tintColor": "rgba(158, 112, 219, 0.10)",
+    "tintBlend": "soft-light"
+  },
+  {
+    "id": "pretty-dreamy-baby-dreamy-b-w-raw-lr4-pretty-pre",
+    "name": "Dreamy B&W RAW LR4 Pretty Presets",
+    "vietnameseName": "Dreamy B&W RAW LR4 Pretty Presets",
+    "description": "Bộ màu Pretty Dreamy Baby: tông ấm cổ điển, bảng màu dịu nhẹ.",
+    "category": "pretty",
+    "cssFilter": "contrast(1.06)",
+    "swatchColors": [
+      "#c2ab8a",
+      "#6f553e"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "exposure": 0.73,
+      "contrast": 55,
+      "highlights": -2,
+      "shadows": 2,
+      "whites": -20,
+      "blacks": 5,
+      "temperature": 8,
+      "saturation": -100,
+      "shadowHue": 20,
+      "shadowSat": 5,
+      "highlightHue": 50,
+      "highlightSat": 5,
+      "colorBalance": -36,
+      "clarity": 7,
+      "noiseReduction": 12,
+      "vignette": -19
+    },
+    "tags": [
+      "warm",
+      "creative"
+    ],
+    "vignette": true,
+    "vignetteStrength": 0.19
+  },
+  {
+    "id": "pretty-dreamy-baby-dreamy-baby-raw-lr4-pretty-pr",
+    "name": "Dreamy Baby RAW LR4 Pretty Presets_",
+    "vietnameseName": "Dreamy Baby RAW LR4 Pretty Presets_",
+    "description": "Bộ màu Pretty Dreamy Baby: màu sắc rực rỡ, phân màu sáng/tối đặc trưng.",
+    "category": "pretty",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#d0c27b",
+      "#512d81"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "exposure": 0.61,
+      "contrast": -7,
+      "highlights": -34,
+      "shadows": 41,
+      "whites": -29,
+      "blacks": 100,
+      "temperature": 2,
+      "tint": -4,
+      "vibrance": 34,
+      "saturation": -19,
+      "hsl": {
+        "red": {
+          "hue": -31,
+          "sat": -7,
+          "lum": 15
+        },
+        "orange": {
+          "hue": 0,
+          "sat": -19,
+          "lum": 0
+        },
+        "blue": {
+          "hue": 5,
+          "sat": 7,
+          "lum": 0
+        }
+      },
+      "shadowHue": 266,
+      "shadowSat": 29,
+      "highlightHue": 50,
+      "highlightSat": 30,
+      "colorBalance": 55,
+      "clarity": 7,
+      "noiseReduction": 12
+    },
+    "tags": [
+      "warm",
+      "creative"
+    ],
+    "tintColor": "rgba(219, 201, 112, 0.10)",
+    "tintBlend": "soft-light"
+  },
+  {
+    "id": "pretty-pastels-alabaster-pretty-presets-raw-lr4",
+    "name": "Alabaster {Pretty Presets RAW LR4}",
+    "vietnameseName": "Alabaster {Pretty Presets RAW LR4}",
+    "description": "Bộ màu Pretty Pastels: nền tối mờ lì (matte fade), bảng màu dịu nhẹ, phân màu sáng/tối đặc trưng.",
+    "category": "pretty",
+    "cssFilter": "contrast(0.91)",
+    "swatchColors": [
+      "#d1da95",
+      "#3445a2"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "contrast": 35,
+      "blacks": 15,
+      "fade": 43,
+      "saturation": -15,
+      "hsl": {
+        "orange": {
+          "hue": 0,
+          "sat": -3,
+          "lum": -1
+        },
+        "yellow": {
+          "hue": 0,
+          "sat": 1,
+          "lum": -3
+        },
+        "aqua": {
+          "hue": 0,
+          "sat": 0,
+          "lum": 3
+        },
+        "blue": {
+          "hue": -9,
+          "sat": 0,
+          "lum": 0
+        }
+      },
+      "shadowHue": 231,
+      "shadowSat": 32,
+      "highlightHue": 68,
+      "highlightSat": 33,
+      "colorBalance": 46,
+      "clarity": 10,
+      "noiseReduction": 12
+    },
+    "tags": [
+      "warm",
+      "cool",
+      "creative"
+    ],
+    "fadeOverlay": "rgba(32, 30, 34, 0.18)",
+    "tintColor": "rgba(205, 219, 112, 0.10)",
+    "tintBlend": "soft-light"
+  },
+  {
+    "id": "pretty-pastels-bluejay-pretty-presets-raw-lr4",
+    "name": "Bluejay {Pretty Presets RAW LR4}",
+    "vietnameseName": "Bluejay {Pretty Presets RAW LR4}",
+    "description": "Bộ màu Pretty Pastels: nền tối mờ lì (matte fade), màu sắc rực rỡ, phân màu sáng/tối đặc trưng.",
+    "category": "pretty",
+    "cssFilter": "contrast(0.94)",
+    "swatchColors": [
+      "#b9aa92",
+      "#3646a0"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "exposure": 0.07,
+      "contrast": -16,
+      "highlights": -8,
+      "shadows": 8,
+      "whites": -35,
+      "blacks": 20,
+      "fade": 30,
+      "vibrance": 49,
+      "saturation": -15,
+      "hsl": {
+        "red": {
+          "hue": 0,
+          "sat": -1,
+          "lum": 0
+        },
+        "yellow": {
+          "hue": 0,
+          "sat": 6,
+          "lum": -22
+        },
+        "green": {
+          "hue": 0,
+          "sat": -3,
+          "lum": 3
+        },
+        "aqua": {
+          "hue": 0,
+          "sat": 10,
+          "lum": 0
+        },
+        "blue": {
+          "hue": 0,
+          "sat": 10,
+          "lum": 0
+        },
+        "purple": {
+          "hue": 0,
+          "sat": 5,
+          "lum": 0
+        }
+      },
+      "shadowHue": 231,
+      "shadowSat": 30,
+      "colorBalance": 49,
+      "clarity": 15,
+      "noiseReduction": 12
+    },
+    "tags": [
+      "cool",
+      "creative"
+    ],
+    "fadeOverlay": "rgba(32, 30, 34, 0.18)",
+    "tintColor": "rgba(112, 128, 219, 0.10)",
+    "tintBlend": "soft-light"
+  },
+  {
+    "id": "pretty-pastels-coral-bliss-pretty-presets-raw-lr",
+    "name": "Coral Bliss {Pretty Presets RAW LR4}",
+    "vietnameseName": "Coral Bliss {Pretty Presets RAW LR4}",
+    "description": "Bộ màu Pretty Pastels: nền tối mờ lì (matte fade), màu sắc rực rỡ, phân màu sáng/tối đặc trưng.",
+    "category": "pretty",
+    "cssFilter": "contrast(0.95)",
+    "swatchColors": [
+      "#cdd17b",
+      "#462ea8"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "exposure": 0.33,
+      "contrast": 10,
+      "highlights": -11,
+      "shadows": -13,
+      "blacks": -10,
+      "fade": 26,
+      "tint": 33,
+      "vibrance": 25,
+      "shadowHue": 252,
+      "shadowSat": 39,
+      "highlightHue": 63,
+      "highlightSat": 33,
+      "colorBalance": 8,
+      "noiseReduction": 29,
+      "vignette": -10
+    },
+    "tags": [
+      "warm",
+      "cool",
+      "creative"
+    ],
+    "fadeOverlay": "rgba(32, 30, 34, 0.18)",
+    "tintColor": "rgba(133, 112, 219, 0.10)",
+    "tintBlend": "soft-light"
+  },
+  {
+    "id": "pretty-pastels-mint-blue-pretty-presets-raw-lr4",
+    "name": "Mint Blue {Pretty Presets RAW LR4}",
+    "vietnameseName": "Mint Blue {Pretty Presets RAW LR4}",
+    "description": "Bộ màu Pretty Pastels: màu sắc rực rỡ, phân màu sáng/tối đặc trưng.",
+    "category": "pretty",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#c7bba8",
+      "#1c2d92"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "vibrance": 60,
+      "hsl": {
+        "aqua": {
+          "hue": 0,
+          "sat": 0,
+          "lum": -3
+        },
+        "blue": {
+          "hue": 0,
+          "sat": -41,
+          "lum": 0
+        }
+      },
+      "shadowHue": 231,
+      "shadowSat": 57,
+      "colorBalance": -13,
+      "sharpness": 16,
+      "noiseReduction": 30
+    },
+    "tags": [
+      "cool",
+      "creative"
+    ],
+    "tintColor": "rgba(112, 128, 219, 0.10)",
+    "tintBlend": "soft-light"
+  },
+  {
+    "id": "pretty-pastels-mocha-java-pretty-presets-raw-lr4",
+    "name": "Mocha Java {Pretty Presets RAW LR4}",
+    "vietnameseName": "Mocha Java {Pretty Presets RAW LR4}",
+    "description": "Bộ màu Pretty Pastels: ảnh đen trắng tương phản phim.",
+    "category": "bw",
+    "cssFilter": "grayscale(1) contrast(0.93)",
+    "swatchColors": [
+      "#d6d3c2",
+      "#433f37"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "blacks": -13,
+      "fade": 35,
+      "saturation": -100,
+      "shadowHue": 37,
+      "shadowSat": 22,
+      "highlightHue": 50,
+      "highlightSat": 51,
+      "colorBalance": 100,
+      "sharpness": 70,
+      "noiseReduction": 35,
+      "vignette": -2
+    },
+    "tags": [
+      "pretty",
+      "creative"
+    ],
+    "fadeOverlay": "rgba(32, 30, 34, 0.18)"
+  },
+  {
+    "id": "pretty-pastels-pink-skies-pretty-presets-raw-lr4",
+    "name": "Pink Skies {Pretty Presets RAW LR4}",
+    "vietnameseName": "Pink Skies {Pretty Presets RAW LR4}",
+    "description": "Bộ màu Pretty Pastels: nền tối mờ lì (matte fade), phân màu sáng/tối đặc trưng.",
+    "category": "pretty",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#d59a9a",
+      "#856751"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "fade": 18,
+      "hsl": {
+        "magenta": {
+          "hue": 0,
+          "sat": 0,
+          "lum": -27
+        }
+      },
+      "highlightHue": 0,
+      "highlightSat": 24,
+      "colorBalance": -71,
+      "noiseReduction": 12
+    },
+    "tags": [
+      "cool",
+      "creative"
+    ],
+    "fadeOverlay": "rgba(32, 30, 34, 0.18)",
+    "tintColor": "rgba(219, 112, 112, 0.10)",
+    "tintBlend": "soft-light"
+  },
+  {
+    "id": "pretty-spring-haze-color-preset-berrylicious-raw",
+    "name": "Color Preset - Berrylicious {RAW Pretty Preset}",
+    "vietnameseName": "Color Preset - Berrylicious {RAW Pretty Preset}",
+    "description": "Bộ màu Pretty Spring Haze: tông ấm cổ điển, phân màu sáng/tối đặc trưng.",
+    "category": "pretty",
+    "cssFilter": "sepia(0.05)",
+    "swatchColors": [
+      "#dbbf94",
+      "#4b337a"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "temperature": 12,
+      "tint": 6,
+      "hsl": {
+        "magenta": {
+          "hue": 0,
+          "sat": -25,
+          "lum": 0
+        }
+      },
+      "shadowHue": 260,
+      "shadowSat": 20,
+      "highlightHue": 36,
+      "highlightSat": 24,
+      "colorBalance": 4,
+      "noiseReduction": 12
+    },
+    "tags": [
+      "warm",
+      "cool",
+      "creative"
+    ],
+    "tintColor": "rgba(219, 176, 112, 0.10)",
+    "tintBlend": "soft-light"
+  },
+  {
+    "id": "pretty-spring-haze-color-preset-blue-bird-raw-pr",
+    "name": "Color Preset - Blue Bird {RAW Pretty Preset}",
+    "vietnameseName": "Color Preset - Blue Bird {RAW Pretty Preset}",
+    "description": "Bộ màu Pretty Spring Haze: phân màu sáng/tối đặc trưng.",
+    "category": "pretty",
+    "cssFilter": "contrast(1.06)",
+    "swatchColors": [
+      "#d0c79f",
+      "#1c4f92"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "exposure": 0.2,
+      "contrast": 31,
+      "highlights": 5,
+      "shadows": 7,
+      "blacks": 18,
+      "saturation": 3,
+      "shadowHue": 214,
+      "shadowSat": 76,
+      "highlightHue": 49,
+      "highlightSat": 16,
+      "colorBalance": 86,
+      "clarity": 15
+    },
+    "tags": [
+      "warm",
+      "cool",
+      "creative"
+    ],
+    "tintColor": "rgba(112, 158, 219, 0.10)",
+    "tintBlend": "soft-light"
+  },
+  {
+    "id": "pretty-spring-haze-color-preset-dew-drops-raw-pr",
+    "name": "Color Preset - Dew Drops {RAW Pretty Preset}",
+    "vietnameseName": "Color Preset - Dew Drops {RAW Pretty Preset}",
+    "description": "Bộ màu Pretty Spring Haze: nền tối mờ lì (matte fade), màu sắc rực rỡ, phân màu sáng/tối đặc trưng.",
+    "category": "pretty",
+    "cssFilter": "contrast(0.95)",
+    "swatchColors": [
+      "#c7d378",
+      "#3b22b4"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "exposure": 0.5,
+      "contrast": -25,
+      "highlights": -25,
+      "shadows": 25,
+      "whites": -55,
+      "blacks": 25,
+      "fade": 25,
+      "temperature": -5,
+      "tint": -10,
+      "vibrance": 80,
+      "saturation": -15,
+      "hsl": {
+        "red": {
+          "hue": 0,
+          "sat": -10,
+          "lum": 0
+        },
+        "orange": {
+          "hue": 0,
+          "sat": -20,
+          "lum": 0
+        },
+        "yellow": {
+          "hue": 0,
+          "sat": -10,
+          "lum": -50
+        },
+        "green": {
+          "hue": 0,
+          "sat": 10,
+          "lum": 0
+        },
+        "aqua": {
+          "hue": 0,
+          "sat": 10,
+          "lum": 0
+        },
+        "blue": {
+          "hue": 0,
+          "sat": 10,
+          "lum": 0
+        },
+        "purple": {
+          "hue": 0,
+          "sat": 5,
+          "lum": 0
+        }
+      },
+      "shadowHue": 250,
+      "shadowSat": 85,
+      "highlightHue": 68,
+      "highlightSat": 32,
+      "colorBalance": 16,
+      "clarity": 15,
+      "noiseReduction": 12
+    },
+    "tags": [
+      "warm",
+      "cool",
+      "creative"
+    ],
+    "fadeOverlay": "rgba(32, 30, 34, 0.18)",
+    "tintColor": "rgba(130, 112, 219, 0.10)",
+    "tintBlend": "soft-light"
+  },
+  {
+    "id": "pretty-spring-haze-color-preset-lilac-skies-raw",
+    "name": "Color Preset - Lilac Skies {RAW Pretty Preset}",
+    "vietnameseName": "Color Preset - Lilac Skies {RAW Pretty Preset}",
+    "description": "Bộ màu Pretty Spring Haze: tông lạnh trong trẻo, màu sắc rực rỡ, phân màu sáng/tối đặc trưng.",
+    "category": "pretty",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#d7c398",
+      "#2f218d"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "temperature": -15,
+      "tint": 20,
+      "vibrance": 20,
+      "saturation": -20,
+      "hsl": {
+        "yellow": {
+          "hue": 45,
+          "sat": 0,
+          "lum": 0
+        },
+        "blue": {
+          "hue": 0,
+          "sat": 35,
+          "lum": 0
+        }
+      },
+      "shadowHue": 248,
+      "shadowSat": 45,
+      "highlightHue": 41,
+      "highlightSat": 14,
+      "colorBalance": 41,
+      "noiseReduction": 12
+    },
+    "tags": [
+      "warm",
+      "cool",
+      "creative"
+    ],
+    "tintColor": "rgba(126, 112, 219, 0.10)",
+    "tintBlend": "soft-light"
+  },
+  {
+    "id": "pretty-spring-haze-color-preset-spring-color-raw",
+    "name": "Color Preset - Spring Color {RAW Pretty Preset}",
+    "vietnameseName": "Color Preset - Spring Color {RAW Pretty Preset}",
+    "description": "Bộ màu Pretty Spring Haze: tông ấm cổ điển, nền tối mờ lì (matte fade), màu sắc rực rỡ, phân màu sáng/tối đặc trưng.",
+    "category": "pretty",
+    "cssFilter": "contrast(0.95) sepia(0.06)",
+    "swatchColors": [
+      "#d5e665",
+      "#4722b4"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "exposure": 0.34,
+      "contrast": -28,
+      "highlights": -42,
+      "shadows": 27,
+      "whites": -43,
+      "blacks": 30,
+      "fade": 25,
+      "temperature": 14,
+      "tint": 4,
+      "vibrance": 70,
+      "saturation": -5,
+      "shadowHue": 255,
+      "shadowSat": 69,
+      "highlightHue": 68,
+      "highlightSat": 57,
+      "colorBalance": -19,
+      "clarity": 50,
+      "noiseReduction": 12
+    },
+    "tags": [
+      "warm",
+      "cool",
+      "creative",
+      "popular"
+    ],
+    "popular": true,
+    "fadeOverlay": "rgba(32, 30, 34, 0.18)",
+    "tintColor": "rgba(138, 112, 219, 0.10)",
+    "tintBlend": "soft-light"
+  },
+  {
+    "id": "pretty-spring-haze-color-preset-vintage-spring-r",
+    "name": "Color Preset - Vintage Spring {RAW Pretty Preset}",
+    "vietnameseName": "Color Preset - Vintage Spring {RAW Pretty Preset}",
+    "description": "Bộ màu Pretty Spring Haze: tông ấm cổ điển, bảng màu dịu nhẹ, phân màu sáng/tối đặc trưng.",
+    "category": "pretty",
+    "cssFilter": "sepia(0.18)",
+    "swatchColors": [
+      "#e6d365",
+      "#1c3792"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "exposure": 0.61,
+      "contrast": 12,
+      "highlights": -16,
+      "shadows": 23,
+      "whites": -27,
+      "blacks": 20,
+      "temperature": 45,
+      "tint": 7,
+      "saturation": -23,
+      "hsl": {
+        "red": {
+          "hue": 0,
+          "sat": 19,
+          "lum": 0
+        },
+        "aqua": {
+          "hue": 8,
+          "sat": 60,
+          "lum": 4
+        },
+        "blue": {
+          "hue": 0,
+          "sat": 57,
+          "lum": 0
+        },
+        "purple": {
+          "hue": 0,
+          "sat": -10,
+          "lum": 0
+        },
+        "magenta": {
+          "hue": 0,
+          "sat": -10,
+          "lum": 0
+        }
+      },
+      "shadowHue": 226,
+      "shadowSat": 76,
+      "highlightHue": 51,
+      "highlightSat": 37,
+      "colorBalance": 11,
+      "clarity": 4
+    },
+    "tags": [
+      "retro",
+      "warm",
+      "cool",
+      "creative"
+    ],
+    "tintColor": "rgba(112, 137, 219, 0.10)",
+    "tintBlend": "soft-light"
+  },
+  {
+    "id": "pretty-clean-edit-all-in-one-clean-edit",
+    "name": "All in One Clean Edit",
+    "vietnameseName": "All in One Clean Edit",
+    "description": "Bộ màu Pretty Clean Edit: cân chỉnh ánh sáng và sắc độ cân bằng tự nhiên.",
+    "category": "pretty",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#b9aa92",
+      "#6c5342"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "exposure": 0.24,
+      "contrast": 2,
+      "highlights": -21,
+      "shadows": 2,
+      "blacks": -10,
+      "vibrance": 5,
+      "saturation": 5,
+      "hsl": {
+        "orange": {
+          "hue": 2,
+          "sat": -9,
+          "lum": 2
+        }
+      },
+      "clarity": 12,
+      "sharpness": 25,
+      "noiseReduction": 12,
+      "vignette": -10
+    }
+  },
+  {
+    "id": "pretty-clean-edit-color-pop-a-little",
+    "name": "Color Pop a Little",
+    "vietnameseName": "Color Pop a Little",
+    "description": "Bộ màu Pretty Clean Edit: màu sắc rực rỡ.",
+    "category": "pretty",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#c7bba8",
+      "#6c5342"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "vibrance": 26,
+      "saturation": 17,
+      "hsl": {
+        "red": {
+          "hue": -4,
+          "sat": -9,
+          "lum": 2
+        },
+        "orange": {
+          "hue": 7,
+          "sat": -24,
+          "lum": 11
+        },
+        "yellow": {
+          "hue": -9,
+          "sat": -9,
+          "lum": 2
+        },
+        "magenta": {
+          "hue": 18,
+          "sat": -9,
+          "lum": 9
+        }
+      }
+    }
+  },
+  {
+    "id": "pretty-retro-rock-n-roll-1969-vogue-pretty-prese",
+    "name": "1969 Vogue {Pretty Presets RAW LR4}",
+    "vietnameseName": "1969 Vogue {Pretty Presets RAW LR4}",
+    "description": "Bộ màu Pretty Retro Rock-n-Roll: nền tối mờ lì (matte fade), bảng màu dịu nhẹ, phân màu sáng/tối đặc trưng.",
+    "category": "pretty",
+    "cssFilter": "contrast(0.9)",
+    "swatchColors": [
+      "#d6d076",
+      "#5b27b0"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "exposure": 0.2,
+      "contrast": 8,
+      "highlights": -12,
+      "shadows": 11,
+      "whites": -11,
+      "blacks": -24,
+      "fade": 50,
+      "vibrance": -16,
+      "saturation": -43,
+      "hsl": {
+        "orange": {
+          "hue": 0,
+          "sat": -6,
+          "lum": 14
+        }
+      },
+      "shadowHue": 263,
+      "shadowSat": 47,
+      "highlightHue": 56,
+      "highlightSat": 40,
+      "colorBalance": 41,
+      "noiseReduction": 12
+    },
+    "tags": [
+      "retro",
+      "warm",
+      "creative"
+    ],
+    "fadeOverlay": "rgba(32, 30, 34, 0.18)",
+    "tintColor": "rgba(153, 112, 219, 0.10)",
+    "tintBlend": "soft-light"
+  },
+  {
+    "id": "pretty-retro-rock-n-roll-angelic-b-w-pretty-pres",
+    "name": "Angelic B&W {Pretty Presets RAW LR4}",
+    "vietnameseName": "Angelic B&W {Pretty Presets RAW LR4}",
+    "description": "Bộ màu Pretty Retro Rock-n-Roll: ảnh đen trắng tương phản phim.",
+    "category": "bw",
+    "cssFilter": "grayscale(1) contrast(0.93)",
+    "swatchColors": [
+      "#d9d8d2",
+      "#383a42"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "contrast": -17,
+      "fade": 37,
+      "saturation": -100,
+      "shadowHue": 229,
+      "shadowSat": 19,
+      "highlightHue": 0,
+      "highlightSat": 4,
+      "colorBalance": 100,
+      "clarity": 8,
+      "noiseReduction": 12
+    },
+    "tags": [
+      "pretty",
+      "retro",
+      "creative"
+    ],
+    "fadeOverlay": "rgba(32, 30, 34, 0.18)"
+  },
+  {
+    "id": "pretty-retro-rock-n-roll-aquarius-v1-pretty-pres",
+    "name": "Aquarius V1 {Pretty Presets RAW LR4}",
+    "vietnameseName": "Aquarius V1 {Pretty Presets RAW LR4}",
+    "description": "Bộ màu Pretty Retro Rock-n-Roll: tông lạnh trong trẻo, nền tối mờ lì (matte fade), bảng màu dịu nhẹ, phân màu sáng/tối đặc trưng.",
+    "category": "pretty",
+    "cssFilter": "contrast(0.91)",
+    "swatchColors": [
+      "#ddeb84",
+      "#3445a2"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "fade": 43,
+      "temperature": -38,
+      "saturation": -15,
+      "hsl": {
+        "orange": {
+          "hue": 0,
+          "sat": -3,
+          "lum": -1
+        },
+        "yellow": {
+          "hue": 0,
+          "sat": 1,
+          "lum": -3
+        },
+        "aqua": {
+          "hue": 0,
+          "sat": 0,
+          "lum": 3
+        },
+        "blue": {
+          "hue": -9,
+          "sat": 0,
+          "lum": 0
+        }
+      },
+      "shadowHue": 231,
+      "shadowSat": 32,
+      "highlightHue": 68,
+      "highlightSat": 33,
+      "colorBalance": 46,
+      "clarity": 10,
+      "noiseReduction": 12,
+      "vignette": -11,
+      "vignetteMidpoint": 47
+    },
+    "tags": [
+      "retro",
+      "warm",
+      "cool",
+      "creative"
+    ],
+    "fadeOverlay": "rgba(32, 30, 34, 0.18)",
+    "tintColor": "rgba(205, 219, 112, 0.10)",
+    "tintBlend": "soft-light"
+  },
+  {
+    "id": "pretty-retro-rock-n-roll-blue-suede-v1-pretty-pr",
+    "name": "Blue Suede V1 {Pretty Presets RAW LR4}",
+    "vietnameseName": "Blue Suede V1 {Pretty Presets RAW LR4}",
+    "description": "Bộ màu Pretty Retro Rock-n-Roll: nền tối mờ lì (matte fade), màu sắc rực rỡ, phân màu sáng/tối đặc trưng.",
+    "category": "pretty",
+    "cssFilter": "contrast(0.94)",
+    "swatchColors": [
+      "#dce28d",
+      "#3c4e9a"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "fade": 28,
+      "vibrance": 30,
+      "saturation": 10,
+      "shadowHue": 229,
+      "shadowSat": 23,
+      "highlightHue": 64,
+      "highlightSat": 47,
+      "colorBalance": -54,
+      "clarity": 12,
+      "noiseReduction": 12,
+      "vignette": -24
+    },
+    "tags": [
+      "retro",
+      "warm",
+      "cool",
+      "creative"
+    ],
+    "vignette": true,
+    "vignetteStrength": 0.24,
+    "fadeOverlay": "rgba(32, 30, 34, 0.18)",
+    "tintColor": "rgba(212, 219, 112, 0.10)",
+    "tintBlend": "soft-light"
+  },
+  {
+    "id": "pretty-retro-rock-n-roll-citrus-punch-v1-pretty",
+    "name": "Citrus Punch V1 {Pretty Presets RAW LR4}",
+    "vietnameseName": "Citrus Punch V1 {Pretty Presets RAW LR4}",
+    "description": "Bộ màu Pretty Retro Rock-n-Roll: nền tối mờ lì (matte fade), màu sắc rực rỡ.",
+    "category": "pretty",
+    "cssFilter": "contrast(0.93)",
+    "swatchColors": [
+      "#c7bba8",
+      "#856751"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "exposure": 0.07,
+      "highlights": 4,
+      "shadows": 12,
+      "whites": 11,
+      "blacks": -10,
+      "fade": 36,
+      "vibrance": 19,
+      "saturation": 20,
+      "hsl": {
+        "red": {
+          "hue": 0,
+          "sat": -7,
+          "lum": 2
+        },
+        "orange": {
+          "hue": 0,
+          "sat": -22,
+          "lum": 24
+        }
+      },
+      "sharpness": 13
+    },
+    "tags": [
+      "retro",
+      "creative"
+    ],
+    "fadeOverlay": "rgba(32, 30, 34, 0.18)"
+  },
+  {
+    "id": "pretty-retro-rock-n-roll-film-noir-grain-pretty",
+    "name": "Film Noir + Grain {Pretty Presets RAW LR4}",
+    "vietnameseName": "Film Noir + Grain {Pretty Presets RAW LR4}",
+    "description": "Bộ màu Pretty Retro Rock-n-Roll: tông ấm cổ điển, nền tối mờ lì (matte fade), bảng màu dịu nhẹ, phân màu sáng/tối đặc trưng, có hạt phim analog.",
+    "category": "pretty",
+    "cssFilter": "contrast(0.9) sepia(0.08)",
+    "swatchColors": [
+      "#c5ac86",
+      "#4d3c9b"
+    ],
+    "grainMultiplier": 1.2,
+    "lightroomPreset": {
+      "contrast": 5,
+      "highlights": -16,
+      "shadows": -36,
+      "whites": -72,
+      "blacks": -36,
+      "fade": 51,
+      "temperature": 19,
+      "vibrance": -100,
+      "saturation": -100,
+      "shadowHue": 251,
+      "shadowSat": 24,
+      "colorBalance": 47,
+      "clarity": 39,
+      "noiseReduction": 12,
+      "vignetteMidpoint": 62,
+      "grain": 50,
+      "grainSize": 19
+    },
+    "tags": [
+      "retro",
+      "warm",
+      "creative"
+    ],
+    "fadeOverlay": "rgba(32, 30, 34, 0.18)",
+    "tintColor": "rgba(131, 112, 219, 0.10)",
+    "tintBlend": "soft-light"
+  },
+  {
+    "id": "pretty-retro-rock-n-roll-flower-power-pretty-pre",
+    "name": "Flower Power {Pretty Presets RAW LR4}",
+    "vietnameseName": "Flower Power {Pretty Presets RAW LR4}",
+    "description": "Bộ màu Pretty Retro Rock-n-Roll: phân màu sáng/tối đặc trưng.",
+    "category": "pretty",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#d09fc7",
+      "#6c5342"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "highlightHue": 311,
+      "highlightSat": 15,
+      "colorBalance": -78,
+      "noiseReduction": 12
+    },
+    "tags": [
+      "retro"
+    ]
+  },
+  {
+    "id": "pretty-retro-rock-n-roll-old-school-pretty-prese",
+    "name": "Old School {Pretty Presets RAW LR4}",
+    "vietnameseName": "Old School {Pretty Presets RAW LR4}",
+    "description": "Bộ màu Pretty Retro Rock-n-Roll: nền tối mờ lì (matte fade), bảng màu dịu nhẹ, phân màu sáng/tối đặc trưng.",
+    "category": "pretty",
+    "cssFilter": "contrast(0.89)",
+    "swatchColors": [
+      "#d0bf9f",
+      "#37519f"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "fade": 53,
+      "vibrance": -20,
+      "saturation": -41,
+      "shadowHue": 225,
+      "shadowSat": 29,
+      "highlightHue": 39,
+      "highlightSat": 15,
+      "colorBalance": 40,
+      "clarity": 14,
+      "noiseReduction": 12
+    },
+    "tags": [
+      "retro",
+      "warm",
+      "creative"
+    ],
+    "fadeOverlay": "rgba(32, 30, 34, 0.18)",
+    "tintColor": "rgba(112, 138, 219, 0.10)",
+    "tintBlend": "soft-light"
+  },
+  {
+    "id": "vsco-film-02-s-fuji-neopan-1600",
+    "name": "S - Fuji Neopan 1600 -",
+    "vietnameseName": "S - Fuji Neopan 1600 -",
+    "description": "Bộ màu VSCO Film 02: ảnh đen trắng tương phản phim, có hạt phim analog.",
+    "category": "bw",
+    "cssFilter": "grayscale(1)",
+    "swatchColors": [
+      "#e2e2df",
+      "#242426"
+    ],
+    "grainMultiplier": 1.05,
+    "lightroomPreset": {
+      "highlights": -30,
+      "shadows": 30,
+      "whites": -5,
+      "blacks": 30,
+      "fade": 9,
+      "saturation": -100,
+      "grain": 40,
+      "grainSize": 20
+    },
+    "tags": [
+      "vsco",
+      "fuji"
+    ]
+  },
+  {
+    "id": "vsco-film-02-s-fuji-superia-100",
+    "name": "S - Fuji Superia 100 -",
+    "vietnameseName": "S - Fuji Superia 100 -",
+    "description": "Bộ màu VSCO Film 02: cân chỉnh ánh sáng và sắc độ cân bằng tự nhiên.",
+    "category": "fuji",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#b9aa92",
+      "#6c5342"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "highlights": -15,
+      "shadows": 20,
+      "whites": -10,
+      "blacks": 25,
+      "saturation": -5,
+      "hsl": {
+        "red": {
+          "hue": 15,
+          "sat": -5,
+          "lum": -20
+        },
+        "orange": {
+          "hue": 10,
+          "sat": -5,
+          "lum": -5
+        },
+        "yellow": {
+          "hue": 12,
+          "sat": -20,
+          "lum": 0
+        },
+        "green": {
+          "hue": 30,
+          "sat": -35,
+          "lum": 20
+        },
+        "aqua": {
+          "hue": 0,
+          "sat": -34,
+          "lum": 20
+        },
+        "blue": {
+          "hue": 2,
+          "sat": 0,
+          "lum": 0
+        },
+        "purple": {
+          "hue": 0,
+          "sat": -10,
+          "lum": 5
+        },
+        "magenta": {
+          "hue": 20,
+          "sat": -20,
+          "lum": -5
+        }
+      }
+    },
+    "tags": [
+      "vsco"
+    ]
+  },
+  {
+    "id": "vsco-film-02-s-fuji-superia-1600",
+    "name": "S - Fuji Superia 1600 -",
+    "vietnameseName": "S - Fuji Superia 1600 -",
+    "description": "Bộ màu VSCO Film 02: nền tối mờ lì (matte fade), có hạt phim analog.",
+    "category": "fuji",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#b9aa92",
+      "#6c5342"
+    ],
+    "grainMultiplier": 1.2,
+    "lightroomPreset": {
+      "highlights": -10,
+      "shadows": 20,
+      "whites": -10,
+      "blacks": 25,
+      "fade": 14,
+      "saturation": -5,
+      "hsl": {
+        "red": {
+          "hue": 25,
+          "sat": -10,
+          "lum": -15
+        },
+        "orange": {
+          "hue": 0,
+          "sat": -10,
+          "lum": 0
+        },
+        "yellow": {
+          "hue": 20,
+          "sat": -10,
+          "lum": 15
+        },
+        "green": {
+          "hue": 20,
+          "sat": -40,
+          "lum": 0
+        },
+        "aqua": {
+          "hue": 0,
+          "sat": -35,
+          "lum": 30
+        },
+        "blue": {
+          "hue": 4,
+          "sat": -10,
+          "lum": -20
+        },
+        "purple": {
+          "hue": 10,
+          "sat": -35,
+          "lum": 0
+        },
+        "magenta": {
+          "hue": 25,
+          "sat": -30,
+          "lum": 10
+        }
+      },
+      "grain": 50,
+      "grainSize": 20
+    },
+    "tags": [
+      "vsco"
+    ]
+  },
+  {
+    "id": "vsco-film-02-s-fuji-superia-400",
+    "name": "S - Fuji Superia 400 -",
+    "vietnameseName": "S - Fuji Superia 400 -",
+    "description": "Bộ màu VSCO Film 02: cân chỉnh ánh sáng và sắc độ cân bằng tự nhiên.",
+    "category": "fuji",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#b9aa92",
+      "#6c5342"
+    ],
+    "grainMultiplier": 0.68,
+    "lightroomPreset": {
+      "highlights": -15,
+      "shadows": 25,
+      "whites": -10,
+      "blacks": 25,
+      "saturation": -5,
+      "hsl": {
+        "red": {
+          "hue": 20,
+          "sat": -10,
+          "lum": -5
+        },
+        "orange": {
+          "hue": 0,
+          "sat": 2,
+          "lum": -12
+        },
+        "yellow": {
+          "hue": 12,
+          "sat": -8,
+          "lum": 15
+        },
+        "green": {
+          "hue": 15,
+          "sat": -55,
+          "lum": -10
+        },
+        "aqua": {
+          "hue": 0,
+          "sat": -45,
+          "lum": 0
+        },
+        "blue": {
+          "hue": 5,
+          "sat": -10,
+          "lum": -15
+        },
+        "purple": {
+          "hue": 10,
+          "sat": -40,
+          "lum": 0
+        },
+        "magenta": {
+          "hue": 20,
+          "sat": -30,
+          "lum": 0
+        }
+      },
+      "grain": 15
+    },
+    "tags": [
+      "vsco"
+    ]
+  },
+  {
+    "id": "vsco-film-02-s-fuji-superia-800",
+    "name": "S - Fuji Superia 800 -",
+    "vietnameseName": "S - Fuji Superia 800 -",
+    "description": "Bộ màu VSCO Film 02: có hạt phim analog.",
+    "category": "fuji",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#b9aa92",
+      "#6c5342"
+    ],
+    "grainMultiplier": 1.05,
+    "lightroomPreset": {
+      "highlights": -10,
+      "shadows": 20,
+      "whites": -10,
+      "blacks": 25,
+      "saturation": -5,
+      "hsl": {
+        "red": {
+          "hue": 25,
+          "sat": 5,
+          "lum": -15
+        },
+        "orange": {
+          "hue": 2,
+          "sat": -10,
+          "lum": -5
+        },
+        "yellow": {
+          "hue": 10,
+          "sat": 0,
+          "lum": 15
+        },
+        "green": {
+          "hue": 15,
+          "sat": -30,
+          "lum": 25
+        },
+        "aqua": {
+          "hue": 0,
+          "sat": -35,
+          "lum": 30
+        },
+        "blue": {
+          "hue": 8,
+          "sat": -10,
+          "lum": -20
+        },
+        "purple": {
+          "hue": 10,
+          "sat": -30,
+          "lum": -10
+        },
+        "magenta": {
+          "hue": 20,
+          "sat": -30,
+          "lum": 0
+        }
+      },
+      "grain": 40,
+      "grainSize": 20
+    },
+    "tags": [
+      "vsco"
+    ]
+  },
+  {
+    "id": "vsco-film-03-s-px-100uv-cold",
+    "name": "S - PX-100UV+ Cold - -",
+    "vietnameseName": "S - PX-100UV+ Cold - -",
+    "description": "Bộ màu VSCO Film 03: ảnh đen trắng tương phản phim.",
+    "category": "bw",
+    "cssFilter": "grayscale(1)",
+    "swatchColors": [
+      "#e2e2df",
+      "#242426"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "highlights": -10,
+      "shadows": 10,
+      "blacks": 25,
+      "saturation": -100
+    },
+    "tags": [
+      "vsco",
+      "creative"
+    ]
+  },
+  {
+    "id": "vsco-film-03-s-px-100uv-warm",
+    "name": "S - PX-100UV+ Warm - -",
+    "vietnameseName": "S - PX-100UV+ Warm - -",
+    "description": "Bộ màu VSCO Film 03: ảnh đen trắng tương phản phim.",
+    "category": "bw",
+    "cssFilter": "grayscale(1)",
+    "swatchColors": [
+      "#e2e2df",
+      "#242426"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "highlights": -10,
+      "shadows": 10,
+      "blacks": 25,
+      "saturation": -100
+    },
+    "tags": [
+      "vsco",
+      "creative"
+    ]
+  },
+  {
+    "id": "vsco-film-03-s-px-680",
+    "name": "S - PX-680 - -",
+    "vietnameseName": "S - PX-680 - -",
+    "description": "Bộ màu VSCO Film 03: cân chỉnh ánh sáng và sắc độ cân bằng tự nhiên.",
+    "category": "vsco",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#b9aa92",
+      "#6c5342"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "highlights": -20,
+      "shadows": 25,
+      "blacks": 10,
+      "saturation": -5,
+      "hsl": {
+        "red": {
+          "hue": 30,
+          "sat": -30,
+          "lum": 16
+        },
+        "orange": {
+          "hue": 0,
+          "sat": -15,
+          "lum": -5
+        },
+        "yellow": {
+          "hue": 12,
+          "sat": -25,
+          "lum": 0
+        },
+        "green": {
+          "hue": 25,
+          "sat": -40,
+          "lum": -20
+        },
+        "aqua": {
+          "hue": 0,
+          "sat": -25,
+          "lum": -45
+        },
+        "blue": {
+          "hue": -15,
+          "sat": -25,
+          "lum": -25
+        },
+        "purple": {
+          "hue": 25,
+          "sat": -80,
+          "lum": 30
+        },
+        "magenta": {
+          "hue": 25,
+          "sat": -40,
+          "lum": 10
+        }
+      }
+    },
+    "tags": [
+      "creative"
+    ]
+  },
+  {
+    "id": "vsco-film-03-s-px-680-cold",
+    "name": "S - PX-680 Cold - -",
+    "vietnameseName": "S - PX-680 Cold - -",
+    "description": "Bộ màu VSCO Film 03: cân chỉnh ánh sáng và sắc độ cân bằng tự nhiên.",
+    "category": "vsco",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#b9aa92",
+      "#6c5342"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "highlights": -15,
+      "shadows": 15,
+      "whites": -10,
+      "hsl": {
+        "red": {
+          "hue": 30,
+          "sat": -30,
+          "lum": 16
+        },
+        "orange": {
+          "hue": 0,
+          "sat": -15,
+          "lum": -5
+        },
+        "yellow": {
+          "hue": 12,
+          "sat": -25,
+          "lum": 0
+        },
+        "green": {
+          "hue": 25,
+          "sat": -40,
+          "lum": -20
+        },
+        "aqua": {
+          "hue": 0,
+          "sat": -25,
+          "lum": -45
+        },
+        "blue": {
+          "hue": -15,
+          "sat": -25,
+          "lum": -25
+        },
+        "purple": {
+          "hue": 25,
+          "sat": -80,
+          "lum": 30
+        },
+        "magenta": {
+          "hue": 25,
+          "sat": -40,
+          "lum": 10
+        }
+      }
+    },
+    "tags": [
+      "creative"
+    ]
+  },
+  {
+    "id": "vsco-film-03-s-px-680-warm",
+    "name": "S - PX-680 Warm - -",
+    "vietnameseName": "S - PX-680 Warm - -",
+    "description": "Bộ màu VSCO Film 03: có hạt phim analog.",
+    "category": "vsco",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#b9aa92",
+      "#6c5342"
+    ],
+    "grainMultiplier": 0.82,
+    "lightroomPreset": {
+      "highlights": -15,
+      "shadows": 15,
+      "blacks": -25,
+      "saturation": -10,
+      "hsl": {
+        "red": {
+          "hue": 30,
+          "sat": -30,
+          "lum": 16
+        },
+        "orange": {
+          "hue": 0,
+          "sat": -15,
+          "lum": -5
+        },
+        "yellow": {
+          "hue": 12,
+          "sat": -25,
+          "lum": 0
+        },
+        "green": {
+          "hue": 25,
+          "sat": -40,
+          "lum": -20
+        },
+        "aqua": {
+          "hue": 0,
+          "sat": -25,
+          "lum": -45
+        },
+        "blue": {
+          "hue": -15,
+          "sat": -25,
+          "lum": -25
+        },
+        "purple": {
+          "hue": 25,
+          "sat": -80,
+          "lum": 30
+        },
+        "magenta": {
+          "hue": 25,
+          "sat": -40,
+          "lum": 10
+        }
+      },
+      "clarity": -10,
+      "sharpness": 9,
+      "grain": 25,
+      "grainSize": 50
+    },
+    "tags": [
+      "warm",
+      "creative"
+    ]
+  },
+  {
+    "id": "vsco-film-03-pro-s-fuji-fp-100c",
+    "name": "S - Fuji FP-100c - -",
+    "vietnameseName": "S - Fuji FP-100c - -",
+    "description": "Bộ màu VSCO Film 03 Pro: cân chỉnh ánh sáng và sắc độ cân bằng tự nhiên.",
+    "category": "fuji",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#b9aa92",
+      "#6c5342"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "highlights": -20,
+      "shadows": 25,
+      "whites": -10,
+      "blacks": 35,
+      "saturation": -5,
+      "hsl": {
+        "red": {
+          "hue": 15,
+          "sat": -15,
+          "lum": -25
+        },
+        "orange": {
+          "hue": 0,
+          "sat": -16,
+          "lum": -10
+        },
+        "yellow": {
+          "hue": -5,
+          "sat": 0,
+          "lum": -25
+        },
+        "green": {
+          "hue": 0,
+          "sat": -30,
+          "lum": -30
+        },
+        "aqua": {
+          "hue": 25,
+          "sat": -20,
+          "lum": -15
+        },
+        "blue": {
+          "hue": 0,
+          "sat": -30,
+          "lum": -40
+        },
+        "purple": {
+          "hue": 30,
+          "sat": 0,
+          "lum": 0
+        },
+        "magenta": {
+          "hue": 0,
+          "sat": -45,
+          "lum": -20
+        }
+      }
+    },
+    "tags": [
+      "vsco"
+    ]
+  },
+  {
+    "id": "vsco-film-03-pro-s-fuji-fp-100c-cool",
+    "name": "S - Fuji FP-100c Cool - -",
+    "vietnameseName": "S - Fuji FP-100c Cool - -",
+    "description": "Bộ màu VSCO Film 03 Pro: cân chỉnh ánh sáng và sắc độ cân bằng tự nhiên.",
+    "category": "fuji",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#b9aa92",
+      "#6c5342"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "highlights": -20,
+      "shadows": 25,
+      "whites": -10,
+      "blacks": 35,
+      "hsl": {
+        "red": {
+          "hue": 15,
+          "sat": -15,
+          "lum": -25
+        },
+        "orange": {
+          "hue": 0,
+          "sat": -16,
+          "lum": -10
+        },
+        "yellow": {
+          "hue": -5,
+          "sat": 0,
+          "lum": -25
+        },
+        "green": {
+          "hue": 5,
+          "sat": -30,
+          "lum": -30
+        },
+        "aqua": {
+          "hue": 25,
+          "sat": -20,
+          "lum": -15
+        },
+        "blue": {
+          "hue": 0,
+          "sat": -30,
+          "lum": -40
+        },
+        "purple": {
+          "hue": 30,
+          "sat": 0,
+          "lum": 0
+        },
+        "magenta": {
+          "hue": 0,
+          "sat": -45,
+          "lum": -20
+        }
+      }
+    },
+    "tags": [
+      "vsco",
+      "cool"
+    ]
+  },
+  {
+    "id": "vsco-film-03-pro-s-fuji-fp-100c-negative",
+    "name": "S - Fuji FP-100c Negative - -",
+    "vietnameseName": "S - Fuji FP-100c Negative - -",
+    "description": "Bộ màu VSCO Film 03 Pro: nền tối mờ lì (matte fade).",
+    "category": "fuji",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#b9aa92",
+      "#856751"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "highlights": -20,
+      "shadows": 25,
+      "whites": -10,
+      "blacks": 25,
+      "fade": 16,
+      "hsl": {
+        "red": {
+          "hue": 20,
+          "sat": -20,
+          "lum": 0
+        },
+        "orange": {
+          "hue": 0,
+          "sat": -10,
+          "lum": -5
+        },
+        "yellow": {
+          "hue": 10,
+          "sat": -10,
+          "lum": 0
+        },
+        "green": {
+          "hue": 20,
+          "sat": -60,
+          "lum": -15
+        },
+        "aqua": {
+          "hue": 30,
+          "sat": -36,
+          "lum": -40
+        },
+        "blue": {
+          "hue": 0,
+          "sat": 0,
+          "lum": -40
+        },
+        "purple": {
+          "hue": 60,
+          "sat": -60,
+          "lum": 25
+        },
+        "magenta": {
+          "hue": 46,
+          "sat": -30,
+          "lum": 30
+        }
+      }
+    },
+    "tags": [
+      "vsco"
+    ],
+    "fadeOverlay": "rgba(32, 30, 34, 0.18)"
+  },
+  {
+    "id": "vsco-film-03-pro-s-fuji-fp-3000b",
+    "name": "S - Fuji FP-3000b - -",
+    "vietnameseName": "S - Fuji FP-3000b - -",
+    "description": "Bộ màu VSCO Film 03 Pro: ảnh đen trắng tương phản phim.",
+    "category": "bw",
+    "cssFilter": "grayscale(1)",
+    "swatchColors": [
+      "#e2e2df",
+      "#242426"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "highlights": -25,
+      "shadows": 25,
+      "saturation": -100
+    },
+    "tags": [
+      "vsco",
+      "fuji"
+    ]
+  },
+  {
+    "id": "vsco-film-03-pro-s-fuji-fp-3000b-hc",
+    "name": "S - Fuji FP-3000b HC",
+    "vietnameseName": "S - Fuji FP-3000b HC",
+    "description": "Bộ màu VSCO Film 03 Pro: ảnh đen trắng tương phản phim, có hạt phim analog.",
+    "category": "bw",
+    "cssFilter": "grayscale(1)",
+    "swatchColors": [
+      "#d9d8d2",
+      "#49494c"
+    ],
+    "grainMultiplier": 0.82,
+    "lightroomPreset": {
+      "highlights": -10,
+      "shadows": 10,
+      "blacks": -25,
+      "fade": 15,
+      "saturation": -100,
+      "clarity": -10,
+      "grain": 25,
+      "grainSize": 40
+    },
+    "tags": [
+      "vsco",
+      "fuji"
+    ]
+  },
+  {
+    "id": "vsco-film-04-s-agfa-scala-200",
+    "name": "S - Agfa Scala 200 - -",
+    "vietnameseName": "S - Agfa Scala 200 - -",
+    "description": "Bộ màu VSCO Film 04: ảnh đen trắng tương phản phim.",
+    "category": "bw",
+    "cssFilter": "grayscale(1)",
+    "swatchColors": [
+      "#e2e2df",
+      "#242426"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "highlights": -20,
+      "shadows": 35,
+      "blacks": 30,
+      "saturation": -100,
+      "sharpness": 15
+    },
+    "tags": [
+      "vsco",
+      "retro"
+    ]
+  },
+  {
+    "id": "vsco-film-04-s-fuji-astia-100f",
+    "name": "S - Fuji Astia 100F - -",
+    "vietnameseName": "S - Fuji Astia 100F - -",
+    "description": "Bộ màu VSCO Film 04: cân chỉnh ánh sáng và sắc độ cân bằng tự nhiên.",
+    "category": "fuji",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#b9aa92",
+      "#6c5342"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "highlights": -25,
+      "shadows": 25,
+      "whites": -10,
+      "blacks": 25,
+      "hsl": {
+        "red": {
+          "hue": 8,
+          "sat": -10,
+          "lum": -20
+        },
+        "orange": {
+          "hue": -2,
+          "sat": -5,
+          "lum": 0
+        },
+        "green": {
+          "hue": 18,
+          "sat": -30,
+          "lum": -15
+        },
+        "aqua": {
+          "hue": 0,
+          "sat": -15,
+          "lum": 0
+        },
+        "blue": {
+          "hue": 5,
+          "sat": 0,
+          "lum": -10
+        },
+        "purple": {
+          "hue": 30,
+          "sat": -10,
+          "lum": -10
+        },
+        "magenta": {
+          "hue": 15,
+          "sat": -20,
+          "lum": -25
+        }
+      },
+      "sharpness": 15
+    },
+    "tags": [
+      "vsco",
+      "popular"
+    ],
+    "popular": true
+  },
+  {
+    "id": "vsco-film-04-s-fuji-astia-100f-balance-cool",
+    "name": "S - Fuji Astia 100F Balance Cool",
+    "vietnameseName": "S - Fuji Astia 100F Balance Cool",
+    "description": "Bộ màu VSCO Film 04: cân chỉnh ánh sáng và sắc độ cân bằng tự nhiên.",
+    "category": "fuji",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#b9aa92",
+      "#6c5342"
+    ],
+    "grainMultiplier": 0.68,
+    "lightroomPreset": {
+      "highlights": -25,
+      "shadows": 15,
+      "blacks": 25,
+      "saturation": 5,
+      "hsl": {
+        "red": {
+          "hue": 8,
+          "sat": -10,
+          "lum": -20
+        },
+        "orange": {
+          "hue": -2,
+          "sat": -5,
+          "lum": 0
+        },
+        "green": {
+          "hue": 18,
+          "sat": -30,
+          "lum": -15
+        },
+        "aqua": {
+          "hue": 0,
+          "sat": -15,
+          "lum": 0
+        },
+        "blue": {
+          "hue": 5,
+          "sat": 0,
+          "lum": -15
+        },
+        "purple": {
+          "hue": 30,
+          "sat": -10,
+          "lum": -10
+        },
+        "magenta": {
+          "hue": 15,
+          "sat": -20,
+          "lum": -25
+        }
+      },
+      "sharpness": 15,
+      "grain": 15,
+      "grainSize": 30
+    },
+    "tags": [
+      "vsco",
+      "cool",
+      "popular"
+    ],
+    "popular": true
+  },
+  {
+    "id": "vsco-film-04-s-fuji-astia-100f-balance-warm",
+    "name": "S - Fuji Astia 100F Balance Warm",
+    "vietnameseName": "S - Fuji Astia 100F Balance Warm",
+    "description": "Bộ màu VSCO Film 04: cân chỉnh ánh sáng và sắc độ cân bằng tự nhiên.",
+    "category": "fuji",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#b9aa92",
+      "#6c5342"
+    ],
+    "grainMultiplier": 0.68,
+    "lightroomPreset": {
+      "highlights": -25,
+      "shadows": 15,
+      "blacks": 25,
+      "saturation": 5,
+      "hsl": {
+        "red": {
+          "hue": 8,
+          "sat": -10,
+          "lum": -20
+        },
+        "orange": {
+          "hue": 0,
+          "sat": -8,
+          "lum": 0
+        },
+        "green": {
+          "hue": 18,
+          "sat": -30,
+          "lum": -15
+        },
+        "aqua": {
+          "hue": 0,
+          "sat": -15,
+          "lum": 0
+        },
+        "blue": {
+          "hue": 5,
+          "sat": 0,
+          "lum": -10
+        },
+        "purple": {
+          "hue": 30,
+          "sat": -10,
+          "lum": -10
+        },
+        "magenta": {
+          "hue": 15,
+          "sat": -20,
+          "lum": -25
+        }
+      },
+      "sharpness": 15,
+      "grain": 15,
+      "grainSize": 30
+    },
+    "tags": [
+      "vsco",
+      "warm",
+      "popular"
+    ],
+    "popular": true
+  },
+  {
+    "id": "vsco-film-04-s-fuji-astia-100f-hc",
+    "name": "S - Fuji Astia 100F HC",
+    "vietnameseName": "S - Fuji Astia 100F HC",
+    "description": "Bộ màu VSCO Film 04: cân chỉnh ánh sáng và sắc độ cân bằng tự nhiên.",
+    "category": "fuji",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#b9aa92",
+      "#6c5342"
+    ],
+    "grainMultiplier": 0.68,
+    "lightroomPreset": {
+      "highlights": -25,
+      "shadows": 15,
+      "saturation": 5,
+      "hsl": {
+        "red": {
+          "hue": 8,
+          "sat": -10,
+          "lum": -20
+        },
+        "orange": {
+          "hue": -2,
+          "sat": -5,
+          "lum": 0
+        },
+        "green": {
+          "hue": 18,
+          "sat": -30,
+          "lum": -15
+        },
+        "aqua": {
+          "hue": 0,
+          "sat": -15,
+          "lum": 0
+        },
+        "blue": {
+          "hue": 5,
+          "sat": 0,
+          "lum": -10
+        },
+        "purple": {
+          "hue": 30,
+          "sat": -10,
+          "lum": -10
+        },
+        "magenta": {
+          "hue": 15,
+          "sat": -20,
+          "lum": -25
+        }
+      },
+      "sharpness": 15,
+      "grain": 15,
+      "grainSize": 30
+    },
+    "tags": [
+      "vsco",
+      "popular"
+    ],
+    "popular": true
+  },
+  {
+    "id": "vsco-film-01-s-fuji-160c",
+    "name": "S - Fuji 160C -",
+    "vietnameseName": "S - Fuji 160C -",
+    "description": "Bộ màu VSCO Film 01: cân chỉnh ánh sáng và sắc độ cân bằng tự nhiên.",
+    "category": "fuji",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#b9aa92",
+      "#6c5342"
+    ],
+    "grainMultiplier": 0.6,
+    "lightroomPreset": {
+      "highlights": -10,
+      "shadows": 10,
+      "whites": -25,
+      "hsl": {
+        "red": {
+          "hue": 5,
+          "sat": 5,
+          "lum": -5
+        },
+        "orange": {
+          "hue": 4,
+          "sat": 0,
+          "lum": 5
+        },
+        "yellow": {
+          "hue": 20,
+          "sat": -10,
+          "lum": 10
+        },
+        "green": {
+          "hue": 0,
+          "sat": -30,
+          "lum": 5
+        },
+        "aqua": {
+          "hue": 0,
+          "sat": -20,
+          "lum": 20
+        },
+        "blue": {
+          "hue": -5,
+          "sat": -25,
+          "lum": -10
+        },
+        "purple": {
+          "hue": 10,
+          "sat": 0,
+          "lum": 0
+        },
+        "magenta": {
+          "hue": 22,
+          "sat": -20,
+          "lum": 10
+        }
+      },
+      "sharpness": 6,
+      "grain": 10,
+      "grainSize": 30
+    },
+    "tags": [
+      "vsco"
+    ]
+  },
+  {
+    "id": "vsco-film-01-s-fuji-400h",
+    "name": "S - Fuji 400H -",
+    "vietnameseName": "S - Fuji 400H -",
+    "description": "Bộ màu VSCO Film 01: có hạt phim analog.",
+    "category": "fuji",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#b9aa92",
+      "#6c5342"
+    ],
+    "grainMultiplier": 0.75,
+    "lightroomPreset": {
+      "highlights": -10,
+      "shadows": 15,
+      "whites": -30,
+      "fade": 4,
+      "hsl": {
+        "red": {
+          "hue": 10,
+          "sat": 0,
+          "lum": -7
+        },
+        "orange": {
+          "hue": 6,
+          "sat": -5,
+          "lum": 10
+        },
+        "yellow": {
+          "hue": 10,
+          "sat": -5,
+          "lum": 7
+        },
+        "green": {
+          "hue": 15,
+          "sat": -20,
+          "lum": -6
+        },
+        "aqua": {
+          "hue": -15,
+          "sat": -35,
+          "lum": 0
+        },
+        "blue": {
+          "hue": 0,
+          "sat": -25,
+          "lum": 0
+        },
+        "purple": {
+          "hue": 8,
+          "sat": -25,
+          "lum": 8
+        },
+        "magenta": {
+          "hue": 15,
+          "sat": -25,
+          "lum": 10
+        }
+      },
+      "sharpness": 6,
+      "grain": 20,
+      "grainSize": 30
+    },
+    "tags": [
+      "vsco"
+    ]
+  },
+  {
+    "id": "vsco-film-01-s-fuji-800z",
+    "name": "S - Fuji 800Z -",
+    "vietnameseName": "S - Fuji 800Z -",
+    "description": "Bộ màu VSCO Film 01: có hạt phim analog.",
+    "category": "fuji",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#b9aa92",
+      "#6c5342"
+    ],
+    "grainMultiplier": 0.98,
+    "lightroomPreset": {
+      "highlights": -15,
+      "shadows": 15,
+      "whites": -25,
+      "fade": 12,
+      "hsl": {
+        "red": {
+          "hue": 0,
+          "sat": 0,
+          "lum": -10
+        },
+        "orange": {
+          "hue": -5,
+          "sat": -5,
+          "lum": 0
+        },
+        "yellow": {
+          "hue": 0,
+          "sat": -5,
+          "lum": 0
+        },
+        "green": {
+          "hue": -5,
+          "sat": -25,
+          "lum": -15
+        },
+        "aqua": {
+          "hue": -20,
+          "sat": -40,
+          "lum": 0
+        },
+        "blue": {
+          "hue": 6,
+          "sat": -15,
+          "lum": -10
+        },
+        "purple": {
+          "hue": 0,
+          "sat": -5,
+          "lum": 0
+        },
+        "magenta": {
+          "hue": 0,
+          "sat": -25,
+          "lum": 0
+        }
+      },
+      "sharpness": 6,
+      "grain": 35,
+      "grainSize": 30
+    },
+    "tags": [
+      "vsco"
+    ]
+  },
+  {
+    "id": "vsco-film-01-s-ilford-hp5",
+    "name": "S - Ilford HP5 -",
+    "vietnameseName": "S - Ilford HP5 -",
+    "description": "Bộ màu VSCO Film 01: ảnh đen trắng tương phản phim, có hạt phim analog.",
+    "category": "bw",
+    "cssFilter": "grayscale(1)",
+    "swatchColors": [
+      "#e2e2df",
+      "#242426"
+    ],
+    "grainMultiplier": 1.05,
+    "lightroomPreset": {
+      "highlights": -5,
+      "shadows": 10,
+      "whites": -5,
+      "saturation": -100,
+      "sharpness": 6,
+      "grain": 40,
+      "grainSize": 15
+    },
+    "tags": [
+      "vsco",
+      "popular"
+    ],
+    "popular": true
+  },
+  {
+    "id": "vsco-film-01-s-kodak-portra-160",
+    "name": "S - Kodak Portra 160 -",
+    "vietnameseName": "S - Kodak Portra 160 -",
+    "description": "Bộ màu VSCO Film 01: có hạt phim analog.",
+    "category": "vsco",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#c7bba8",
+      "#6c5342"
+    ],
+    "grainMultiplier": 0.75,
+    "lightroomPreset": {
+      "shadows": 10,
+      "hsl": {
+        "red": {
+          "hue": 8,
+          "sat": -10,
+          "lum": -15
+        },
+        "orange": {
+          "hue": 5,
+          "sat": 0,
+          "lum": 5
+        },
+        "yellow": {
+          "hue": 20,
+          "sat": -10,
+          "lum": -5
+        },
+        "green": {
+          "hue": 10,
+          "sat": -20,
+          "lum": -15
+        },
+        "aqua": {
+          "hue": 0,
+          "sat": -20,
+          "lum": 10
+        },
+        "blue": {
+          "hue": -5,
+          "sat": -25,
+          "lum": 0
+        },
+        "purple": {
+          "hue": -5,
+          "sat": -30,
+          "lum": 20
+        },
+        "magenta": {
+          "hue": 20,
+          "sat": -20,
+          "lum": 10
+        }
+      },
+      "sharpness": 6,
+      "grain": 20,
+      "grainSize": 30
+    }
+  },
+  {
+    "id": "preset-vintage-adox-color-implosion-aged",
+    "name": "- Adox Color Implosion - aged",
+    "vietnameseName": "- Adox Color Implosion - aged",
+    "description": "Bộ màu Preset Vintage: màu sắc rực rỡ, có hạt phim analog.",
+    "category": "retro",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#cbbba4",
+      "#6c5342"
+    ],
+    "grainMultiplier": 0.93,
+    "lightroomPreset": {
+      "fade": 6,
+      "vibrance": 16,
+      "saturation": -8,
+      "hsl": {
+        "red": {
+          "hue": -8,
+          "sat": 13,
+          "lum": -18
+        },
+        "orange": {
+          "hue": -11,
+          "sat": -21,
+          "lum": -8
+        },
+        "yellow": {
+          "hue": -6,
+          "sat": -4,
+          "lum": 21
+        },
+        "green": {
+          "hue": 16,
+          "sat": -16,
+          "lum": 23
+        },
+        "aqua": {
+          "hue": -13,
+          "sat": -14,
+          "lum": 39
+        },
+        "blue": {
+          "hue": -23,
+          "sat": -43,
+          "lum": 18
+        },
+        "purple": {
+          "hue": 51,
+          "sat": 1,
+          "lum": -8
+        },
+        "magenta": {
+          "hue": 14,
+          "sat": -14,
+          "lum": 0
+        }
+      },
+      "highlightHue": 185,
+      "highlightSat": 6,
+      "clarity": 26,
+      "grain": 32,
+      "grainSize": 12
+    }
+  },
+  {
+    "id": "preset-vintage-agfa-ct-precisa-100-cp-lomo-lc-a",
+    "name": "- Agfa CT Precisa 100 - cp lomo lc-a",
+    "vietnameseName": "- Agfa CT Precisa 100 - cp lomo lc-a",
+    "description": "Bộ màu Preset Vintage: cân chỉnh ánh sáng và sắc độ cân bằng tự nhiên.",
+    "category": "retro",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#c8bba7",
+      "#3b6473"
+    ],
+    "grainMultiplier": 0.63,
+    "lightroomPreset": {
+      "fade": 12,
+      "vibrance": -8,
+      "hsl": {
+        "red": {
+          "hue": 11,
+          "sat": -3,
+          "lum": -6
+        },
+        "orange": {
+          "hue": 0,
+          "sat": -6,
+          "lum": 19
+        },
+        "yellow": {
+          "hue": 0,
+          "sat": -3,
+          "lum": 6
+        },
+        "green": {
+          "hue": 8,
+          "sat": 8,
+          "lum": -4
+        },
+        "aqua": {
+          "hue": -13,
+          "sat": -6,
+          "lum": -3
+        },
+        "blue": {
+          "hue": -11,
+          "sat": 0,
+          "lum": 4
+        },
+        "purple": {
+          "hue": 16,
+          "sat": 0,
+          "lum": -46
+        },
+        "magenta": {
+          "hue": 9,
+          "sat": 0,
+          "lum": 0
+        }
+      },
+      "shadowHue": 196,
+      "shadowSat": 10,
+      "highlightHue": 80,
+      "highlightSat": 1,
+      "clarity": 15,
+      "vignette": -24,
+      "vignetteMidpoint": 40,
+      "grain": 12,
+      "grainSize": 22
+    },
+    "vignette": true,
+    "vignetteStrength": 0.24
+  },
+  {
+    "id": "preset-vintage-agfa-film-cross-process-lomo-lc-a",
+    "name": "- Agfa Film - cross process lomo lc-a",
+    "vietnameseName": "- Agfa Film - cross process lomo lc-a",
+    "description": "Bộ màu Preset Vintage: phân màu sáng/tối đặc trưng.",
+    "category": "retro",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#b9d39c",
+      "#2f507e"
+    ],
+    "grainMultiplier": 0.63,
+    "lightroomPreset": {
+      "vibrance": -5,
+      "hsl": {
+        "red": {
+          "hue": 7,
+          "sat": 8,
+          "lum": -21
+        },
+        "orange": {
+          "hue": 9,
+          "sat": 14,
+          "lum": 1
+        },
+        "yellow": {
+          "hue": 19,
+          "sat": 29,
+          "lum": 16
+        },
+        "green": {
+          "hue": 34,
+          "sat": 13,
+          "lum": -19
+        },
+        "aqua": {
+          "hue": -19,
+          "sat": -6,
+          "lum": 8
+        },
+        "blue": {
+          "hue": -21,
+          "sat": -45,
+          "lum": -4
+        },
+        "purple": {
+          "hue": 1,
+          "sat": -23,
+          "lum": -33
+        },
+        "magenta": {
+          "hue": 0,
+          "sat": 0,
+          "lum": -3
+        }
+      },
+      "shadowHue": 215,
+      "shadowSat": 25,
+      "highlightHue": 89,
+      "highlightSat": 21,
+      "clarity": 24,
+      "vignette": -13,
+      "vignetteMidpoint": 35,
+      "grain": 12
+    },
+    "tags": [
+      "creative"
+    ],
+    "tintColor": "rgba(112, 156, 219, 0.10)",
+    "tintBlend": "soft-light"
+  },
+  {
+    "id": "preset-vintage-agfa-optima-cp-blue-shadows",
+    "name": "- Agfa Optima - cp blue shadows",
+    "vietnameseName": "- Agfa Optima - cp blue shadows",
+    "description": "Bộ màu Preset Vintage: nền tối mờ lì (matte fade), có hạt phim analog.",
+    "category": "retro",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#c7bba8",
+      "#856751"
+    ],
+    "grainMultiplier": 0.75,
+    "lightroomPreset": {
+      "fade": 15,
+      "hsl": {
+        "red": {
+          "hue": -4,
+          "sat": -13,
+          "lum": 0
+        },
+        "orange": {
+          "hue": -9,
+          "sat": -13,
+          "lum": 6
+        },
+        "yellow": {
+          "hue": 0,
+          "sat": 0,
+          "lum": -13
+        },
+        "green": {
+          "hue": 11,
+          "sat": 13,
+          "lum": -9
+        },
+        "aqua": {
+          "hue": -11,
+          "sat": 0,
+          "lum": -9
+        },
+        "blue": {
+          "hue": -14,
+          "sat": 13,
+          "lum": -6
+        },
+        "purple": {
+          "hue": 9,
+          "sat": 13,
+          "lum": 0
+        }
+      },
+      "clarity": 13,
+      "grain": 20,
+      "grainSize": 45
+    },
+    "tags": [
+      "cool"
+    ]
+  },
+  {
+    "id": "preset-vintage-agfa-rsx-ii-100-lo-fi-lomo-lc-a",
+    "name": "- Agfa RSX II 100 - lo-fi lomo lc-a",
+    "vietnameseName": "- Agfa RSX II 100 - lo-fi lomo lc-a",
+    "description": "Bộ màu Preset Vintage: màu sắc rực rỡ.",
+    "category": "retro",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#cabba5",
+      "#6c5342"
+    ],
+    "grainMultiplier": 0.68,
+    "lightroomPreset": {
+      "vibrance": 17,
+      "hsl": {
+        "red": {
+          "hue": -13,
+          "sat": -23,
+          "lum": 0
+        },
+        "orange": {
+          "hue": -8,
+          "sat": -18,
+          "lum": 18
+        },
+        "yellow": {
+          "hue": 6,
+          "sat": -8,
+          "lum": 11
+        },
+        "green": {
+          "hue": -14,
+          "sat": -8,
+          "lum": 9
+        },
+        "aqua": {
+          "hue": -13,
+          "sat": -3,
+          "lum": 6
+        },
+        "blue": {
+          "hue": -9,
+          "sat": -16,
+          "lum": 8
+        },
+        "purple": {
+          "hue": 9,
+          "sat": -9,
+          "lum": 6
+        },
+        "magenta": {
+          "hue": 0,
+          "sat": -1,
+          "lum": 9
+        }
+      },
+      "highlightHue": 56,
+      "highlightSat": 5,
+      "clarity": 12,
+      "vignette": -8,
+      "vignetteMidpoint": 52,
+      "grain": 15,
+      "grainSize": 34
+    }
+  },
+  {
+    "id": "preset-vintage-agfacolor-neu-faded",
+    "name": "- Agfacolor Neu - faded",
+    "vietnameseName": "- Agfacolor Neu - faded",
+    "description": "Bộ màu Preset Vintage: phân màu sáng/tối đặc trưng.",
+    "category": "retro",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#cacea1",
+      "#32557b"
+    ],
+    "grainMultiplier": 0.61,
+    "lightroomPreset": {
+      "fade": 13,
+      "hsl": {
+        "red": {
+          "hue": -6,
+          "sat": -11,
+          "lum": 21
+        },
+        "orange": {
+          "hue": 3,
+          "sat": 9,
+          "lum": 33
+        },
+        "yellow": {
+          "hue": -9,
+          "sat": 3,
+          "lum": 23
+        },
+        "green": {
+          "hue": -4,
+          "sat": -6,
+          "lum": 0
+        },
+        "aqua": {
+          "hue": -3,
+          "sat": 0,
+          "lum": 0
+        },
+        "blue": {
+          "hue": -9,
+          "sat": 0,
+          "lum": 6
+        },
+        "purple": {
+          "hue": 0,
+          "sat": -8,
+          "lum": -3
+        }
+      },
+      "shadowHue": 211,
+      "shadowSat": 21,
+      "highlightHue": 65,
+      "highlightSat": 12,
+      "clarity": 10,
+      "grain": 11,
+      "grainSize": 61
+    },
+    "tags": [
+      "warm",
+      "creative"
+    ],
+    "tintColor": "rgba(112, 163, 219, 0.10)",
+    "tintBlend": "soft-light"
+  },
+  {
+    "id": "preset-vintage-epp-cross-process-blue-shadows",
+    "name": "- EPP - cross process blue shadows",
+    "vietnameseName": "- EPP - cross process blue shadows",
+    "description": "Bộ màu Preset Vintage: phân màu sáng/tối đặc trưng.",
+    "category": "retro",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#ccbca3",
+      "#3e3578"
+    ],
+    "grainMultiplier": 0.63,
+    "lightroomPreset": {
+      "hsl": {
+        "red": {
+          "hue": 11,
+          "sat": -6,
+          "lum": 0
+        },
+        "orange": {
+          "hue": 4,
+          "sat": -11,
+          "lum": 13
+        },
+        "yellow": {
+          "hue": 0,
+          "sat": -14,
+          "lum": 14
+        },
+        "green": {
+          "hue": 9,
+          "sat": 23,
+          "lum": 3
+        },
+        "aqua": {
+          "hue": -6,
+          "sat": 8,
+          "lum": 6
+        },
+        "blue": {
+          "hue": 6,
+          "sat": 0,
+          "lum": 16
+        },
+        "purple": {
+          "hue": 4,
+          "sat": -4,
+          "lum": -6
+        }
+      },
+      "shadowHue": 248,
+      "shadowSat": 17,
+      "highlightHue": 68,
+      "highlightSat": 8,
+      "clarity": 13,
+      "grain": 12,
+      "grainSize": 19
+    },
+    "tags": [
+      "cool",
+      "creative"
+    ]
+  },
+  {
+    "id": "preset-vintage-fuji-film-cross-process-lomo-lc-a",
+    "name": "- Fuji Film - cross process lomo lc-a",
+    "vietnameseName": "- Fuji Film - cross process lomo lc-a",
+    "description": "Bộ màu Preset Vintage: màu sắc rực rỡ, phân màu sáng/tối đặc trưng.",
+    "category": "retro",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#c3d29d",
+      "#72523b"
+    ],
+    "grainMultiplier": 0.66,
+    "lightroomPreset": {
+      "vibrance": 12,
+      "hsl": {
+        "red": {
+          "hue": -11,
+          "sat": -4,
+          "lum": 18
+        },
+        "orange": {
+          "hue": 0,
+          "sat": -3,
+          "lum": 29
+        },
+        "yellow": {
+          "hue": 0,
+          "sat": 1,
+          "lum": 13
+        },
+        "green": {
+          "hue": 0,
+          "sat": 6,
+          "lum": -26
+        },
+        "aqua": {
+          "hue": -26,
+          "sat": -11,
+          "lum": -11
+        },
+        "blue": {
+          "hue": -13,
+          "sat": -24,
+          "lum": -19
+        },
+        "purple": {
+          "hue": 46,
+          "sat": -14,
+          "lum": -18
+        },
+        "magenta": {
+          "hue": 0,
+          "sat": 0,
+          "lum": -3
+        }
+      },
+      "shadowHue": 113,
+      "shadowSat": 9,
+      "highlightHue": 77,
+      "highlightSat": 19,
+      "clarity": 17,
+      "vignette": -4,
+      "grain": 14,
+      "grainSize": 64
+    },
+    "tags": [
+      "fuji",
+      "creative"
+    ],
+    "tintColor": "rgba(188, 219, 112, 0.10)",
+    "tintBlend": "soft-light"
+  },
+  {
+    "id": "preset-vintage-fuji-fp-100c-polaroid-magenta",
+    "name": "- Fuji FP 100C - polaroid magenta",
+    "vietnameseName": "- Fuji FP 100C - polaroid magenta",
+    "description": "Bộ màu Preset Vintage: phân màu sáng/tối đặc trưng.",
+    "category": "retro",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#c9a0cf",
+      "#6c5342"
+    ],
+    "grainMultiplier": 0.66,
+    "lightroomPreset": {
+      "fade": 9,
+      "hsl": {
+        "red": {
+          "hue": -11,
+          "sat": -18,
+          "lum": 3
+        },
+        "orange": {
+          "hue": -8,
+          "sat": -38,
+          "lum": 23
+        },
+        "yellow": {
+          "hue": 36,
+          "sat": -29,
+          "lum": 16
+        },
+        "green": {
+          "hue": 28,
+          "sat": -33,
+          "lum": -14
+        },
+        "aqua": {
+          "hue": 0,
+          "sat": -23,
+          "lum": 0
+        },
+        "blue": {
+          "hue": 0,
+          "sat": -43,
+          "lum": -23
+        },
+        "purple": {
+          "hue": 8,
+          "sat": 4,
+          "lum": -18
+        }
+      },
+      "highlightHue": 293,
+      "highlightSat": 13,
+      "clarity": 19,
+      "grain": 14,
+      "grainSize": 29
+    },
+    "tags": [
+      "fuji",
+      "creative"
+    ]
+  },
+  {
+    "id": "preset-vintage-fuji-nps-160-lo-fi-cream",
+    "name": "- Fuji NPS 160 - lo-fi cream",
+    "vietnameseName": "- Fuji NPS 160 - lo-fi cream",
+    "description": "Bộ màu Preset Vintage: nền tối mờ lì (matte fade), bảng màu dịu nhẹ, có hạt phim analog.",
+    "category": "retro",
+    "cssFilter": "contrast(0.96)",
+    "swatchColors": [
+      "#ccbca3",
+      "#8d6549"
+    ],
+    "grainMultiplier": 1.02,
+    "lightroomPreset": {
+      "fade": 22,
+      "vibrance": -8,
+      "saturation": -12,
+      "hsl": {
+        "red": {
+          "hue": 6,
+          "sat": 0,
+          "lum": 9
+        },
+        "orange": {
+          "hue": 3,
+          "sat": -13,
+          "lum": 29
+        },
+        "yellow": {
+          "hue": 8,
+          "sat": -1,
+          "lum": 18
+        },
+        "green": {
+          "hue": 24,
+          "sat": 11,
+          "lum": -38
+        },
+        "aqua": {
+          "hue": 16,
+          "sat": 0,
+          "lum": -11
+        },
+        "blue": {
+          "hue": 13,
+          "sat": -1,
+          "lum": 3
+        },
+        "purple": {
+          "hue": 8,
+          "sat": 3,
+          "lum": -14
+        }
+      },
+      "shadowHue": 248,
+      "shadowSat": 9,
+      "highlightHue": 62,
+      "highlightSat": 9,
+      "clarity": 6,
+      "vignette": -13,
+      "vignetteMidpoint": 47,
+      "grain": 38
+    },
+    "tags": [
+      "fuji",
+      "creative"
+    ],
+    "fadeOverlay": "rgba(32, 30, 34, 0.18)"
+  },
+  {
+    "id": "preset-vintage-fuji-pro-800z-expired",
+    "name": "- Fuji Pro 800Z - expired",
+    "vietnameseName": "- Fuji Pro 800Z - expired",
+    "description": "Bộ màu Preset Vintage: nền tối mờ lì (matte fade), có hạt phim analog.",
+    "category": "retro",
+    "cssFilter": "contrast(0.96)",
+    "swatchColors": [
+      "#c7bba8",
+      "#856751"
+    ],
+    "grainMultiplier": 1.02,
+    "lightroomPreset": {
+      "fade": 22,
+      "hsl": {
+        "red": {
+          "hue": -6,
+          "sat": -1,
+          "lum": 14
+        },
+        "orange": {
+          "hue": -16,
+          "sat": -45,
+          "lum": 29
+        },
+        "yellow": {
+          "hue": 0,
+          "sat": -60,
+          "lum": 18
+        },
+        "green": {
+          "hue": 0,
+          "sat": -45,
+          "lum": -36
+        },
+        "aqua": {
+          "hue": 8,
+          "sat": -34,
+          "lum": -16
+        },
+        "blue": {
+          "hue": 4,
+          "sat": -23,
+          "lum": -11
+        },
+        "purple": {
+          "hue": 13,
+          "sat": 0,
+          "lum": 9
+        }
+      },
+      "clarity": 19,
+      "grain": 38,
+      "grainSize": 29
+    },
+    "tags": [
+      "fuji",
+      "creative"
+    ],
+    "fadeOverlay": "rgba(32, 30, 34, 0.18)"
+  },
+  {
+    "id": "preset-vintage-fuji-provia-100f-cross-process",
+    "name": "- Fuji Provia 100F - cross process",
+    "vietnameseName": "- Fuji Provia 100F - cross process",
+    "description": "Bộ màu Preset Vintage: màu sắc rực rỡ, phân màu sáng/tối đặc trưng.",
+    "category": "retro",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#cabba5",
+      "#30407d"
+    ],
+    "grainMultiplier": 0.69,
+    "lightroomPreset": {
+      "vibrance": 15,
+      "hsl": {
+        "red": {
+          "hue": 8,
+          "sat": 0,
+          "lum": 11
+        },
+        "orange": {
+          "hue": -11,
+          "sat": 6,
+          "lum": 4
+        },
+        "yellow": {
+          "hue": 13,
+          "sat": 0,
+          "lum": 18
+        },
+        "green": {
+          "hue": 0,
+          "sat": 0,
+          "lum": 24
+        },
+        "aqua": {
+          "hue": 0,
+          "sat": 16,
+          "lum": 0
+        },
+        "blue": {
+          "hue": -4,
+          "sat": 16,
+          "lum": 0
+        },
+        "purple": {
+          "hue": -14,
+          "sat": -6,
+          "lum": -11
+        }
+      },
+      "shadowHue": 228,
+      "shadowSat": 24,
+      "highlightHue": 56,
+      "highlightSat": 5,
+      "clarity": 15,
+      "grain": 16,
+      "grainSize": 23
+    },
+    "tags": [
+      "fuji",
+      "creative"
+    ],
+    "tintColor": "rgba(112, 133, 219, 0.10)",
+    "tintBlend": "soft-light"
+  },
+  {
+    "id": "preset-vintage-fuji-sensia-100-cross-process",
+    "name": "- Fuji Sensia 100 - cross process",
+    "vietnameseName": "- Fuji Sensia 100 - cross process",
+    "description": "Bộ màu Preset Vintage: màu sắc rực rỡ, phân màu sáng/tối đặc trưng.",
+    "category": "retro",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#cfcca0",
+      "#6c5342"
+    ],
+    "grainMultiplier": 0.61,
+    "lightroomPreset": {
+      "vibrance": 19,
+      "hsl": {
+        "red": {
+          "hue": -4,
+          "sat": -11,
+          "lum": 14
+        },
+        "orange": {
+          "hue": 3,
+          "sat": -23,
+          "lum": 21
+        },
+        "yellow": {
+          "hue": 6,
+          "sat": 0,
+          "lum": 28
+        },
+        "green": {
+          "hue": 8,
+          "sat": 0,
+          "lum": 21
+        },
+        "aqua": {
+          "hue": -9,
+          "sat": 0,
+          "lum": 19
+        },
+        "blue": {
+          "hue": -16,
+          "sat": -16,
+          "lum": 13
+        },
+        "purple": {
+          "hue": 13,
+          "sat": -16,
+          "lum": 11
+        }
+      },
+      "highlightHue": 56,
+      "highlightSat": 13,
+      "clarity": 20,
+      "grain": 11,
+      "grainSize": 63
+    },
+    "tags": [
+      "fuji",
+      "warm",
+      "creative"
+    ]
+  },
+  {
+    "id": "preset-vintage-fuji-superia-200-cross-process",
+    "name": "- Fuji Superia 200 - cross process",
+    "vietnameseName": "- Fuji Superia 200 - cross process",
+    "description": "Bộ màu Preset Vintage: màu sắc rực rỡ, phân màu sáng/tối đặc trưng.",
+    "category": "retro",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#c7bba8",
+      "#775e37"
+    ],
+    "grainMultiplier": 0.6,
+    "lightroomPreset": {
+      "fade": 4,
+      "vibrance": 22,
+      "hsl": {
+        "red": {
+          "hue": 16,
+          "sat": 11,
+          "lum": 6
+        },
+        "orange": {
+          "hue": 4,
+          "sat": 8,
+          "lum": 24
+        },
+        "yellow": {
+          "hue": -23,
+          "sat": 11,
+          "lum": 13
+        },
+        "green": {
+          "hue": 0,
+          "sat": -3,
+          "lum": 29
+        },
+        "aqua": {
+          "hue": 0,
+          "sat": -26,
+          "lum": 19
+        },
+        "blue": {
+          "hue": 0,
+          "sat": -41,
+          "lum": 0
+        },
+        "purple": {
+          "hue": -8,
+          "sat": -38,
+          "lum": -4
+        }
+      },
+      "shadowHue": 37,
+      "shadowSat": 15,
+      "clarity": 12,
+      "grain": 10
+    },
+    "tags": [
+      "fuji",
+      "creative"
+    ]
+  }
 ];
 
 export const SHUTTER_SPEEDS = [

@@ -1,7 +1,7 @@
 export type FilterCategory =
   | "popular"
-  | "shared"
   | "vsco"
+  | "pretty"
   | "fuji"
   | "retro"
   | "warm"

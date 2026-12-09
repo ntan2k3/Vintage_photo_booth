@@ -77,10 +77,10 @@ export default function App() {
   const [selectedLayout, setSelectedLayout] = useState<FrameLayout>(LAYOUTS[0]);
   const [selectedFrameSize, setSelectedFrameSize] = useState<FrameSizeOption>(FRAME_SIZES[0]);
   const [frameAppearance, setFrameAppearance] = useState<FrameAppearance>(DEFAULT_FRAME_APPEARANCE);
-  const [selectedFilter, setSelectedFilter] = useState<FilmFilter>(FILTERS[1]); // Kodak Portra 400
+  const [selectedFilter, setSelectedFilter] = useState<FilmFilter>(FILTERS[0]);
   const [cameraSettings, setCameraSettings] = useState<CameraSettings>(DEFAULT_CAMERA_SETTINGS);
   const [colorGrading, setColorGrading] = useState<ColorGrading>(() =>
-    buildGradingFromPreset(FILTERS[1])
+    buildGradingFromPreset(FILTERS[0])
   );
 
   const [step, setStep] = useState<"shooting" | "customize">("shooting");

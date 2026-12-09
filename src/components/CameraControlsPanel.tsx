@@ -186,12 +186,12 @@ function getLrSlidersForTab(
 
 const CATEGORY_TABS: { id: "all" | FilterCategory; label: string }[] = [
   { id: "popular", label: "Phổ biến" },
-  { id: "shared", label: "Preset Chia Sẻ" },
   { id: "vsco", label: "VSCO Film" },
+  { id: "retro", label: "RNI & Retro" },
+  { id: "pretty", label: "Pretty & Wedding" },
   { id: "fuji", label: "Fujifilm" },
-  { id: "retro", label: "Retro / Vintage" },
   { id: "warm", label: "Ấm áp" },
-  { id: "cool", label: "Lạnh" },
+  { id: "cool", label: "Lạnh / Pastel" },
   { id: "bw", label: "Đen trắng" },
   { id: "creative", label: "Sáng tạo" },
   { id: "all", label: "Tất cả" },
