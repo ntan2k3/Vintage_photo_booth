@@ -6,17 +6,19 @@ interface FrameStylePickerProps {
   appearance: FrameAppearance;
   onChange: (next: FrameAppearance) => void;
   variant?: "dark" | "paper";
+  horizontalLayout?: boolean;
 }
 
 /**
  * Component cho phép người dùng chọn màu sắc khung ảnh (màu có sẵn hoặc bảng màu tự chọn) và phong cách họa tiết viền khung.
- * @param props Trạng thái màu/style khung hiện tại, callback cập nhật và giao diện nền sáng/tối
+ * @param props Trạng thái màu/style khung hiện tại, callback cập nhật, giao diện nền sáng/tối và tùy chọn cuộn ngang
  * Created by: ntan - 06/12/2026
  */
 export default function FrameStylePicker({
   appearance,
   onChange,
   variant = "dark",
+  horizontalLayout = false,
 }: FrameStylePickerProps) {
   const isPaper = variant === "paper";
 
@@ -67,9 +69,9 @@ export default function FrameStylePicker({
   const activeStyleInfo = FRAME_STYLE_PRESETS.find((s) => s.id === appearance.style);
 
   return (
-    <div className="space-y-4">
+    <div className={horizontalLayout ? "space-y-2.5" : "space-y-4"}>
       {/* Frame Color Selector */}
-      <div className="space-y-2">
+      <div className={horizontalLayout ? "space-y-1.5" : "space-y-2"}>
         <div className="flex items-center justify-between text-xs">
           <span
             className={`font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 ${
@@ -77,7 +79,7 @@ export default function FrameStylePicker({
             }`}
           >
             <Palette className={`w-3.5 h-3.5 ${isPaper ? "text-[#845e41]" : "text-amber-400"}`} />
-            Màu khung ảnh:
+            Màu khung:
           </span>
           <span
             className={`font-mono text-[11px] tabular-nums ${
@@ -88,7 +90,13 @@ export default function FrameStylePicker({
           </span>
         </div>
 
-        <div className="flex items-center gap-2 flex-wrap">
+        <div
+          className={
+            horizontalLayout
+              ? "flex items-center gap-2 overflow-x-auto no-scrollbar py-1 px-0.5"
+              : "flex items-center gap-2 flex-wrap"
+          }
+        >
           {FRAME_COLOR_PRESETS.map((preset) => {
             const active = appearance.colorId === preset.id;
             return (
@@ -98,7 +106,7 @@ export default function FrameStylePicker({
                 onClick={() => handleSelectColorPreset(preset.id, preset.color)}
                 title={preset.name}
                 aria-label={`Màu khung ${preset.name}`}
-                className={`relative w-8 h-8 rounded-full border-2 transition-transform flex items-center justify-center ${
+                className={`relative w-8 h-8 rounded-full border-2 transition-transform flex items-center justify-center shrink-0 ${
                   active
                     ? isPaper
                       ? "border-amber-700 scale-110 ring-2 ring-amber-500/40"
@@ -134,7 +142,7 @@ export default function FrameStylePicker({
           {/* Custom Color Picker */}
           <label
             title="Tự chọn màu bất kỳ"
-            className={`relative w-8 h-8 rounded-full border-2 cursor-pointer overflow-hidden flex items-center justify-center transition-transform hover:scale-105 ${
+            className={`relative w-8 h-8 rounded-full border-2 cursor-pointer overflow-hidden flex items-center justify-center shrink-0 transition-transform hover:scale-105 ${
               appearance.colorId === "custom"
                 ? isPaper
                   ? "border-amber-700 scale-110 ring-2 ring-amber-500/40"
@@ -167,7 +175,7 @@ export default function FrameStylePicker({
       </div>
 
       {/* Frame Pattern Style Selector */}
-      <div className="space-y-2">
+      <div className={horizontalLayout ? "space-y-1.5" : "space-y-2"}>
         <div className="flex items-center justify-between text-xs">
           <span
             className={`font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 ${
@@ -175,7 +183,7 @@ export default function FrameStylePicker({
             }`}
           >
             <Sparkles className={`w-3.5 h-3.5 ${isPaper ? "text-[#845e41]" : "text-amber-400"}`} />
-            Style khung viền:
+            Style viền:
           </span>
           {activeStyleInfo && (
             <span className={`text-[11px] truncate max-w-[55%] ${isPaper ? "text-zinc-600" : "text-zinc-400"}`}>
@@ -184,7 +192,13 @@ export default function FrameStylePicker({
           )}
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+        <div
+          className={
+            horizontalLayout
+              ? "flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"
+              : "grid grid-cols-2 sm:grid-cols-3 gap-2"
+          }
+        >
           {FRAME_STYLE_PRESETS.map((styleItem) => {
             const active = appearance.style === styleItem.id;
             return (
@@ -192,7 +206,11 @@ export default function FrameStylePicker({
                 key={styleItem.id}
                 type="button"
                 onClick={() => handleSelectStyle(styleItem.id)}
-                className={`min-h-[42px] px-2.5 py-2 rounded-xl border text-left transition flex items-center gap-2 ${
+                className={`${
+                  horizontalLayout
+                    ? "min-h-[38px] px-2.5 py-1.5 shrink-0 whitespace-nowrap"
+                    : "min-h-[42px] px-2.5 py-2"
+                } rounded-xl border text-left transition flex items-center gap-2 ${
                   active
                     ? isPaper
                       ? "border-amber-700 bg-amber-50 text-[#2d241e] font-semibold shadow-sm"

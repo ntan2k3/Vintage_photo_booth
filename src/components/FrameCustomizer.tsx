@@ -34,7 +34,21 @@ export default function FrameCustomizer({
   const [date, setDate] = useState(initialDate);
 
   useEffect(() => {
-    onChange(caption, font, date);
+    setCaption((prev) => (prev !== initialCaption ? initialCaption : prev));
+  }, [initialCaption]);
+
+  useEffect(() => {
+    setFont((prev) => (prev !== initialFont ? initialFont : prev));
+  }, [initialFont]);
+
+  useEffect(() => {
+    setDate((prev) => (prev !== initialDate ? initialDate : prev));
+  }, [initialDate]);
+
+  useEffect(() => {
+    if (caption !== initialCaption || font !== initialFont || date !== initialDate) {
+      onChange(caption, font, date);
+    }
   }, [caption, font, date]);
 
   const fonts = [

@@ -76,3 +76,60 @@
   background-size: 8px 8px;
   background-position: 0 0, 4px 4px;
 }
+
+/* Hide scrollbars on native-style mobile horizontal trays */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Precision tactile mobile photo editor slider */
+.editor-range-input {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.editor-range-input::-webkit-slider-runnable-track {
+  height: 28px;
+  background: transparent;
+}
+
+.editor-range-input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  margin-top: 3px;
+  border-radius: 9999px;
+  background: #fcf9f2;
+  border: 2.5px solid #f59e0b;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+  transition: transform 0.12s ease;
+}
+
+.editor-range-input:active::-webkit-slider-thumb {
+  transform: scale(1.15);
+  background: #fffbeb;
+}
+
+.editor-range-input::-moz-range-track {
+  height: 28px;
+  background: transparent;
+}
+
+.editor-range-input::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: #fcf9f2;
+  border: 2.5px solid #f59e0b;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+  transition: transform 0.12s ease;
+}

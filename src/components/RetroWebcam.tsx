@@ -1,5 +1,17 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Camera, RefreshCw, Upload, Sparkles, CheckCircle, Trash2 } from "lucide-react";
+import {
+  ArrowLeft,
+  Camera,
+  CheckCircle,
+  ChevronDown,
+  Film,
+  RefreshCw,
+  Sliders,
+  Sparkles,
+  SunMedium,
+  Trash2,
+  Upload,
+} from "lucide-react";
 import { CameraSettings, ColorGrading, FilmFilter, FrameLayout } from "../types";
 import {
   buildCombinedCssFilter,
@@ -25,6 +37,19 @@ interface RetroWebcamProps {
   onCancel: () => void;
 }
 
+type MobileBoothTool = "presets" | "lightroom" | "exposure" | "upload";
+
+const MOBILE_BOOTH_ITEMS: {
+  id: MobileBoothTool;
+  label: string;
+  title: string;
+}[] = [
+  { id: "presets", label: "Preset", title: "Preset Màu Phim" },
+  { id: "lightroom", label: "Lightroom", title: "Chỉnh Màu Lightroom" },
+  { id: "exposure", label: "Máy ảnh", title: "Thông Số Máy Ảnh" },
+  { id: "upload", label: "Tải ảnh", title: "Tải Ảnh Từ Thiết Bị" },
+];
+
 /**
  * Giao diện buồng chụp ảnh trực tiếp qua webcam kèm xem trước hiệu ứng quang học, âm thanh màn trập và tải ảnh từ máy.
  * @param props Cấu hình bố cục, bộ lọc, thông số máy ảnh, bảng màu và callback hoàn tất chụp
@@ -45,6 +70,7 @@ export default function RetroWebcam({
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const cancelledRef = useRef<boolean>(false);
 
@@ -64,6 +90,10 @@ export default function RetroWebcam({
   // Upload fallback states
   const [uploadedFiles, setUploadedFiles] = useState<string[]>([]);
   const [isDragging, setIsDragging] = useState<boolean>(false);
+
+  // Mobile docked booth controls
+  const [activeMobileTool, setActiveMobileTool] = useState<MobileBoothTool | null>(null);
+  const [liveThumbSrc, setLiveThumbSrc] = useState<string | undefined>(undefined);
 
   /**
    * Dừng toàn bộ track video hiện tại và giải phóng kết nối camera khỏi thẻ video.
@@ -531,6 +561,43 @@ export default function RetroWebcam({
     setUploadedFiles([]);
   };
 
+  /**
+   * Chụp nhanh một khung hình nhỏ từ luồng video camera để làm ảnh xem trước cho dải Preset trên di động.
+   * Created by: ntan - 06/12/2026
+   */
+  const captureLivePresetThumbnail = () => {
+    const video = videoRef.current;
+    if (!video || !isCameraActive || video.videoWidth === 0 || video.videoHeight === 0) return;
+    try {
+      const thumbCanvas = document.createElement("canvas");
+      thumbCanvas.width = 148;
+      thumbCanvas.height = 110;
+      const tCtx = thumbCanvas.getContext("2d");
+      if (!tCtx) return;
+      drawMirroredVideoFrame(tCtx, video, thumbCanvas.width, thumbCanvas.height, 1);
+      setLiveThumbSrc(thumbCanvas.toDataURL("image/jpeg", 0.65));
+    } catch {
+      // Bỏ qua nếu luồng video chưa sẵn sàng
+    }
+  };
+
+  /**
+   * Bật hoặc thu gọn bảng công cụ chỉnh nhanh trên giao diện buồng chụp di động.
+   * @param tool Nhóm công cụ cần mở hoặc đóng
+   * Created by: ntan - 06/12/2026
+   */
+  const toggleMobileBoothTool = (tool: MobileBoothTool) => {
+    setActiveMobileTool((prev) => {
+      const next = prev === tool ? null : tool;
+      if (next === "presets") {
+        captureLivePresetThumbnail();
+      }
+      return next;
+    });
+  };
+
+  const activeMobileToolMeta = MOBILE_BOOTH_ITEMS.find((item) => item.id === activeMobileTool);
+
   // Live optical preview calculations
   const combinedCssFilter = buildCombinedCssFilter(filter, cameraSettings, colorGrading);
   const effectiveEdgeBlur = computeEffectiveEdgeBlur(cameraSettings);
@@ -545,26 +612,78 @@ export default function RetroWebcam({
   const previewLightVignette =
     colorGrading.vignette > 0 ? (colorGrading.vignette / 100) * 0.75 : 0;
   const exifSummary = getCameraExifSummary(cameraSettings);
+  const presetPreviewSrc = uploadedFiles[0] || liveThumbSrc;
 
   return (
-    <div className="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start">
-      {/* 1. PRIMARY STICKY VIEWFINDER + CAPTURE BAR (Pinned at top on mobile while tuning controls below) */}
-      <div className="lg:col-span-7 flex flex-col items-center w-full bg-[#231d19]/95 backdrop-blur-md border border-[#3b3026] rounded-2xl p-3 sm:p-5 md:p-6 shadow-[0_20px_50px_rgba(0,0,0,0.65)] sticky top-2 z-30 lg:static overflow-hidden">
-        {/* Clean Top Viewfinder Metadata Strip */}
-        <div className="w-full flex items-center justify-between gap-3 mb-2 sm:mb-3 text-[11px] sm:text-xs font-mono text-zinc-400">
-          <div className="flex items-center gap-2 shrink-0">
-            <span
-              className={`w-2 h-2 rounded-full ${
-                isCameraActive ? "bg-red-500 animate-pulse" : "bg-zinc-600"
-              }`}
-            />
-            <span>{isCameraActive ? "LIVE" : isStartingCamera ? "CONNECTING" : "OFFLINE"}</span>
-          </div>
-          <span className="tabular-nums truncate text-amber-300/90">{exifSummary}</span>
-        </div>
+    <div className="fixed inset-0 z-40 bg-[#0f0c0a] flex flex-col overflow-hidden lg:static lg:z-auto lg:bg-transparent lg:overflow-visible lg:w-full lg:max-w-6xl lg:grid lg:grid-cols-12 lg:gap-6 lg:items-start">
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/*"
+        multiple
+        className="hidden"
+        onChange={handleFileInput}
+      />
 
-        {/* Main retro cabinet viewport wrapper */}
-        <div className="w-full relative aspect-[4/3] max-h-[38vh] sm:max-h-[44vh] lg:max-h-none bg-[#14100e] border-4 border-[#1a1410] rounded-xl overflow-hidden shadow-[inset_0_4px_12px_rgba(0,0,0,0.9)] flex flex-col justify-center items-center">
+      {/* 1. VIEWFINDER CARD (Mobile: flex-1 min-h-0 frame; Desktop: lg:col-span-7 sticky card) */}
+      <div className="flex-1 min-h-0 flex flex-col px-2.5 pt-2 pb-2 lg:block lg:p-0 lg:col-span-7">
+        <div className="flex-1 min-h-0 w-full bg-[#161210] border border-[#2c221b] rounded-2xl p-2 shadow-[0_16px_40px_rgba(0,0,0,0.75)] flex flex-col overflow-hidden relative lg:flex-none lg:items-center lg:bg-[#231d19]/95 lg:backdrop-blur-md lg:border-[#3b3026] lg:p-6 lg:shadow-[0_20px_50px_rgba(0,0,0,0.65)]">
+          {/* Mobile Compact Top Strip inside Viewfinder (< lg) */}
+          <div className="lg:hidden shrink-0 flex items-center justify-between gap-2 pb-1.5">
+            <div className="flex items-center gap-2 min-w-0">
+              <button
+                type="button"
+                onClick={onCancel}
+                disabled={capturing}
+                className="h-9 px-2.5 rounded-xl bg-[#201915] border border-[#32271f] hover:border-amber-400/60 active:scale-95 text-zinc-200 text-xs font-sans font-medium flex items-center gap-1.5 shrink-0 transition disabled:opacity-50"
+              >
+                <ArrowLeft className="w-3.5 h-3.5 text-amber-400" />
+                <span>Quay lại</span>
+              </button>
+              <div className="flex items-center gap-1.5 min-w-0 text-[11px] font-mono text-zinc-400">
+                <span
+                  className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                    isCameraActive ? "bg-red-500 animate-pulse" : "bg-zinc-600"
+                  }`}
+                />
+                <span className="truncate tabular-nums">
+                  {isCameraActive
+                    ? `${filter.vietnameseName} · ${layout.photoSlots} ảnh`
+                    : isStartingCamera
+                    ? "Đang kết nối..."
+                    : "Chưa có camera"}
+                </span>
+              </div>
+            </div>
+
+            {devices.length > 1 && !capturing && (
+              <button
+                type="button"
+                onClick={switchCamera}
+                aria-label="Đổi Camera"
+                title="Đổi Camera"
+                className="w-9 h-9 rounded-xl bg-[#201915] border border-[#32271f] hover:border-amber-400/60 active:scale-95 text-amber-300 flex items-center justify-center shrink-0 transition"
+              >
+                <RefreshCw className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+
+          {/* Desktop Top Viewfinder Metadata Strip (lg+) */}
+          <div className="hidden lg:flex w-full items-center justify-between gap-3 mb-3 text-xs font-mono text-zinc-400">
+            <div className="flex items-center gap-2 shrink-0">
+              <span
+                className={`w-2 h-2 rounded-full ${
+                  isCameraActive ? "bg-red-500 animate-pulse" : "bg-zinc-600"
+                }`}
+              />
+              <span>{isCameraActive ? "LIVE" : isStartingCamera ? "CONNECTING" : "OFFLINE"}</span>
+            </div>
+            <span className="tabular-nums truncate text-amber-300/90">{exifSummary}</span>
+          </div>
+
+          {/* Main retro cabinet viewport wrapper */}
+          <div className="flex-1 min-h-0 w-full relative bg-[#100d0b] border-2 border-[#231b15] lg:flex-none lg:aspect-[4/3] lg:bg-[#14100e] lg:border-4 lg:border-[#1a1410] rounded-xl overflow-hidden shadow-[inset_0_4px_12px_rgba(0,0,0,0.9)] flex flex-col justify-center items-center">
           {/* Flash overlay screen */}
           {showFlash && (
             <div className="absolute inset-0 bg-white z-50 shutter-flash pointer-events-none" />
@@ -722,100 +841,315 @@ export default function RetroWebcam({
             </div>
           )}
 
-          {/* Camera Placeholder / Error State */}
-          {(!isCameraActive || streamError) && (
-            <div className="relative z-20 text-center p-8 flex flex-col items-center justify-center gap-4 text-zinc-400">
-              <div className="w-16 h-16 rounded-full bg-zinc-800 flex items-center justify-center border border-zinc-700">
-                <Camera className="w-8 h-8 text-zinc-500" />
+            {/* Camera Placeholder / Error State */}
+            {(!isCameraActive || streamError) && (
+              <div className="relative z-20 text-center p-5 sm:p-8 flex flex-col items-center justify-center gap-3 text-zinc-400">
+                <div className="w-14 h-14 rounded-full bg-zinc-800/90 flex items-center justify-center border border-zinc-700">
+                  <Camera className="w-7 h-7 text-zinc-500" />
+                </div>
+                <p className="text-xs sm:text-sm max-w-md text-zinc-300 font-sans leading-relaxed">
+                  {streamError || "Đang khởi động ống kính máy ảnh cổ điển..."}
+                </p>
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => startCamera(selectedDeviceId || undefined)}
+                    disabled={isStartingCamera}
+                    className="px-4 py-2 bg-[#634832] text-amber-50 hover:bg-[#845e41] disabled:opacity-50 text-xs font-mono tracking-wider rounded-lg transition"
+                  >
+                    {isStartingCamera ? "ĐANG KẾT NỐI..." : "KẾT NỐI LẠI MÁY ẢNH"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="lg:hidden px-4 py-2 bg-[#201915] border border-[#3b3026] text-amber-300 hover:border-amber-400/60 text-xs font-sans font-medium rounded-lg transition flex items-center gap-1.5"
+                  >
+                    <Upload className="w-3.5 h-3.5" />
+                    <span>Chọn ảnh từ máy</span>
+                  </button>
+                </div>
               </div>
-              <p className="text-sm max-w-md text-zinc-300 font-sans leading-relaxed">
-                {streamError || "Đang khởi động ống kính máy ảnh cổ điển..."}
-              </p>
-              <button
-                onClick={() => startCamera(selectedDeviceId || undefined)}
-                disabled={isStartingCamera}
-                className="px-4 py-2 bg-[#634832] text-amber-50 hover:bg-[#845e41] disabled:opacity-50 text-xs font-mono tracking-wider rounded-lg transition"
-              >
-                {isStartingCamera ? "ĐANG KẾT NỐI..." : "KẾT NỐI LẠI MÁY ẢNH"}
-              </button>
+            )}
+
+            <canvas ref={canvasRef} className="hidden" />
+          </div>
+
+          {/* Mini preview strips of captured frames */}
+          {capturing && capturedPhotos.length > 0 && (
+            <div className="shrink-0 w-full flex items-center justify-center gap-2 mt-2 lg:mt-4 bg-[#14100e] p-2 lg:p-3 rounded-lg border border-[#3b3026]">
+              {capturedPhotos.map((photo, i) => (
+                <div
+                  key={i}
+                  className="relative w-14 lg:w-16 aspect-[4/3] rounded border border-[#d4af37]/40 overflow-hidden shadow-inner bg-black"
+                >
+                  <img
+                    src={photo}
+                    alt={`Shot ${i}`}
+                    className="w-full h-full object-cover"
+                    style={{ filter: combinedCssFilter }}
+                  />
+                  <span className="absolute bottom-0 right-0 px-1 bg-black/70 text-[9px] font-mono text-white">
+                    #{i + 1}
+                  </span>
+                </div>
+              ))}
+              {Array.from({ length: Math.max(0, layout.photoSlots - capturedPhotos.length) }).map(
+                (_, i) => (
+                  <div
+                    key={i}
+                    className="w-14 lg:w-16 aspect-[4/3] rounded border border-dashed border-zinc-700 bg-zinc-900/40 flex items-center justify-center text-[10px] text-zinc-600 font-mono"
+                  >
+                    Trống
+                  </div>
+                )
+              )}
             </div>
           )}
 
-          <canvas ref={canvasRef} className="hidden" />
-        </div>
-
-        {/* Mini preview strips of captured frames */}
-        {capturing && capturedPhotos.length > 0 && (
-          <div className="w-full flex items-center justify-center gap-2 mt-4 bg-[#14100e] p-3 rounded-lg border border-[#3b3026]">
-            {capturedPhotos.map((photo, i) => (
-              <div
-                key={i}
-                className="relative w-16 aspect-[4/3] rounded border border-[#d4af37]/40 overflow-hidden shadow-inner bg-black"
-              >
-                <img
-                  src={photo}
-                  alt={`Shot ${i}`}
-                  className="w-full h-full object-cover"
-                  style={{ filter: combinedCssFilter }}
-                />
-                <span className="absolute bottom-0 right-0 px-1 bg-black/70 text-[9px] font-mono text-white">
-                  #{i + 1}
-                </span>
-              </div>
-            ))}
-            {Array.from({ length: Math.max(0, layout.photoSlots - capturedPhotos.length) }).map(
-              (_, i) => (
-                <div
-                  key={i}
-                  className="w-16 aspect-[4/3] rounded border border-dashed border-zinc-700 bg-zinc-900/40 flex items-center justify-center text-[10px] text-zinc-600 font-mono"
-                >
-                  Trống
-                </div>
-              )
-            )}
-          </div>
-        )}
-
-        {/* Capture trigger actions */}
-        <div className="w-full mt-3 sm:mt-5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 sm:gap-3">
-          <div className="flex items-center gap-2">
-            {devices.length > 1 && !capturing && (
-              <button
-                onClick={switchCamera}
-                className="p-2.5 sm:p-3 bg-[#332720] border border-[#523e33] hover:border-[#845e41] text-zinc-300 rounded-xl transition"
-                title="Đổi Camera"
-              >
-                <RefreshCw className="w-4 h-4 sm:w-5 sm:h-5" />
-              </button>
-            )}
-            <span className="text-[11px] sm:text-xs font-mono text-zinc-400 whitespace-nowrap">
-              {layout.vietnameseName} · {layout.photoSlots} ảnh
+          {/* Mobile Capture Shutter Row inside Viewfinder Frame (< lg) */}
+          <div className="lg:hidden shrink-0 pt-2 flex items-center justify-between gap-2">
+            <span className="text-[11px] font-mono text-zinc-400 truncate tabular-nums">
+              {exifSummary}
             </span>
-          </div>
-
-          <div className="flex items-center gap-2 ml-auto">
-            <button
-              onClick={onCancel}
-              disabled={capturing}
-              className="px-3 sm:px-4 py-2.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white rounded-xl text-xs sm:text-sm font-sans transition whitespace-nowrap"
-            >
-              Quay lại
-            </button>
 
             <button
-              onClick={triggerCaptureSession}
+              type="button"
+              onClick={() => {
+                setActiveMobileTool(null);
+                triggerCaptureSession();
+              }}
               disabled={capturing || !isCameraActive}
-              className="relative px-4 sm:px-6 py-2.5 sm:py-3 bg-gradient-to-b from-[#e5c158] to-[#967009] border-2 border-[#5a4303] text-[#1c1402] font-space-grotesk font-bold text-xs sm:text-sm tracking-wider rounded-xl shadow-[0_3px_0_#4c3802,0_6px_14px_rgba(0,0,0,0.4)] hover:brightness-110 active:translate-y-0.5 transition-all disabled:opacity-50 disabled:pointer-events-none flex items-center gap-1.5 whitespace-nowrap"
+              className="h-10 px-4 rounded-xl bg-gradient-to-b from-[#e5c158] to-[#967009] border border-[#5a4303] text-[#1c1402] font-space-grotesk font-bold text-xs tracking-wider shadow-[0_2px_0_#4c3802] active:translate-y-0.5 transition-all disabled:opacity-45 disabled:pointer-events-none flex items-center gap-1.5 shrink-0 whitespace-nowrap"
             >
-              <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#3a2c00]" />
+              <Sparkles className="w-3.5 h-3.5 text-[#3a2c00]" />
               <span>{capturing ? "ĐANG CHỤP..." : "CHỤP ẢNH"}</span>
             </button>
+          </div>
+
+          {/* Desktop Capture trigger actions (lg+) */}
+          <div className="hidden lg:flex w-full mt-5 items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              {devices.length > 1 && !capturing && (
+                <button
+                  onClick={switchCamera}
+                  className="p-3 bg-[#332720] border border-[#523e33] hover:border-[#845e41] text-zinc-300 rounded-xl transition"
+                  title="Đổi Camera"
+                >
+                  <RefreshCw className="w-5 h-5" />
+                </button>
+              )}
+              <span className="text-xs font-mono text-zinc-400 whitespace-nowrap">
+                {layout.vietnameseName} · {layout.photoSlots} ảnh
+              </span>
+            </div>
+
+            <div className="flex items-center gap-2 ml-auto">
+              <button
+                onClick={onCancel}
+                disabled={capturing}
+                className="px-4 py-2.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white rounded-xl text-sm font-sans transition whitespace-nowrap"
+              >
+                Quay lại
+              </button>
+
+              <button
+                onClick={triggerCaptureSession}
+                disabled={capturing || !isCameraActive}
+                className="relative px-6 py-3 bg-gradient-to-b from-[#e5c158] to-[#967009] border-2 border-[#5a4303] text-[#1c1402] font-space-grotesk font-bold text-sm tracking-wider rounded-xl shadow-[0_3px_0_#4c3802,0_6px_14px_rgba(0,0,0,0.4)] hover:brightness-110 active:translate-y-0.5 transition-all disabled:opacity-50 disabled:pointer-events-none flex items-center gap-1.5 whitespace-nowrap"
+              >
+                <Sparkles className="w-4 h-4 text-[#3a2c00]" />
+                <span>{capturing ? "ĐANG CHỤP..." : "CHỤP ẢNH"}</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* 2. RIGHT / LIVE CAMERA DIALS & PRESET PANEL */}
-      <div className="lg:col-span-5 lg:col-start-8 lg:row-start-1 lg:row-span-2 w-full bg-[#231d19] border border-[#3b3026] rounded-2xl p-4 sm:p-5 md:p-6 shadow-xl">
+      {/* 2. MOBILE (< lg): Docked Seamless Tool Tray (identical UX to customize step) */}
+      {!capturing && activeMobileTool !== null && activeMobileToolMeta && (
+        <div className="lg:hidden shrink-0 max-h-[37dvh] bg-[#14100d] border-t border-[#2c221b] rounded-t-2xl shadow-[0_-10px_30px_rgba(0,0,0,0.55)] flex flex-col overflow-hidden">
+          <div className="shrink-0 px-3 pt-1.5 pb-1 flex flex-col items-center">
+            <button
+              type="button"
+              onClick={() => setActiveMobileTool(null)}
+              aria-label="Thu gọn bảng chỉnh sửa"
+              className="w-full flex items-center justify-center pb-1 group"
+            >
+              <span className="w-9 h-1 rounded-full bg-zinc-600/80 group-hover:bg-zinc-400 transition" />
+            </button>
+            <div className="w-full flex items-center justify-between gap-2">
+              <h3 className="text-[11px] font-sans font-semibold tracking-wide text-zinc-300 truncate">
+                {activeMobileToolMeta.title}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setActiveMobileTool(null)}
+                aria-label="Đóng bảng chỉnh sửa"
+                className="w-6 h-6 rounded-md text-zinc-400 hover:text-zinc-100 hover:bg-[#221b16] flex items-center justify-center shrink-0 transition"
+              >
+                <ChevronDown className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+
+          <div className="flex-1 min-h-0 px-3 pb-2.5 pt-0.5 overflow-y-auto no-scrollbar overscroll-contain">
+            {activeMobileTool === "presets" && (
+              <CameraControlsPanel
+                selectedFilter={filter}
+                onSelectFilter={onSelectFilter}
+                cameraSettings={cameraSettings}
+                onChangeCameraSettings={onChangeCameraSettings}
+                colorGrading={colorGrading}
+                onChangeColorGrading={onChangeColorGrading}
+                compact
+                controlledTab="presets"
+                hideTopTabs
+                horizontalLayout
+                previewThumbSrc={presetPreviewSrc}
+              />
+            )}
+
+            {activeMobileTool === "lightroom" && (
+              <CameraControlsPanel
+                selectedFilter={filter}
+                onSelectFilter={onSelectFilter}
+                cameraSettings={cameraSettings}
+                onChangeCameraSettings={onChangeCameraSettings}
+                colorGrading={colorGrading}
+                onChangeColorGrading={onChangeColorGrading}
+                compact
+                controlledTab="lightroom"
+                hideTopTabs
+                horizontalLayout
+                previewThumbSrc={presetPreviewSrc}
+              />
+            )}
+
+            {activeMobileTool === "exposure" && (
+              <CameraControlsPanel
+                selectedFilter={filter}
+                onSelectFilter={onSelectFilter}
+                cameraSettings={cameraSettings}
+                onChangeCameraSettings={onChangeCameraSettings}
+                colorGrading={colorGrading}
+                onChangeColorGrading={onChangeColorGrading}
+                compact
+                controlledTab="exposure"
+                hideTopTabs
+                horizontalLayout
+                previewThumbSrc={presetPreviewSrc}
+              />
+            )}
+
+            {activeMobileTool === "upload" && (
+              <div className="space-y-2">
+                <div className="flex items-center justify-between text-xs gap-2">
+                  <span className="text-zinc-300 font-medium">
+                    Đã chọn {uploadedFiles.length}/{layout.photoSlots} ảnh
+                  </span>
+                  {uploadedFiles.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={clearUploadedFiles}
+                      className="text-[11px] text-red-400 hover:text-red-300 flex items-center gap-1 transition"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>Xóa ảnh</span>
+                    </button>
+                  )}
+                </div>
+
+                <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="h-14 px-3.5 rounded-xl border border-dashed border-[#4e3c2f] hover:border-amber-400 bg-[#1c1612] text-amber-300 text-xs font-sans font-medium flex items-center gap-2 shrink-0 transition"
+                  >
+                    <Upload className="w-4 h-4 shrink-0" />
+                    <span className="whitespace-nowrap">Chọn ảnh từ máy</span>
+                  </button>
+
+                  {uploadedFiles.map((src, idx) => (
+                    <div
+                      key={idx}
+                      className="w-14 h-14 rounded-xl overflow-hidden border border-amber-400/80 shadow-md relative shrink-0"
+                    >
+                      <img src={src} alt={`Ảnh ${idx + 1}`} className="w-full h-full object-cover" />
+                      <span className="absolute bottom-0 right-0 bg-black/80 rounded-tl text-[9px] font-mono text-white px-1">
+                        {idx + 1}
+                      </span>
+                    </div>
+                  ))}
+
+                  {Array.from({ length: Math.max(0, layout.photoSlots - uploadedFiles.length) }).map(
+                    (_, idx) => (
+                      <div
+                        key={idx}
+                        onClick={() => fileInputRef.current?.click()}
+                        className="w-14 h-14 rounded-xl border border-dashed border-zinc-700 bg-[#1a1410] flex items-center justify-center text-[10px] text-zinc-500 font-mono shrink-0 cursor-pointer"
+                      >
+                        +{uploadedFiles.length + idx + 1}
+                      </div>
+                    )
+                  )}
+                </div>
+
+                <p className="text-[11px] text-zinc-400 truncate">
+                  {uploadedFiles.length >= layout.photoSlots
+                    ? "Đang chuyển sang bước chỉnh màu & ghép khung..."
+                    : `Chọn đủ ${layout.photoSlots} ảnh có sẵn để ghép khung mà không cần chụp trực tiếp.`}
+                </p>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* 3. MOBILE (< lg): Bottom Single-Row Feature Bar (Preset, Lightroom, Máy ảnh, Tải ảnh) */}
+      {!capturing && (
+        <nav
+          aria-label="Thanh công cụ buồng chụp di động"
+          className="lg:hidden shrink-0 bg-[#0f0c0a] border-t border-[#2a211b] px-1 pt-1 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
+        >
+          <div className="grid grid-cols-4 gap-0.5 items-center">
+            {MOBILE_BOOTH_ITEMS.map((item) => {
+              const isActive = activeMobileTool === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => toggleMobileBoothTool(item.id)}
+                  className={`relative min-h-[46px] px-1 py-1.5 rounded-xl flex flex-col items-center justify-center gap-1 transition whitespace-nowrap ${
+                    isActive
+                      ? "text-amber-300"
+                      : "text-zinc-500 hover:text-zinc-300 active:text-zinc-200"
+                  }`}
+                >
+                  <span
+                    className={`w-5 h-0.5 rounded-full transition-all ${
+                      isActive ? "bg-amber-400 opacity-100" : "bg-transparent opacity-0"
+                    }`}
+                  />
+                  {item.id === "presets" && <Film className="w-[18px] h-[18px] shrink-0" />}
+                  {item.id === "lightroom" && <SunMedium className="w-[18px] h-[18px] shrink-0" />}
+                  {item.id === "exposure" && <Sliders className="w-[18px] h-[18px] shrink-0" />}
+                  {item.id === "upload" && <Upload className="w-[18px] h-[18px] shrink-0" />}
+                  <span
+                    className={`text-[10px] font-sans tracking-tight truncate max-w-full ${
+                      isActive ? "font-semibold" : "font-medium"
+                    }`}
+                  >
+                    {item.label}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </nav>
+      )}
+
+      {/* 4. DESKTOP (lg+ only): RIGHT LIVE CAMERA DIALS & PRESET PANEL */}
+      <div className="hidden lg:block lg:col-span-5 lg:col-start-8 lg:row-start-1 lg:row-span-2 w-full bg-[#231d19] border border-[#3b3026] rounded-2xl p-6 shadow-xl">
         <div className="mb-4 pb-3 border-b border-[#3b3026]">
           <h2 className="text-base font-space-grotesk font-bold text-[#f4ebd0] tracking-tight">
             Tinh Chỉnh Trực Tiếp
@@ -836,9 +1170,9 @@ export default function RetroWebcam({
         />
       </div>
 
-      {/* 3. ALTERNATIVE FILE UPLOAD SECTION (Placed cleanly below viewfinder on desktop, below controls on mobile) */}
+      {/* 5. DESKTOP (lg+ only): ALTERNATIVE FILE UPLOAD SECTION */}
       {!capturing && (
-        <div className="lg:col-span-7 w-full bg-[#231d19] border border-[#3b3026] rounded-2xl p-4 sm:p-5 shadow-xl">
+        <div className="hidden lg:block lg:col-span-7 w-full bg-[#231d19] border border-[#3b3026] rounded-2xl p-5 shadow-xl">
           <div className="flex items-center justify-between mb-2.5">
             <h4 className="text-xs font-mono text-zinc-400 uppercase tracking-wider flex items-center gap-2">
               <Upload className="w-3.5 h-3.5 text-amber-500" /> Hoặc tải ảnh từ thiết bị
@@ -857,7 +1191,7 @@ export default function RetroWebcam({
             onDragOver={handleDragOver}
             onDragLeave={handleDragLeave}
             onDrop={handleDrop}
-            onClick={() => document.getElementById("vintage-file-input")?.click()}
+            onClick={() => fileInputRef.current?.click()}
             className={`w-full py-4 px-4 border-2 border-dashed rounded-xl cursor-pointer transition text-center ${
               isDragging
                 ? "border-[#d4af37] bg-[#d4af37]/5"
@@ -866,14 +1200,6 @@ export default function RetroWebcam({
                 : "border-[#4e3c2f] bg-zinc-950/20 hover:border-[#6e5543]"
             }`}
           >
-            <input
-              id="vintage-file-input"
-              type="file"
-              accept="image/*"
-              multiple
-              className="hidden"
-              onChange={handleFileInput}
-            />
 
             {uploadedFiles.length === 0 ? (
               <p className="text-xs text-zinc-400 font-sans">
