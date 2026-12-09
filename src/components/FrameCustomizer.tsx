@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Type, Calendar, AlignLeft, Sparkles } from "lucide-react";
 import { FrameAppearance } from "../types";
+import { displayDateToIso, isoToDisplayDate, openNativeDatePicker } from "../utils/date";
 import FrameStylePicker from "./FrameStylePicker";
 
 interface FrameCustomizerProps {
@@ -143,12 +144,12 @@ export default function FrameCustomizer({
             Ngày tháng ghi chú:
           </label>
           <input
-            type="text"
-            maxLength={16}
-            value={date}
-            onChange={(e) => setDate(e.target.value)}
-            placeholder="15 / 07 / 2026"
-            className="w-full px-4 py-2 bg-white border-2 border-[#e1d3bf] rounded-xl focus:outline-none focus:border-amber-700 font-mono text-sm shadow-inner transition"
+            type="date"
+            value={displayDateToIso(date)}
+            onChange={(e) => setDate(isoToDisplayDate(e.target.value))}
+            onClick={(e) => openNativeDatePicker(e.currentTarget)}
+            aria-label="Chọn ngày tháng ghi chú"
+            className="w-full px-4 py-2 bg-white border-2 border-[#e1d3bf] rounded-xl focus:outline-none focus:border-amber-700 font-mono text-sm text-[#2d241e] shadow-inner transition cursor-pointer [color-scheme:light]"
           />
         </div>
 

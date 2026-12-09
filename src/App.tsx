@@ -39,6 +39,7 @@ import ShareSection from "./components/ShareSection";
 import VintageShowcase from "./components/VintageShowcase";
 import CameraControlsPanel from "./components/CameraControlsPanel";
 import { compileRetroFrame } from "./utils/canvas";
+import { displayDateToIso, isoToDisplayDate, openNativeDatePicker } from "./utils/date";
 import { buildGradingFromPreset } from "./utils/optics";
 import {
   buildDownloadFilename,
@@ -774,13 +775,12 @@ export default function App() {
                             className="flex-1 min-w-0 px-3 py-2 bg-[#1c1612] border border-[#2c221b] focus:border-amber-400 rounded-xl text-xs text-[#f4ebd0] placeholder:text-zinc-500 focus:outline-none transition"
                           />
                           <input
-                            type="text"
-                            maxLength={16}
-                            value={date}
-                            onChange={(e) => setDate(e.target.value)}
-                            placeholder="15 / 07 / 2026"
-                            aria-label="Ngày tháng trên khung ảnh"
-                            className="w-[108px] shrink-0 px-2.5 py-2 bg-[#1c1612] border border-[#2c221b] focus:border-amber-400 rounded-xl text-xs font-mono text-[#f4ebd0] placeholder:text-zinc-500 focus:outline-none text-center transition"
+                            type="date"
+                            value={displayDateToIso(date)}
+                            onChange={(e) => setDate(isoToDisplayDate(e.target.value))}
+                            onClick={(e) => openNativeDatePicker(e.currentTarget)}
+                            aria-label="Chọn ngày tháng trên khung ảnh"
+                            className="w-[132px] shrink-0 px-2.5 py-2 bg-[#1c1612] border border-[#2c221b] focus:border-amber-400 rounded-xl text-xs font-mono text-[#f4ebd0] focus:outline-none transition cursor-pointer [color-scheme:dark]"
                           />
                         </div>
 

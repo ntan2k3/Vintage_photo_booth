@@ -390,18 +390,20 @@ function drawImageCover(
 }
 
 /**
- * Tạo mẫu hạt phim (film grain) trong bộ nhớ theo cường độ ISO, loại phim và thanh trượt Lightroom.
+ * Tạo mẫu hạt phim (film grain) trong bộ nhớ theo cường độ ISO, loại phim và kích thước hạt Lightroom.
  * @param ctx Ngữ cảnh vẽ 2D của canvas
  * @param width Chiều rộng vùng phủ hạt
  * @param height Chiều cao vùng phủ hạt
  * @param intensity Cường độ hạt phim
+ * @param grainSize Kích thước hạt phim (0..100, mặc định 25)
  * Created by: ntan - 06/12/2026
  */
 function createGrainPattern(
   ctx: CanvasRenderingContext2D,
   width: number,
   height: number,
-  intensity: number = 1
+  intensity: number = 1,
+  grainSize: number = 25
 ) {
   const grainCanvas = document.createElement("canvas");
   grainCanvas.width = 160;
@@ -424,9 +426,12 @@ function createGrainPattern(
   grainCtx.putImageData(imgData, 0, 0);
   const pattern = ctx.createPattern(grainCanvas, "repeat");
   if (pattern) {
+    const clampedSize = Math.max(0, Math.min(100, grainSize));
+    const scale = 0.65 + (clampedSize / 100) * 1.85;
     ctx.save();
+    ctx.scale(scale, scale);
     ctx.fillStyle = pattern;
-    ctx.fillRect(0, 0, width, height);
+    ctx.fillRect(0, 0, Math.ceil(width / scale), Math.ceil(height / scale));
     ctx.restore();
   }
 }
@@ -440,6 +445,7 @@ function createGrainPattern(
  * @param h Chiều cao vùng vẽ
  * @param strength Độ mạnh hiệu ứng (0..1)
  * @param isLight Cờ xác định viền sáng hay viền tối
+ * @param midpoint Điểm giữa vùng chuyển viền tối (0..100, mặc định 50)
  * Created by: ntan - 06/12/2026
  */
 function drawVignette(
@@ -449,7 +455,8 @@ function drawVignette(
   w: number,
   h: number,
   strength: number = 0.5,
-  isLight: boolean = false
+  isLight: boolean = false,
+  midpoint: number = 50
 ) {
   if (strength <= 0) return;
   ctx.save();
@@ -458,11 +465,12 @@ function drawVignette(
   const radius = Math.sqrt((w / 2) ** 2 + (h / 2) ** 2);
   const clamped = Math.min(0.95, Math.max(0.05, strength));
   const rgb = isLight ? "255, 250, 240" : "0, 0, 0";
+  const innerRatio = 0.14 + (Math.max(0, Math.min(100, midpoint)) / 100) * 0.44;
 
   const gradient = ctx.createRadialGradient(
     centerX,
     centerY,
-    radius * 0.35,
+    radius * innerRatio,
     centerX,
     centerY,
     radius * 1.05
@@ -614,23 +622,41 @@ function renderStyledPhotoSlot(
     sCtx.restore();
   }
 
-  // 7. Combined vignette (Film + Lightroom Vignette slider)
+  // 7. Combined vignette (Film + Lightroom Vignette & Midpoint sliders)
   const baseVignette = filter.vignette ? filter.vignetteStrength ?? 0.5 : 0;
   if (grading.vignette > 0) {
     if (baseVignette > 0) {
-      drawVignette(sCtx, 0, 0, safeW, safeH, baseVignette, false);
+      drawVignette(sCtx, 0, 0, safeW, safeH, baseVignette, false, 50);
     }
-    drawVignette(sCtx, 0, 0, safeW, safeH, (grading.vignette / 100) * 0.75, true);
+    drawVignette(
+      sCtx,
+      0,
+      0,
+      safeW,
+      safeH,
+      (grading.vignette / 100) * 0.75,
+      true,
+      grading.vignetteMidpoint
+    );
   } else {
     const darkVignette = Math.min(0.92, baseVignette + (Math.abs(grading.vignette) / 100) * 0.78);
     if (darkVignette > 0) {
-      drawVignette(sCtx, 0, 0, safeW, safeH, darkVignette, false);
+      drawVignette(
+        sCtx,
+        0,
+        0,
+        safeW,
+        safeH,
+        darkVignette,
+        false,
+        grading.vignette !== 0 ? grading.vignetteMidpoint : 50
+      );
     }
   }
 
-  // 8. Per-slot fine film grain driven by ISO + film stock + Lightroom grain
+  // 8. Per-slot fine film grain driven by ISO + film stock + Lightroom grain & grainSize
   const grainIntensity = computeGrainIntensity(filter, settings, grading);
-  createGrainPattern(sCtx, safeW, safeH, grainIntensity);
+  createGrainPattern(sCtx, safeW, safeH, grainIntensity, grading.grainSize);
 
   // Composite finished slot onto main frame
   const isRounded = frameStyle === "rounded-matte";

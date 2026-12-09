@@ -2,9 +2,11 @@ import { useState } from "react";
 import { Film, Sliders, RotateCcw, SunMedium, Check } from "lucide-react";
 import {
   APERTURES,
+  createDefaultHslMix,
   DEFAULT_CAMERA_SETTINGS,
   DEFAULT_COLOR_GRADING,
   FILTERS,
+  HSL_CHANNELS,
   ISO_VALUES,
   SHUTTER_SPEEDS,
 } from "../data";
@@ -13,8 +15,15 @@ import {
   ColorGrading,
   FilmFilter,
   FilterCategory,
+  HslChannelAdjustment,
+  HslChannelId,
 } from "../types";
-import { computeExposureStops, formatExposureStops, hasActiveColorGrading } from "../utils/optics";
+import {
+  computeExposureStops,
+  formatExposureStops,
+  hasActiveColorGrading,
+  hasHslChanges,
+} from "../utils/optics";
 
 interface CameraControlsPanelProps {
   selectedFilter: FilmFilter;
@@ -32,59 +41,148 @@ interface CameraControlsPanelProps {
 }
 
 type ControlTab = "presets" | "lightroom" | "exposure";
-type LightroomSubTab = "light" | "color" | "effects";
+type LightroomSubTab = "light" | "color" | "hsl" | "grading" | "detail";
+type NumericGradingKey = Exclude<keyof ColorGrading, "hsl">;
+type HslMetric = keyof HslChannelAdjustment;
 type ExposureField = "shutter" | "aperture" | "iso" | "ev" | "kelvin";
 
 interface LightroomSliderConfig {
-  key: keyof ColorGrading;
+  key: NumericGradingKey;
   label: string;
   shortLabel: string;
   min: number;
   max: number;
   step: number;
   decimals?: number;
+  defaultValue?: number;
+  unit?: string;
   trackGradient?: string;
 }
 
-const LR_SLIDERS_BY_TAB: Record<LightroomSubTab, LightroomSliderConfig[]> = {
-  light: [
-    { key: "exposure", label: "Phơi sáng (Exposure)", shortLabel: "Phơi sáng", min: -2, max: 2, step: 0.1, decimals: 1 },
-    { key: "contrast", label: "Tương phản (Contrast)", shortLabel: "Tương phản", min: -100, max: 100, step: 1 },
-    { key: "highlights", label: "Vùng sáng (Highlights)", shortLabel: "Vùng sáng", min: -100, max: 100, step: 1 },
-    { key: "shadows", label: "Vùng tối (Shadows)", shortLabel: "Vùng tối", min: -100, max: 100, step: 1 },
-    { key: "whites", label: "Điểm trắng (Whites)", shortLabel: "Điểm trắng", min: -100, max: 100, step: 1 },
-    { key: "blacks", label: "Điểm đen (Blacks · Fade)", shortLabel: "Điểm đen", min: -100, max: 100, step: 1 },
-  ],
-  color: [
-    {
-      key: "temperature",
-      label: "Nhiệt độ màu (Temp)",
-      shortLabel: "Nhiệt màu",
-      min: -100,
-      max: 100,
-      step: 1,
-      trackGradient: "linear-gradient(90deg, #3b82f6 0%, #52525b 50%, #f59e0b 100%)",
-    },
-    {
-      key: "tint",
-      label: "Sắc độ (Tint)",
-      shortLabel: "Sắc độ",
-      min: -100,
-      max: 100,
-      step: 1,
-      trackGradient: "linear-gradient(90deg, #22c55e 0%, #52525b 50%, #ec4899 100%)",
-    },
-    { key: "vibrance", label: "Độ rực thông minh (Vibrance)", shortLabel: "Vibrance", min: -100, max: 100, step: 1 },
-    { key: "saturation", label: "Bão hòa màu (Saturation)", shortLabel: "Bão hòa", min: -100, max: 100, step: 1 },
-  ],
-  effects: [
-    { key: "sharpness", label: "Độ nét / Làm mịn (Sharpness)", shortLabel: "Độ nét", min: -100, max: 100, step: 1 },
-    { key: "clarity", label: "Độ sắc khối (Clarity)", shortLabel: "Clarity", min: -100, max: 100, step: 1 },
-    { key: "dehaze", label: "Khử sương mù (Dehaze)", shortLabel: "Dehaze", min: -100, max: 100, step: 1 },
-    { key: "vignette", label: "Tối / Sáng 4 góc (Vignette)", shortLabel: "Vignette", min: -100, max: 100, step: 1 },
-    { key: "grain", label: "Hạt phim (Film Grain)", shortLabel: "Hạt phim", min: 0, max: 100, step: 1 },
-  ],
-};
+const HUE_SPECTRUM_GRADIENT =
+  "linear-gradient(90deg, #ef4444 0%, #f59e0b 14%, #eab308 24%, #22c55e 38%, #06b6d4 52%, #3b82f6 64%, #a855f7 78%, #ec4899 90%, #ef4444 100%)";
+
+const LR_SUBTABS: { id: LightroomSubTab; label: string }[] = [
+  { id: "light", label: "Ánh sáng" },
+  { id: "color", label: "Màu sắc" },
+  { id: "hsl", label: "HSL" },
+  { id: "grading", label: "Phân màu" },
+  { id: "detail", label: "Chi tiết" },
+];
+
+/**
+ * Trả về danh sách thanh trượt Lightroom tương ứng với từng phân hệ (Ánh sáng, Màu sắc, Phân màu, Chi tiết).
+ * @param sub Phân hệ Lightroom đang chọn
+ * @param grading Thông số chỉnh màu hiện tại (để tạo dải gradient động cho Color Grading)
+ * @returns Mảng cấu hình thanh trượt
+ * Created by: ntan - 06/12/2026
+ */
+function getLrSlidersForTab(
+  sub: Exclude<LightroomSubTab, "hsl">,
+  grading: ColorGrading
+): LightroomSliderConfig[] {
+  switch (sub) {
+    case "light":
+      return [
+        { key: "exposure", label: "Phơi sáng (Exposure)", shortLabel: "Phơi sáng", min: -2, max: 2, step: 0.1, decimals: 1 },
+        { key: "contrast", label: "Tương phản (Contrast)", shortLabel: "Tương phản", min: -100, max: 100, step: 1 },
+        { key: "highlights", label: "Vùng sáng (Highlights)", shortLabel: "Vùng sáng", min: -100, max: 100, step: 1 },
+        { key: "shadows", label: "Vùng tối (Shadows)", shortLabel: "Vùng tối", min: -100, max: 100, step: 1 },
+        { key: "whites", label: "Điểm trắng (Whites)", shortLabel: "Điểm trắng", min: -100, max: 100, step: 1 },
+        { key: "blacks", label: "Điểm đen (Blacks)", shortLabel: "Điểm đen", min: -100, max: 100, step: 1 },
+        { key: "fade", label: "Độ mờ phim (Matte Fade)", shortLabel: "Mờ phim", min: 0, max: 100, step: 1 },
+      ];
+    case "color":
+      return [
+        {
+          key: "temperature",
+          label: "Nhiệt độ màu (Temp)",
+          shortLabel: "Nhiệt màu",
+          min: -100,
+          max: 100,
+          step: 1,
+          trackGradient: "linear-gradient(90deg, #3b82f6 0%, #52525b 50%, #f59e0b 100%)",
+        },
+        {
+          key: "tint",
+          label: "Sắc độ (Tint)",
+          shortLabel: "Sắc độ",
+          min: -100,
+          max: 100,
+          step: 1,
+          trackGradient: "linear-gradient(90deg, #22c55e 0%, #52525b 50%, #ec4899 100%)",
+        },
+        { key: "vibrance", label: "Độ rực thông minh (Vibrance)", shortLabel: "Vibrance", min: -100, max: 100, step: 1 },
+        { key: "saturation", label: "Bão hòa màu (Saturation)", shortLabel: "Bão hòa", min: -100, max: 100, step: 1 },
+      ];
+    case "grading":
+      return [
+        {
+          key: "shadowHue",
+          label: "Màu vùng tối (Shadows Hue)",
+          shortLabel: "Màu tối",
+          min: 0,
+          max: 360,
+          step: 1,
+          defaultValue: 210,
+          unit: "°",
+          trackGradient: HUE_SPECTRUM_GRADIENT,
+        },
+        {
+          key: "shadowSat",
+          label: "Độ đậm vùng tối (Shadows Sat)",
+          shortLabel: "Đậm tối",
+          min: 0,
+          max: 100,
+          step: 1,
+          defaultValue: 0,
+          trackGradient: `linear-gradient(90deg, #3f342a 0%, hsl(${Math.round(grading.shadowHue)}, 85%, 52%) 100%)`,
+        },
+        {
+          key: "highlightHue",
+          label: "Màu vùng sáng (Highlights Hue)",
+          shortLabel: "Màu sáng",
+          min: 0,
+          max: 360,
+          step: 1,
+          defaultValue: 42,
+          unit: "°",
+          trackGradient: HUE_SPECTRUM_GRADIENT,
+        },
+        {
+          key: "highlightSat",
+          label: "Độ đậm vùng sáng (Highlights Sat)",
+          shortLabel: "Đậm sáng",
+          min: 0,
+          max: 100,
+          step: 1,
+          defaultValue: 0,
+          trackGradient: `linear-gradient(90deg, #3f342a 0%, hsl(${Math.round(grading.highlightHue)}, 85%, 58%) 100%)`,
+        },
+        {
+          key: "colorBalance",
+          label: "Cân bằng tối / sáng (Balance)",
+          shortLabel: "Cân bằng",
+          min: -100,
+          max: 100,
+          step: 1,
+          defaultValue: 0,
+        },
+      ];
+    case "detail":
+      return [
+        { key: "texture", label: "Kết cấu bề mặt (Texture)", shortLabel: "Texture", min: -100, max: 100, step: 1 },
+        { key: "clarity", label: "Độ sắc khối (Clarity)", shortLabel: "Clarity", min: -100, max: 100, step: 1 },
+        { key: "dehaze", label: "Khử sương mù (Dehaze)", shortLabel: "Dehaze", min: -100, max: 100, step: 1 },
+        { key: "sharpness", label: "Độ nét / Làm mịn (Sharpness)", shortLabel: "Độ nét", min: -100, max: 100, step: 1 },
+        { key: "noiseReduction", label: "Khử nhiễu mịn (Noise Reduction)", shortLabel: "Khử nhiễu", min: 0, max: 100, step: 1 },
+        { key: "vignette", label: "Tối / Sáng 4 góc (Vignette)", shortLabel: "Vignette", min: -100, max: 100, step: 1 },
+        { key: "vignetteMidpoint", label: "Điểm giữa viền tối (Midpoint)", shortLabel: "Midpoint", min: 0, max: 100, step: 1, defaultValue: 50 },
+        { key: "grain", label: "Hạt phim (Film Grain)", shortLabel: "Hạt phim", min: 0, max: 100, step: 1 },
+        { key: "grainSize", label: "Kích thước hạt (Grain Size)", shortLabel: "Cỡ hạt", min: 0, max: 100, step: 1, defaultValue: 25 },
+      ];
+  }
+}
 
 const CATEGORY_TABS: { id: "all" | FilterCategory; label: string }[] = [
   { id: "popular", label: "Phổ biến" },
@@ -122,7 +220,9 @@ export default function CameraControlsPanel({
   const activeTab = controlledTab ?? internalTab;
   const [filterCategory, setFilterCategory] = useState<"all" | FilterCategory>("popular");
   const [lrSubTab, setLrSubTab] = useState<LightroomSubTab>("light");
-  const [selectedLrKey, setSelectedLrKey] = useState<keyof ColorGrading>("exposure");
+  const [selectedLrKey, setSelectedLrKey] = useState<NumericGradingKey>("exposure");
+  const [selectedHslChannel, setSelectedHslChannel] = useState<HslChannelId>("red");
+  const [selectedHslMetric, setSelectedHslMetric] = useState<HslMetric>("sat");
   const [selectedExposureField, setSelectedExposureField] = useState<ExposureField>("shutter");
 
   const visibleFilters =
@@ -169,15 +269,54 @@ export default function CameraControlsPanel({
   };
 
   /**
-   * Cập nhật một thanh trượt chỉnh màu trong bảng Lightroom ColorGrading.
+   * Cập nhật một thanh trượt số trong bảng Lightroom ColorGrading.
    * @param key Tên thông số Lightroom cần chỉnh
    * @param value Giá trị số mới của thanh trượt
    * Created by: ntan - 06/12/2026
    */
-  const updateGrading = <K extends keyof ColorGrading>(key: K, value: number) => {
+  const updateGrading = <K extends NumericGradingKey>(key: K, value: number) => {
     onChangeColorGrading({
       ...colorGrading,
       [key]: value,
+    });
+  };
+
+  /**
+   * Cập nhật giá trị Hue, Saturation hoặc Luminance cho một dải màu trong bảng HSL Mixer.
+   * @param channelId Mã dải màu cần chỉnh (red..magenta)
+   * @param metric Thuộc tính hue, sat hoặc lum
+   * @param value Giá trị mới (-100..100)
+   * Created by: ntan - 06/12/2026
+   */
+  const updateHslChannel = (
+    channelId: HslChannelId,
+    metric: HslMetric,
+    value: number
+  ) => {
+    onChangeColorGrading({
+      ...colorGrading,
+      hsl: {
+        ...colorGrading.hsl,
+        [channelId]: {
+          ...colorGrading.hsl[channelId],
+          [metric]: value,
+        },
+      },
+    });
+  };
+
+  /**
+   * Đặt lại riêng một dải màu HSL (Hue/Sat/Lum) về 0.
+   * @param channelId Mã dải màu cần đặt lại
+   * Created by: ntan - 06/12/2026
+   */
+  const resetHslChannel = (channelId: HslChannelId) => {
+    onChangeColorGrading({
+      ...colorGrading,
+      hsl: {
+        ...colorGrading.hsl,
+        [channelId]: { hue: 0, sat: 0, lum: 0 },
+      },
     });
   };
 
@@ -190,11 +329,14 @@ export default function CameraControlsPanel({
   };
 
   /**
-   * Khôi phục toàn bộ các thanh trượt chỉnh màu Lightroom về giá trị 0 mặc định.
+   * Khôi phục toàn bộ các thông số chỉnh màu Lightroom (bao gồm 8 dải HSL và Color Grading) về mặc định.
    * Created by: ntan - 06/12/2026
    */
   const resetColorGrading = () => {
-    onChangeColorGrading(DEFAULT_COLOR_GRADING);
+    onChangeColorGrading({
+      ...DEFAULT_COLOR_GRADING,
+      hsl: createDefaultHslMix(),
+    });
   };
 
   /**
@@ -204,76 +346,84 @@ export default function CameraControlsPanel({
    */
   const handleSelectLrSubTab = (sub: LightroomSubTab) => {
     setLrSubTab(sub);
-    const list = LR_SLIDERS_BY_TAB[sub];
-    if (list && list.length > 0) {
-      setSelectedLrKey(list[0].key);
+    if (sub !== "hsl") {
+      const list = getLrSlidersForTab(sub, colorGrading);
+      if (list.length > 0) {
+        setSelectedLrKey(list[0].key);
+      }
     }
   };
 
   /**
-   * Định dạng giá trị hiển thị cho thanh trượt Lightroom (thêm dấu + với số dương).
+   * Kiểm tra xem một phân hệ Lightroom có chứa thông số đã thay đổi so với mặc định hay không.
+   * @param sub Phân hệ Lightroom cần kiểm tra
+   * @returns True nếu phân hệ đang có chỉnh sửa
+   * Created by: ntan - 06/12/2026
+   */
+  const isLrSubTabDirty = (sub: LightroomSubTab): boolean => {
+    if (sub === "hsl") {
+      return hasHslChanges(colorGrading.hsl);
+    }
+    const list = getLrSlidersForTab(sub, colorGrading);
+    return list.some((cfg) => colorGrading[cfg.key] !== (cfg.defaultValue ?? 0));
+  };
+
+  /**
+   * Định dạng giá trị hiển thị cho thanh trượt Lightroom (thêm dấu + khi có khoảng âm-dương hoặc đơn vị độ °).
    * @param val Giá trị số cần hiển thị
    * @param decimals Số chữ số thập phân
+   * @param unit Đơn vị kèm theo (nếu có)
+   * @param showPlus Cờ hiển thị dấu + với số dương
    * @returns Chuỗi giá trị đã định dạng
    * Created by: ntan - 06/12/2026
    */
-  const formatLrVal = (val: number, decimals = 0) => {
+  const formatLrVal = (val: number, decimals = 0, unit = "", showPlus = true) => {
     const fixed = decimals > 0 ? val.toFixed(decimals) : String(Math.round(val));
-    return val > 0 ? `+${fixed}` : fixed;
+    const prefix = showPlus && val > 0 ? "+" : "";
+    return `${prefix}${fixed}${unit}`;
   };
 
   /**
    * Hiển thị một thanh trượt chỉnh màu Lightroom kèm nút đặt lại nhanh khi nhấp vào nhãn.
-   * @param key Khóa thuộc tính trong ColorGrading
-   * @param label Nhãn hiển thị tiếng Việt/Anh
-   * @param min Giá trị nhỏ nhất
-   * @param max Giá trị lớn nhất
-   * @param step Bước nhảy thanh trượt
-   * @param decimals Số chữ số thập phân khi hiển thị
-   * @param trackGradient Dải màu nền tùy chọn cho thanh trượt
+   * @param cfg Cấu hình thanh trượt Lightroom
    * @returns Phần tử JSX của thanh trượt
    * Created by: ntan - 06/12/2026
    */
-  const renderSlider = (
-    key: keyof ColorGrading,
-    label: string,
-    min: number,
-    max: number,
-    step: number,
-    decimals = 0,
-    trackGradient?: string
-  ) => {
-    const val = colorGrading[key];
+  const renderSlider = (cfg: LightroomSliderConfig) => {
+    const val = colorGrading[cfg.key];
+    const defVal = cfg.defaultValue ?? 0;
+    const isDirty = val !== defVal;
+    const showPlus = cfg.min < 0;
     return (
-      <div key={key} className="space-y-1.5">
+      <div key={cfg.key} className="space-y-1.5">
         <div className="flex items-center justify-between text-xs">
           <button
             type="button"
-            onClick={() => updateGrading(key, 0)}
-            title="Nhấp để đưa về 0"
+            onClick={() => updateGrading(cfg.key, defVal)}
+            title={`Nhấp để đưa về ${defVal}${cfg.unit || ""}`}
             className="text-zinc-300 hover:text-amber-300 transition text-left"
           >
-            {label}
+            {cfg.label}
           </button>
           <span
             className={`font-mono tabular-nums ${
-              val !== 0 ? "text-amber-400 font-semibold" : "text-zinc-500"
+              isDirty ? "text-amber-400 font-semibold" : "text-zinc-500"
             }`}
           >
-            {formatLrVal(val, decimals)}
+            {formatLrVal(val, cfg.decimals || 0, cfg.unit || "", showPlus)}
           </span>
         </div>
         <div className="relative flex items-center">
           <input
             type="range"
-            min={min}
-            max={max}
-            step={step}
+            min={cfg.min}
+            max={cfg.max}
+            step={cfg.step}
             value={val}
-            onChange={(e) => updateGrading(key, parseFloat(e.target.value))}
+            onChange={(e) => updateGrading(cfg.key, parseFloat(e.target.value))}
             className="w-full h-1.5 rounded-lg appearance-none cursor-pointer accent-amber-400"
             style={{
-              background: trackGradient || "#332820",
+              background: cfg.trackGradient || "#332820",
             }}
           />
         </div>
@@ -362,9 +512,39 @@ export default function CameraControlsPanel({
 
   const lrModified = hasActiveColorGrading(colorGrading);
 
-  const currentLrSliders = LR_SLIDERS_BY_TAB[lrSubTab];
+  const currentLrSliders =
+    lrSubTab !== "hsl" ? getLrSlidersForTab(lrSubTab, colorGrading) : [];
   const activeLrConfig =
-    currentLrSliders.find((s) => s.key === selectedLrKey) || currentLrSliders[0];
+    currentLrSliders.find((s) => s.key === selectedLrKey) ||
+    currentLrSliders[0] ||
+    getLrSlidersForTab("light", colorGrading)[0];
+
+  const activeHslMeta =
+    HSL_CHANNELS.find((c) => c.id === selectedHslChannel) || HSL_CHANNELS[0];
+  const activeHslAdj = colorGrading.hsl[selectedHslChannel];
+  const hslChannelDirty =
+    activeHslAdj.hue !== 0 || activeHslAdj.sat !== 0 || activeHslAdj.lum !== 0;
+
+  const hslMetricConfig: Record<
+    HslMetric,
+    { label: string; shortLabel: string; gradient: string }
+  > = {
+    hue: {
+      label: `Sắc độ màu ${activeHslMeta.label} (Hue)`,
+      shortLabel: "Hue",
+      gradient: `linear-gradient(90deg, hsl(${activeHslMeta.centerHue - 32}, 82%, 52%) 0%, ${activeHslMeta.hex} 50%, hsl(${activeHslMeta.centerHue + 32}, 82%, 52%) 100%)`,
+    },
+    sat: {
+      label: `Bão hòa màu ${activeHslMeta.label} (Sat)`,
+      shortLabel: "Sat",
+      gradient: `linear-gradient(90deg, #52525b 0%, ${activeHslMeta.hex} 100%)`,
+    },
+    lum: {
+      label: `Độ sáng màu ${activeHslMeta.label} (Lum)`,
+      shortLabel: "Lum",
+      gradient: `linear-gradient(90deg, #18181b 0%, ${activeHslMeta.hex} 50%, #f4f4f5 100%)`,
+    },
+  };
 
   return (
     <div className="w-full flex flex-col">
@@ -575,34 +755,34 @@ export default function CameraControlsPanel({
         <div className={horizontalLayout ? "space-y-2" : "space-y-4"}>
           {horizontalLayout ? (
             <div className="flex items-center justify-between gap-2 border-b border-[#2c231c]">
-              <div className="flex items-center gap-4">
-                {(
-                  [
-                    { id: "light", label: "Ánh sáng" },
-                    { id: "color", label: "Màu sắc" },
-                    { id: "effects", label: "Chi tiết" },
-                  ] as const
-                ).map((sub) => (
-                  <button
-                    key={sub.id}
-                    type="button"
-                    onClick={() => handleSelectLrSubTab(sub.id)}
-                    className={`pb-1.5 text-[11px] font-sans transition whitespace-nowrap border-b-2 -mb-[1px] ${
-                      lrSubTab === sub.id
-                        ? "border-amber-400 text-amber-300 font-semibold"
-                        : "border-transparent text-zinc-400 hover:text-zinc-200"
-                    }`}
-                  >
-                    {sub.label}
-                  </button>
-                ))}
+              <div className="flex items-center gap-3.5 overflow-x-auto no-scrollbar">
+                {LR_SUBTABS.map((sub) => {
+                  const subDirty = isLrSubTabDirty(sub.id);
+                  return (
+                    <button
+                      key={sub.id}
+                      type="button"
+                      onClick={() => handleSelectLrSubTab(sub.id)}
+                      className={`pb-1.5 text-[11px] font-sans transition whitespace-nowrap shrink-0 border-b-2 -mb-[1px] flex items-center gap-1 ${
+                        lrSubTab === sub.id
+                          ? "border-amber-400 text-amber-300 font-semibold"
+                          : "border-transparent text-zinc-400 hover:text-zinc-200"
+                      }`}
+                    >
+                      <span>{sub.label}</span>
+                      {subDirty && (
+                        <span className="w-1 h-1 rounded-full bg-amber-400 shrink-0" />
+                      )}
+                    </button>
+                  );
+                })}
               </div>
 
               {lrModified && (
                 <button
                   type="button"
                   onClick={resetColorGrading}
-                  className="pb-1.5 text-[11px] text-zinc-400 hover:text-amber-300 transition flex items-center gap-1 whitespace-nowrap"
+                  className="pb-1.5 text-[11px] text-zinc-400 hover:text-amber-300 transition flex items-center gap-1 whitespace-nowrap shrink-0"
                   title="Đặt lại tất cả thông số Lightroom"
                 >
                   <RotateCcw className="w-3 h-3" />
@@ -611,28 +791,32 @@ export default function CameraControlsPanel({
               )}
             </div>
           ) : (
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1 p-1 bg-[#14100e] border border-[#3b3026] rounded-lg">
-                {(
-                  [
-                    { id: "light", label: "Ánh sáng" },
-                    { id: "color", label: "Màu sắc" },
-                    { id: "effects", label: "Chi tiết" },
-                  ] as const
-                ).map((sub) => (
-                  <button
-                    key={sub.id}
-                    type="button"
-                    onClick={() => handleSelectLrSubTab(sub.id)}
-                    className={`px-3 py-1.5 rounded-md text-xs font-sans font-medium transition whitespace-nowrap ${
-                      lrSubTab === sub.id
-                        ? "bg-amber-600 text-white"
-                        : "text-zinc-400 hover:text-zinc-200"
-                    }`}
-                  >
-                    {sub.label}
-                  </button>
-                ))}
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <div className="flex items-center gap-1 p-1 bg-[#14100e] border border-[#3b3026] rounded-lg overflow-x-auto">
+                {LR_SUBTABS.map((sub) => {
+                  const subDirty = isLrSubTabDirty(sub.id);
+                  return (
+                    <button
+                      key={sub.id}
+                      type="button"
+                      onClick={() => handleSelectLrSubTab(sub.id)}
+                      className={`px-2.5 py-1.5 rounded-md text-xs font-sans font-medium transition whitespace-nowrap flex items-center gap-1.5 ${
+                        lrSubTab === sub.id
+                          ? "bg-amber-600 text-white"
+                          : "text-zinc-400 hover:text-zinc-200"
+                      }`}
+                    >
+                      <span>{sub.label}</span>
+                      {subDirty && (
+                        <span
+                          className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                            lrSubTab === sub.id ? "bg-white" : "bg-amber-400"
+                          }`}
+                        />
+                      )}
+                    </button>
+                  );
+                })}
               </div>
 
               {lrModified && (
@@ -649,18 +833,226 @@ export default function CameraControlsPanel({
             </div>
           )}
 
-          {horizontalLayout ? (
+          {lrSubTab === "hsl" ? (
+            horizontalLayout ? (
+              <div className="space-y-1.5">
+                {/* 8 Color Band Swatches (Mobile Horizontal) */}
+                <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
+                  {HSL_CHANNELS.map((ch) => {
+                    const adj = colorGrading.hsl[ch.id];
+                    const dirty = adj.hue !== 0 || adj.sat !== 0 || adj.lum !== 0;
+                    const isSelected = selectedHslChannel === ch.id;
+                    return (
+                      <button
+                        key={ch.id}
+                        type="button"
+                        onClick={() => setSelectedHslChannel(ch.id)}
+                        className={`shrink-0 flex flex-col items-center gap-1 px-1.5 py-1 rounded-xl border transition min-w-[42px] ${
+                          isSelected
+                            ? "border-amber-400 bg-amber-500/15"
+                            : "border-transparent bg-[#181310]"
+                        }`}
+                      >
+                        <span
+                          className={`w-5 h-5 rounded-full border shadow-inner relative ${
+                            isSelected ? "border-white scale-105" : "border-white/25"
+                          }`}
+                          style={{ backgroundColor: ch.hex }}
+                        >
+                          {dirty && (
+                            <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-amber-400 border border-[#120e0b]" />
+                          )}
+                        </span>
+                        <span
+                          className={`text-[10px] leading-none ${
+                            isSelected ? "text-amber-300 font-semibold" : "text-zinc-400"
+                          }`}
+                        >
+                          {ch.label}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Metric Chips (Hue / Sat / Lum) + Active Precision Ruler */}
+                <div className="pt-0.5 space-y-1">
+                  <div className="flex items-center justify-between gap-2 px-0.5">
+                    <div className="flex items-center gap-1.5">
+                      {(["hue", "sat", "lum"] as HslMetric[]).map((m) => {
+                        const val = activeHslAdj[m];
+                        const isActive = selectedHslMetric === m;
+                        return (
+                          <button
+                            key={m}
+                            type="button"
+                            onClick={() => setSelectedHslMetric(m)}
+                            className={`px-2 py-0.5 rounded-md text-[10px] font-mono border transition flex items-center gap-1 ${
+                              isActive
+                                ? "border-amber-400 bg-amber-500/15 text-amber-300 font-semibold"
+                                : "border-[#2f251e] bg-[#14100d] text-zinc-400"
+                            }`}
+                          >
+                            <span>{hslMetricConfig[m].shortLabel}</span>
+                            <span className={val !== 0 ? "text-amber-300" : "text-zinc-500"}>
+                              {formatLrVal(val, 0)}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {hslChannelDirty && (
+                      <button
+                        type="button"
+                        onClick={() => resetHslChannel(selectedHslChannel)}
+                        className="text-[10px] font-mono text-amber-400 hover:underline shrink-0"
+                      >
+                        Đặt lại {activeHslMeta.label}
+                      </button>
+                    )}
+                  </div>
+
+                  {renderPrecisionRuler(
+                    activeHslAdj[selectedHslMetric],
+                    -100,
+                    100,
+                    1,
+                    (next) => updateHslChannel(selectedHslChannel, selectedHslMetric, next),
+                    hslMetricConfig[selectedHslMetric].gradient
+                  )}
+                </div>
+              </div>
+            ) : (
+              <>
+                <div className="space-y-3.5 bg-[#161210] border border-[#3b3026] rounded-xl p-3.5">
+                  <div className="grid grid-cols-8 gap-1.5">
+                    {HSL_CHANNELS.map((ch) => {
+                      const adj = colorGrading.hsl[ch.id];
+                      const dirty = adj.hue !== 0 || adj.sat !== 0 || adj.lum !== 0;
+                      const isSelected = selectedHslChannel === ch.id;
+                      return (
+                        <button
+                          key={ch.id}
+                          type="button"
+                          onClick={() => setSelectedHslChannel(ch.id)}
+                          className={`flex flex-col items-center gap-1 py-1.5 rounded-lg border transition ${
+                            isSelected
+                              ? "border-amber-400 bg-amber-500/15"
+                              : "border-[#2a211b] bg-[#120e0b] hover:border-[#4b3b2f]"
+                          }`}
+                          title={`Chỉnh dải màu ${ch.label}`}
+                        >
+                          <span
+                            className="w-5 h-5 rounded-full border border-white/25 relative"
+                            style={{ backgroundColor: ch.hex }}
+                          >
+                            {dirty && (
+                              <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-amber-400 border border-[#120e0b]" />
+                            )}
+                          </span>
+                          <span
+                            className={`text-[10px] ${
+                              isSelected ? "text-amber-300 font-semibold" : "text-zinc-400"
+                            }`}
+                          >
+                            {ch.label}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="flex items-center justify-between border-t border-[#2d241e] pt-2.5">
+                    <div className="flex items-center gap-2 text-xs font-medium text-zinc-200">
+                      <span
+                        className="w-3 h-3 rounded-full border border-white/30"
+                        style={{ backgroundColor: activeHslMeta.hex }}
+                      />
+                      <span>Dải màu {activeHslMeta.label}</span>
+                    </div>
+                    {hslChannelDirty && (
+                      <button
+                        type="button"
+                        onClick={() => resetHslChannel(selectedHslChannel)}
+                        className="text-[11px] text-amber-400 hover:underline flex items-center gap-1"
+                      >
+                        <RotateCcw className="w-3 h-3" />
+                        <span>Đặt lại {activeHslMeta.label}</span>
+                      </button>
+                    )}
+                  </div>
+
+                  {(["hue", "sat", "lum"] as HslMetric[]).map((m) => {
+                    const val = activeHslAdj[m];
+                    return (
+                      <div key={m} className="space-y-1.5">
+                        <div className="flex items-center justify-between text-xs">
+                          <button
+                            type="button"
+                            onClick={() => updateHslChannel(selectedHslChannel, m, 0)}
+                            title="Nhấp để đưa về 0"
+                            className="text-zinc-300 hover:text-amber-300 transition text-left"
+                          >
+                            {hslMetricConfig[m].label}
+                          </button>
+                          <span
+                            className={`font-mono tabular-nums ${
+                              val !== 0 ? "text-amber-400 font-semibold" : "text-zinc-500"
+                            }`}
+                          >
+                            {formatLrVal(val, 0)}
+                          </span>
+                        </div>
+                        <input
+                          type="range"
+                          min={-100}
+                          max={100}
+                          step={1}
+                          value={val}
+                          onChange={(e) =>
+                            updateHslChannel(
+                              selectedHslChannel,
+                              m,
+                              parseFloat(e.target.value)
+                            )
+                          }
+                          className="w-full h-1.5 rounded-lg appearance-none cursor-pointer accent-amber-400"
+                          style={{ background: hslMetricConfig[m].gradient }}
+                        />
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <p className="text-[11px] text-zinc-500">
+                  Mẹo HSL: Chọn từng dải màu (như Cam cho tone da, Lá cho cây xanh, Lam cho bầu trời) để đổi sắc thái, rực màu hoặc độ sáng riêng biệt.
+                </p>
+              </>
+            )
+          ) : horizontalLayout ? (
             <div className="space-y-1.5">
               {/* Circular Dial Strip (Apple Photos / Lightroom style) */}
               <div className="flex items-start gap-2.5 overflow-x-auto no-scrollbar py-0.5">
                 {currentLrSliders.map((cfg) => {
                   const val = colorGrading[cfg.key];
+                  const defVal = cfg.defaultValue ?? 0;
+                  const isDirty = val !== defVal;
                   const isActive = activeLrConfig.key === cfg.key;
-                  const maxAbs = Math.max(Math.abs(cfg.min), Math.abs(cfg.max)) || 1;
-                  const normRatio = Math.min(1, Math.abs(val) / maxAbs);
+                  const normRatio =
+                    defVal === 0
+                      ? Math.min(1, Math.abs(val) / (Math.max(Math.abs(cfg.min), Math.abs(cfg.max)) || 1))
+                      : Math.min(1, (val - cfg.min) / (cfg.max - cfg.min || 1));
                   const circumference = 2 * Math.PI * 16;
                   const dashOffset = circumference * (1 - normRatio);
-                  const ringColor = val < 0 ? "#38bdf8" : "#f59e0b";
+                  const ringColor =
+                    cfg.key === "shadowHue"
+                      ? `hsl(${Math.round(colorGrading.shadowHue)}, 85%, 56%)`
+                      : cfg.key === "highlightHue"
+                      ? `hsl(${Math.round(colorGrading.highlightHue)}, 85%, 60%)`
+                      : val < defVal
+                      ? "#38bdf8"
+                      : "#f59e0b";
 
                   return (
                     <button
@@ -685,7 +1077,7 @@ export default function CameraControlsPanel({
                             stroke="rgba(255,255,255,0.1)"
                             strokeWidth="2.5"
                           />
-                          {val !== 0 && (
+                          {(isDirty || cfg.key === "shadowHue" || cfg.key === "highlightHue") && (
                             <circle
                               cx="20"
                               cy="20"
@@ -701,14 +1093,14 @@ export default function CameraControlsPanel({
                         </svg>
                         <span
                           className={`absolute text-[10px] font-mono tabular-nums ${
-                            val !== 0
-                              ? val < 0
+                            isDirty
+                              ? val < defVal
                                 ? "text-sky-300 font-semibold"
                                 : "text-amber-300 font-semibold"
                               : "text-zinc-400"
                           }`}
                         >
-                          {formatLrVal(val, cfg.decimals || 0)}
+                          {formatLrVal(val, cfg.decimals || 0, cfg.unit || "", cfg.min < 0)}
                         </span>
                       </div>
                       <span
@@ -732,23 +1124,27 @@ export default function CameraControlsPanel({
                   <div className="flex items-center gap-2 shrink-0">
                     <span
                       className={`font-mono tabular-nums ${
-                        colorGrading[activeLrConfig.key] !== 0
+                        colorGrading[activeLrConfig.key] !== (activeLrConfig.defaultValue ?? 0)
                           ? "text-amber-300 font-semibold"
                           : "text-zinc-500"
                       }`}
                     >
                       {formatLrVal(
                         colorGrading[activeLrConfig.key],
-                        activeLrConfig.decimals || 0
+                        activeLrConfig.decimals || 0,
+                        activeLrConfig.unit || "",
+                        activeLrConfig.min < 0
                       )}
                     </span>
-                    {colorGrading[activeLrConfig.key] !== 0 && (
+                    {colorGrading[activeLrConfig.key] !== (activeLrConfig.defaultValue ?? 0) && (
                       <button
                         type="button"
-                        onClick={() => updateGrading(activeLrConfig.key, 0)}
+                        onClick={() =>
+                          updateGrading(activeLrConfig.key, activeLrConfig.defaultValue ?? 0)
+                        }
                         className="text-[10px] font-mono text-amber-400 hover:underline"
                       >
-                        Về 0
+                        Mặc định
                       </button>
                     )}
                   </div>
@@ -765,22 +1161,55 @@ export default function CameraControlsPanel({
             </div>
           ) : (
             <>
-              <div className="space-y-3 bg-[#161210] border border-[#3b3026] rounded-xl p-3.5">
-                {currentLrSliders.map((cfg) =>
-                  renderSlider(
-                    cfg.key,
-                    cfg.label,
-                    cfg.min,
-                    cfg.max,
-                    cfg.step,
-                    cfg.decimals || 0,
-                    cfg.trackGradient
-                  )
+              <div className="space-y-3 bg-[#161210] border border-[#3b3026] rounded-xl p-3.5 max-h-[380px] overflow-y-auto pr-2">
+                {lrSubTab === "grading" && (
+                  <div className="flex items-center justify-between gap-2 pb-2 mb-1 border-b border-[#2d241e] text-[11px]">
+                    <div className="flex items-center gap-2">
+                      <span
+                        className="w-4 h-4 rounded-full border border-white/30"
+                        style={{
+                          backgroundColor:
+                            colorGrading.shadowSat > 0
+                              ? `hsl(${Math.round(colorGrading.shadowHue)}, ${Math.min(90, 25 + colorGrading.shadowSat * 0.7)}%, 44%)`
+                              : "#2a2420",
+                        }}
+                      />
+                      <span className="text-zinc-300">
+                        Vùng tối:{" "}
+                        <span className="font-mono text-zinc-400">
+                          {Math.round(colorGrading.shadowHue)}° ({Math.round(colorGrading.shadowSat)}%)
+                        </span>
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span
+                        className="w-4 h-4 rounded-full border border-white/30"
+                        style={{
+                          backgroundColor:
+                            colorGrading.highlightSat > 0
+                              ? `hsl(${Math.round(colorGrading.highlightHue)}, ${Math.min(90, 25 + colorGrading.highlightSat * 0.7)}%, 62%)`
+                              : "#403730",
+                        }}
+                      />
+                      <span className="text-zinc-300">
+                        Vùng sáng:{" "}
+                        <span className="font-mono text-zinc-400">
+                          {Math.round(colorGrading.highlightHue)}° ({Math.round(colorGrading.highlightSat)}%)
+                        </span>
+                      </span>
+                    </div>
+                  </div>
                 )}
+
+                {currentLrSliders.map((cfg) => renderSlider(cfg))}
               </div>
 
               <p className="text-[11px] text-zinc-500">
-                Mẹo: Nhấp vào tên thông số bất kỳ để đưa nhanh về 0. Kéo Độ nét sang phải để tăng sắc nét, sang trái để làm mịn da dịu nhẹ.
+                {lrSubTab === "grading"
+                  ? "Mẹo Phân màu: Kéo Độ đậm vùng tối/sáng lên trước (ví dụ tối xanh Teal 205°, sáng cam 38°) để tạo màu điện ảnh."
+                  : lrSubTab === "detail"
+                  ? "Mẹo Chi tiết: Kéo Texture hoặc Độ nét sang trái để làm mịn da dịu nhẹ; chỉnh Midpoint & Cỡ hạt để tạo chất phim thật."
+                  : "Mẹo: Nhấp vào tên thông số bất kỳ để đưa nhanh về giá trị chuẩn ban đầu."}
               </p>
             </>
           )}

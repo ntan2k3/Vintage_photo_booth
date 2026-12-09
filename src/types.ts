@@ -27,7 +27,7 @@ export interface FilmFilter {
   grainMultiplier?: number;
   halation?: boolean;
   sepiaOverlay?: boolean;
-  lightroomPreset?: Partial<ColorGrading>;
+  lightroomPreset?: Omit<Partial<ColorGrading>, "hsl"> & { hsl?: Partial<HslMixMap> };
 }
 
 export interface CameraSettings {
@@ -39,25 +39,56 @@ export interface CameraSettings {
   kelvin: number; // 3200 to 7500 (5500 neutral)
 }
 
+export type HslChannelId =
+  | "red"
+  | "orange"
+  | "yellow"
+  | "green"
+  | "aqua"
+  | "blue"
+  | "purple"
+  | "magenta";
+
+export interface HslChannelAdjustment {
+  hue: number; // -100 to 100
+  sat: number; // -100 to 100
+  lum: number; // -100 to 100
+}
+
+export type HslMixMap = Record<HslChannelId, HslChannelAdjustment>;
+
 export interface ColorGrading {
-  // Light (Ánh sáng)
+  // Light & Tone Curve (Ánh sáng & Đường cong)
   exposure: number;   // -2.0 to +2.0
   contrast: number;   // -100 to +100
   highlights: number; // -100 to +100
   shadows: number;    // -100 to +100
   whites: number;     // -100 to +100
   blacks: number;     // -100 to +100
+  fade: number;       // 0 to 100 (Matte Tone Curve fade)
   // Color (Màu sắc)
   temperature: number; // -100 to +100
   tint: number;        // -100 to +100 (green <-> magenta)
   vibrance: number;    // -100 to +100
   saturation: number;  // -100 to +100
-  // Presence & Effects (Chi tiết & Hiệu ứng)
-  sharpness: number;  // -100 to +100 (âm = làm mịn, dương = tăng nét)
-  clarity: number;    // -100 to +100
-  dehaze: number;     // -100 to +100
-  vignette: number;   // -100 to +100
-  grain: number;      // 0 to 100
+  // Color Mixer HSL (Trộn màu 8 dải)
+  hsl: HslMixMap;
+  // Color Grading / Split Toning (Phân màu vùng tối / vùng sáng)
+  shadowHue: number;    // 0 to 360
+  shadowSat: number;    // 0 to 100
+  highlightHue: number; // 0 to 360
+  highlightSat: number; // 0 to 100
+  colorBalance: number; // -100 to +100
+  // Presence, Detail & Effects (Kết cấu, Chi tiết & Hiệu ứng)
+  texture: number;          // -100 to +100
+  clarity: number;          // -100 to +100
+  dehaze: number;           // -100 to +100
+  sharpness: number;        // -100 to +100
+  noiseReduction: number;   // 0 to 100
+  vignette: number;         // -100 to +100
+  vignetteMidpoint: number; // 0 to 100 (default 50)
+  grain: number;            // 0 to 100
+  grainSize: number;        // 0 to 100 (default 25)
 }
 
 export interface FrameSizeOption {

@@ -1,5 +1,17 @@
-import { APERTURES, DEFAULT_COLOR_GRADING, SHUTTER_SPEEDS } from "../data";
-import { CameraSettings, ColorGrading, FilmFilter } from "../types";
+import {
+  APERTURES,
+  createDefaultHslMix,
+  DEFAULT_COLOR_GRADING,
+  HSL_CHANNELS,
+  SHUTTER_SPEEDS,
+} from "../data";
+import {
+  CameraSettings,
+  ColorGrading,
+  FilmFilter,
+  HslChannelId,
+  HslMixMap,
+} from "../types";
 
 /**
  * Tính toán độ bù trừ phơi sáng theo đơn vị stop (EV) dựa trên tốc độ màn trập,
@@ -95,7 +107,7 @@ export function computeKelvinTint(kelvin: number): { color: string; opacity: num
 }
 
 /**
- * Tính các lớp phủ mô phỏng nhanh cho Temp, Tint, Blacks fade và Dehaze khi xem trước camera trực tiếp.
+ * Tính các lớp phủ mô phỏng nhanh cho Temp, Tint, Blacks, Fade, Dehaze và Color Grading khi xem trước camera trực tiếp.
  * Created by: ntan - 06/12/2026
  */
 export function computeGradingOverlays(grading: ColorGrading) {
@@ -127,7 +139,35 @@ export function computeGradingOverlays(grading: ColorGrading) {
       ? Math.min(0.32, (Math.abs(grading.dehaze) / 100) * 0.3)
       : 0;
 
-  return { tempOverlay, tintOverlay, blacksLift, hazeOverlay };
+  const fadeLift =
+    grading.fade > 2
+      ? Math.min(0.26, (grading.fade / 100) * 0.22)
+      : 0;
+
+  const bal = grading.colorBalance / 100;
+  let shadowTintOverlay: string | null = null;
+  if (grading.shadowSat > 3) {
+    const shadowWeight = Math.max(0.28, 1 - Math.max(0, bal) * 0.65);
+    const alpha = Math.min(0.26, (grading.shadowSat / 100) * 0.24 * shadowWeight);
+    shadowTintOverlay = `hsla(${Math.round(grading.shadowHue)}, 85%, 42%, ${alpha.toFixed(3)})`;
+  }
+
+  let highlightTintOverlay: string | null = null;
+  if (grading.highlightSat > 3) {
+    const hlWeight = Math.max(0.28, 1 - Math.max(0, -bal) * 0.65);
+    const alpha = Math.min(0.26, (grading.highlightSat / 100) * 0.24 * hlWeight);
+    highlightTintOverlay = `hsla(${Math.round(grading.highlightHue)}, 85%, 60%, ${alpha.toFixed(3)})`;
+  }
+
+  return {
+    tempOverlay,
+    tintOverlay,
+    blacksLift,
+    hazeOverlay,
+    fadeLift,
+    shadowTintOverlay,
+    highlightTintOverlay,
+  };
 }
 
 /**
@@ -159,8 +199,10 @@ export function buildCombinedCssFilter(
       1 +
       grading.contrast * 0.0045 +
       grading.dehaze * 0.0025 +
-      grading.clarity * 0.0018 -
-      Math.max(0, grading.blacks) * 0.0015;
+      grading.clarity * 0.0018 +
+      grading.texture * 0.0011 -
+      Math.max(0, grading.blacks) * 0.0015 -
+      grading.fade * 0.0014;
   }
   contrast = Math.max(0.55, Math.min(1.85, contrast));
   if (Math.abs(contrast - 1) > 0.01) {
@@ -186,18 +228,51 @@ export function buildCombinedCssFilter(
 /**
  * Tạo đầy đủ bộ thông số Lightroom (ColorGrading) tương ứng với cấu hình của preset màu được chọn.
  * @param filter Preset màu vừa được chọn
- * @returns Đối tượng ColorGrading đầy đủ 15 thông số đã đồng bộ theo preset
+ * @returns Đối tượng ColorGrading đầy đủ các thông số đã đồng bộ theo preset
  * Created by: ntan - 06/12/2026
  */
 export function buildGradingFromPreset(filter: FilmFilter): ColorGrading {
+  const defaultHsl = createDefaultHslMix();
+  const presetHsl = filter.lightroomPreset?.hsl;
+  const mergedHsl: HslMixMap = { ...defaultHsl };
+
+  if (presetHsl) {
+    for (const ch of HSL_CHANNELS) {
+      if (presetHsl[ch.id]) {
+        mergedHsl[ch.id] = {
+          ...defaultHsl[ch.id],
+          ...presetHsl[ch.id],
+        };
+      }
+    }
+  }
+
   return {
     ...DEFAULT_COLOR_GRADING,
     ...(filter.lightroomPreset || {}),
+    hsl: mergedHsl,
   };
 }
 
 /**
- * Kiểm tra xem người dùng đã thay đổi thông số chỉnh màu Lightroom nào chưa.
+ * Kiểm tra xem người dùng có thay đổi kênh màu nào trong bảng trộn màu HSL 8 dải hay không.
+ * @param hsl Cấu hình 8 kênh HSL hiện tại
+ * @returns True nếu có ít nhất một kênh Hue/Sat/Lum khác 0
+ * Created by: ntan - 06/12/2026
+ */
+export function hasHslChanges(hsl?: HslMixMap): boolean {
+  if (!hsl) return false;
+  for (const ch of HSL_CHANNELS) {
+    const adj = hsl[ch.id];
+    if (adj && (adj.hue !== 0 || adj.sat !== 0 || adj.lum !== 0)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * Kiểm tra xem người dùng đã thay đổi thông số chỉnh màu Lightroom nào so với mặc định chưa.
  * Created by: ntan - 06/12/2026
  */
 export function hasActiveColorGrading(grading: ColorGrading): boolean {
@@ -208,21 +283,192 @@ export function hasActiveColorGrading(grading: ColorGrading): boolean {
     grading.shadows !== 0 ||
     grading.whites !== 0 ||
     grading.blacks !== 0 ||
+    grading.fade > 0 ||
     grading.temperature !== 0 ||
     grading.tint !== 0 ||
     grading.vibrance !== 0 ||
     grading.saturation !== 0 ||
-    grading.sharpness !== 0 ||
+    hasHslChanges(grading.hsl) ||
+    grading.shadowSat > 0 ||
+    grading.highlightSat > 0 ||
+    grading.colorBalance !== 0 ||
+    grading.texture !== 0 ||
     grading.clarity !== 0 ||
     grading.dehaze !== 0 ||
+    grading.sharpness !== 0 ||
+    grading.noiseReduction > 0 ||
     grading.vignette !== 0 ||
-    grading.grain !== 0
+    grading.vignetteMidpoint !== 50 ||
+    grading.grain !== 0 ||
+    grading.grainSize !== 25
   );
 }
 
 /**
- * Áp dụng chỉnh màu chuẩn Lightroom (Exposure, Contrast, Highlights, Shadows, Whites, Blacks,
- * Temperature, Tint, Vibrance, Saturation, Clarity, Dehaze) trực tiếp từng pixel lên canvas.
+ * Chuyển đổi giá trị RGB (0..255) sang không gian màu HSL (H: 0..360, S: 0..1, L: 0..1).
+ * @param r Kênh đỏ (0..255)
+ * @param g Kênh lục (0..255)
+ * @param b Kênh lam (0..255)
+ * @returns Bộ 3 [hueDeg, sat, lum]
+ * Created by: ntan - 06/12/2026
+ */
+function rgbToHsl(r: number, g: number, b: number): [number, number, number] {
+  const rn = r / 255;
+  const gn = g / 255;
+  const bn = b / 255;
+  const max = Math.max(rn, gn, bn);
+  const min = Math.min(rn, gn, bn);
+  const l = (max + min) * 0.5;
+  const d = max - min;
+
+  if (d < 1e-5) {
+    return [0, 0, l];
+  }
+
+  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+  let h = 0;
+  if (max === rn) {
+    h = (gn - bn) / d + (gn < bn ? 6 : 0);
+  } else if (max === gn) {
+    h = (bn - rn) / d + 2;
+  } else {
+    h = (rn - gn) / d + 4;
+  }
+  return [h * 60, s, l];
+}
+
+/**
+ * Chuyển đổi giá trị HSL (H: 0..360, S: 0..1, L: 0..1) sang RGB (0..255).
+ * @param hDeg Góc màu Hue (0..360)
+ * @param s Độ bão hòa (0..1)
+ * @param l Độ sáng (0..1)
+ * @returns Bộ 3 [r, g, b] trong khoảng 0..255
+ * Created by: ntan - 06/12/2026
+ */
+function hslToRgb(hDeg: number, s: number, l: number): [number, number, number] {
+  const h = (((hDeg % 360) + 360) % 360) / 360;
+  if (s <= 1e-5) {
+    const gray = l * 255;
+    return [gray, gray, gray];
+  }
+
+  const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+  const p = 2 * l - q;
+  const hue2rgb = (tIn: number) => {
+    let t = tIn;
+    if (t < 0) t += 1;
+    if (t > 1) t -= 1;
+    if (t < 1 / 6) return p + (q - p) * 6 * t;
+    if (t < 0.5) return q;
+    if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+    return p;
+  };
+
+  return [
+    hue2rgb(h + 1 / 3) * 255,
+    hue2rgb(h) * 255,
+    hue2rgb(h - 1 / 3) * 255,
+  ];
+}
+
+/**
+ * Tạo bảng tra nhanh 360 độ cho 8 dải màu HSL Lightroom giúp xử lý từng pixel mượt mà và không bị đứt gãy dải màu.
+ * @param hsl Cấu hình điều chỉnh 8 kênh HSL
+ * @returns 3 mảng Float32Array kích thước 360 chứa độ dịch Hue, Sat, Lum theo từng độ màu
+ * Created by: ntan - 06/12/2026
+ */
+function buildHslAngleLookup(hsl: HslMixMap): {
+  hueDelta: Float32Array;
+  satDelta: Float32Array;
+  lumDelta: Float32Array;
+} {
+  const hueDelta = new Float32Array(360);
+  const satDelta = new Float32Array(360);
+  const lumDelta = new Float32Array(360);
+
+  const stops: { deg: number; id: HslChannelId }[] = [
+    ...HSL_CHANNELS.map((c) => ({ deg: c.centerHue, id: c.id })),
+    { deg: 360, id: "red" },
+  ];
+
+  for (let deg = 0; deg < 360; deg++) {
+    let left = stops[0];
+    let right = stops[1];
+    for (let s = 0; s < stops.length - 1; s++) {
+      if (deg >= stops[s].deg && deg <= stops[s + 1].deg) {
+        left = stops[s];
+        right = stops[s + 1];
+        break;
+      }
+    }
+    const span = Math.max(1, right.deg - left.deg);
+    const rawT = (deg - left.deg) / span;
+    const smoothT = rawT * rawT * (3 - 2 * rawT);
+
+    const a = hsl[left.id];
+    const b = hsl[right.id];
+
+    hueDelta[deg] = ((a.hue * (1 - smoothT) + b.hue * smoothT) / 100) * 28;
+    satDelta[deg] = (a.sat * (1 - smoothT) + b.sat * smoothT) / 100;
+    lumDelta[deg] = ((a.lum * (1 - smoothT) + b.lum * smoothT) / 100) * 0.28;
+  }
+
+  return { hueDelta, satDelta, lumDelta };
+}
+
+/**
+ * Khử nhiễu màu và hạt mịn theo ngưỡng bảo toàn cạnh (edge-preserving noise reduction) trên canvas.
+ * @param canvas Phần tử canvas cần khử nhiễu
+ * @param amount Mức độ khử nhiễu (0..100)
+ * Created by: ntan - 06/12/2026
+ */
+function applyNoiseReductionToCanvas(canvas: HTMLCanvasElement, amount: number): void {
+  if (amount <= 2) return;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  const w = canvas.width;
+  const h = canvas.height;
+  if (w < 3 || h < 3) return;
+
+  const srcData = ctx.getImageData(0, 0, w, h);
+  const src = srcData.data;
+  const dstData = ctx.createImageData(w, h);
+  const dst = dstData.data;
+  dst.set(src);
+
+  const strength = Math.min(0.85, (amount / 100) * 0.85);
+  const threshold = 18 + (amount / 100) * 34;
+  const rowStride = w * 4;
+
+  for (let y = 1; y < h - 1; y++) {
+    const rowOffset = y * rowStride;
+    for (let x = 1; x < w - 1; x++) {
+      const idx = rowOffset + x * 4;
+      const top = idx - rowStride;
+      const bot = idx + rowStride;
+
+      for (let c = 0; c < 3; c++) {
+        const center = src[idx + c];
+        const avg =
+          (src[top + c] + src[idx - 4 + c] + src[idx + 4 + c] + src[bot + c]) * 0.25;
+        const diff = Math.abs(center - avg);
+        if (diff < threshold) {
+          const edgeFactor = 1 - diff / threshold;
+          const out = center + (avg - center) * strength * edgeFactor;
+          dst[idx + c] = out < 0 ? 0 : out > 255 ? 255 : Math.round(out);
+        }
+      }
+      dst[idx + 3] = src[idx + 3];
+    }
+  }
+
+  ctx.putImageData(dstData, 0, 0);
+}
+
+/**
+ * Áp dụng chỉnh màu chuẩn Lightroom (Exposure, Contrast, Highlights, Shadows, Whites, Blacks, Fade,
+ * Temperature, Tint, Vibrance, Saturation, HSL 8 dải, Split Toning, Texture, Clarity, Dehaze, Noise Reduction, Sharpness) trực tiếp từng pixel lên canvas.
  * Created by: ntan - 06/12/2026
  */
 export function applyLightroomGradingToCanvas(
@@ -236,7 +482,53 @@ export function applyLightroomGradingToCanvas(
   const h = canvas.height;
   if (w === 0 || h === 0) return;
 
-  let blurData: Uint8ClampedArray | null = null;
+  // 1. Edge-preserving noise reduction before tone/detail enhancement
+  if (grading.noiseReduction > 2) {
+    applyNoiseReductionToCanvas(canvas, grading.noiseReduction);
+  }
+
+  const useHsl = hasHslChanges(grading.hsl);
+  const useSplitTone = grading.shadowSat > 0 || grading.highlightSat > 0;
+  const hasToneOrColorOps =
+    grading.exposure !== 0 ||
+    grading.contrast !== 0 ||
+    grading.highlights !== 0 ||
+    grading.shadows !== 0 ||
+    grading.whites !== 0 ||
+    grading.blacks !== 0 ||
+    grading.fade > 0 ||
+    grading.temperature !== 0 ||
+    grading.tint !== 0 ||
+    grading.vibrance !== 0 ||
+    grading.saturation !== 0 ||
+    useHsl ||
+    useSplitTone ||
+    Math.abs(grading.texture) >= 4 ||
+    Math.abs(grading.clarity) >= 4 ||
+    grading.dehaze !== 0;
+
+  if (!hasToneOrColorOps) {
+    if (grading.sharpness !== 0) {
+      applySharpnessToCanvas(canvas, grading.sharpness);
+    }
+    return;
+  }
+
+  // 2. Micro-texture (1.6px) & Midtone Clarity (4px) blur buffers
+  let textureBlurData: Uint8ClampedArray | null = null;
+  if (Math.abs(grading.texture) >= 4) {
+    const texCanvas = document.createElement("canvas");
+    texCanvas.width = w;
+    texCanvas.height = h;
+    const tCtx = texCanvas.getContext("2d");
+    if (tCtx) {
+      tCtx.filter = "blur(1.6px)";
+      tCtx.drawImage(canvas, 0, 0);
+      textureBlurData = tCtx.getImageData(0, 0, w, h).data;
+    }
+  }
+
+  let clarityBlurData: Uint8ClampedArray | null = null;
   if (Math.abs(grading.clarity) >= 4) {
     const blurCanvas = document.createElement("canvas");
     blurCanvas.width = w;
@@ -245,13 +537,14 @@ export function applyLightroomGradingToCanvas(
     if (bCtx) {
       bCtx.filter = "blur(4px)";
       bCtx.drawImage(canvas, 0, 0);
-      blurData = bCtx.getImageData(0, 0, w, h).data;
+      clarityBlurData = bCtx.getImageData(0, 0, w, h).data;
     }
   }
 
   const imgData = ctx.getImageData(0, 0, w, h);
   const data = imgData.data;
 
+  // 3. Tone Curve LUT (Exposure, Dehaze, Blacks, Whites, Shadows, Highlights, Contrast, Matte Fade)
   const lut = new Uint8Array(256);
   const expMul = Math.pow(2, grading.exposure * 0.48);
   const contrastGain = Math.max(0.4, 1 + (grading.contrast + grading.dehaze * 0.45) / 115);
@@ -260,6 +553,8 @@ export function applyLightroomGradingToCanvas(
   const wh = grading.whites / 100;
   const bl = grading.blacks / 100;
   const dh = grading.dehaze / 100;
+  const fadeAmt = Math.max(0, Math.min(1, grading.fade / 100));
+  const fadeFloor = fadeAmt * 0.21;
 
   for (let i = 0; i < 256; i++) {
     let v = (i / 255) * expMul;
@@ -297,6 +592,13 @@ export function applyLightroomGradingToCanvas(
     }
 
     v = (v - 0.5) * contrastGain + 0.5;
+    v = Math.max(0, Math.min(1, v));
+
+    if (fadeFloor > 0) {
+      // Matte tone curve toe lift: lifts deep blacks cleanly without washing highlights
+      v = fadeFloor + v * (1 - fadeFloor * 0.72);
+    }
+
     lut[i] = Math.max(0, Math.min(255, Math.round(v * 255)));
   }
 
@@ -305,16 +607,35 @@ export function applyLightroomGradingToCanvas(
   const satGain = Math.max(0, 1 + grading.saturation / 100);
   const vibStrength = grading.vibrance / 100;
   const clarityAmt = (grading.clarity / 100) * 0.65;
+  const textureAmt = (grading.texture / 100) * 0.72;
+
+  const hslLookup = useHsl ? buildHslAngleLookup(grading.hsl) : null;
+
+  // Split Toning setup
+  const [shR, shG, shB] = useSplitTone ? hslToRgb(grading.shadowHue, 1, 0.5) : [128, 128, 128];
+  const [hlR, hlG, hlB] = useSplitTone ? hslToRgb(grading.highlightHue, 1, 0.5) : [128, 128, 128];
+  const shStrength = (grading.shadowSat / 100) * 0.42;
+  const hlStrength = (grading.highlightSat / 100) * 0.42;
+  const pivot = 0.5 - (grading.colorBalance / 100) * 0.3;
 
   for (let p = 0; p < data.length; p += 4) {
     let r = lut[data[p]];
     let g = lut[data[p + 1]];
     let b = lut[data[p + 2]];
 
-    if (blurData) {
-      const br = lut[blurData[p]];
-      const bg = lut[blurData[p + 1]];
-      const bb = lut[blurData[p + 2]];
+    if (textureBlurData) {
+      const tr = lut[textureBlurData[p]];
+      const tg = lut[textureBlurData[p + 1]];
+      const tb = lut[textureBlurData[p + 2]];
+      r = r + (r - tr) * textureAmt;
+      g = g + (g - tg) * textureAmt;
+      b = b + (b - tb) * textureAmt;
+    }
+
+    if (clarityBlurData) {
+      const br = lut[clarityBlurData[p]];
+      const bg = lut[clarityBlurData[p + 1]];
+      const bb = lut[clarityBlurData[p + 2]];
       r = r + (r - br) * clarityAmt;
       g = g + (g - bg) * clarityAmt;
       b = b + (b - bb) * clarityAmt;
@@ -342,6 +663,63 @@ export function applyLightroomGradingToCanvas(
       r = lum + (r - lum) * totalSat;
       g = lum + (g - lum) * totalSat;
       b = lum + (b - lum) * totalSat;
+    }
+
+    r = Math.max(0, Math.min(255, r));
+    g = Math.max(0, Math.min(255, g));
+    b = Math.max(0, Math.min(255, b));
+
+    // 4. 8-Band HSL Color Mixer
+    if (hslLookup) {
+      const [hDeg, s, l] = rgbToHsl(r, g, b);
+      if (s > 0.015) {
+        const chromaMask = Math.min(1, s / 0.14);
+        const hIdx = Math.floor(hDeg) % 360;
+        const dH = hslLookup.hueDelta[hIdx] * chromaMask;
+        const dS = hslLookup.satDelta[hIdx] * chromaMask;
+        const dL = hslLookup.lumDelta[hIdx] * chromaMask;
+
+        if (Math.abs(dH) > 0.01 || Math.abs(dS) > 0.002 || Math.abs(dL) > 0.001) {
+          const nextH = hDeg + dH;
+          const nextS =
+            dS >= 0
+              ? Math.min(1, s + (1 - s) * s * dS * 1.15)
+              : Math.max(0, s * (1 + dS));
+          const nextL = Math.max(0, Math.min(1, l + dL * (1 - Math.abs(2 * l - 1) * 0.35)));
+          const [hr, hg, hb] = hslToRgb(nextH, nextS, nextL);
+          r = hr;
+          g = hg;
+          b = hb;
+        }
+      }
+    }
+
+    // 5. Color Grading / Split Toning (Shadows + Highlights + Balance)
+    if (useSplitTone) {
+      const lum255 = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      const lumNorm = lum255 / 255;
+
+      if (shStrength > 0 && lumNorm < pivot) {
+        const mask = (pivot - lumNorm) / Math.max(0.15, pivot);
+        const wSh = mask * mask * shStrength;
+        const targetR = lum255 + (shR - 128) * 1.25;
+        const targetG = lum255 + (shG - 128) * 1.25;
+        const targetB = lum255 + (shB - 128) * 1.25;
+        r += (targetR - r) * wSh;
+        g += (targetG - g) * wSh;
+        b += (targetB - b) * wSh;
+      }
+
+      if (hlStrength > 0 && lumNorm > pivot) {
+        const mask = (lumNorm - pivot) / Math.max(0.15, 1 - pivot);
+        const wHl = mask * mask * hlStrength;
+        const targetR = lum255 + (hlR - 128) * 1.25;
+        const targetG = lum255 + (hlG - 128) * 1.25;
+        const targetB = lum255 + (hlB - 128) * 1.25;
+        r += (targetR - r) * wHl;
+        g += (targetG - g) * wHl;
+        b += (targetB - b) * wHl;
+      }
     }
 
     data[p] = Math.max(0, Math.min(255, Math.round(r)));

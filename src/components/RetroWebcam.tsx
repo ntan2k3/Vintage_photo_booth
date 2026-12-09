@@ -688,6 +688,10 @@ export default function RetroWebcam({
       : baseVignette;
   const previewLightVignette =
     colorGrading.vignette > 0 ? (colorGrading.vignette / 100) * 0.75 : 0;
+  const vignetteInnerStop = Math.round(
+    18 + (Math.max(0, Math.min(100, colorGrading.vignette !== 0 ? colorGrading.vignetteMidpoint : 50)) / 100) * 54
+  );
+  const grainPreviewSizePx = Math.round(120 + (Math.max(0, Math.min(100, colorGrading.grainSize)) / 100) * 240);
   const exifSummary = getCameraExifSummary(cameraSettings);
   const presetPreviewSrc = uploadedFiles[0] || liveThumbSrc;
 
@@ -829,16 +833,40 @@ export default function RetroWebcam({
                 />
               )}
 
-              {/* Lightroom Blacks Fade / Dehaze milky mist */}
-              {(gradingOverlays.blacksLift > 0 || gradingOverlays.hazeOverlay > 0) && (
+              {/* Lightroom Blacks Fade / Tone Curve Fade / Dehaze milky mist */}
+              {(gradingOverlays.blacksLift > 0 ||
+                gradingOverlays.hazeOverlay > 0 ||
+                gradingOverlays.fadeLift > 0) && (
                 <div
                   className="absolute inset-0 pointer-events-none z-10"
                   style={{
                     backgroundColor: `rgba(225, 220, 212, ${Math.min(
-                      0.4,
-                      gradingOverlays.blacksLift + gradingOverlays.hazeOverlay
+                      0.42,
+                      gradingOverlays.blacksLift +
+                        gradingOverlays.hazeOverlay +
+                        gradingOverlays.fadeLift
                     ).toFixed(3)})`,
                     mixBlendMode: "lighten",
+                  }}
+                />
+              )}
+
+              {/* Lightroom Color Grading Split-Toning overlays */}
+              {gradingOverlays.shadowTintOverlay && (
+                <div
+                  className="absolute inset-0 pointer-events-none z-10"
+                  style={{
+                    backgroundColor: gradingOverlays.shadowTintOverlay,
+                    mixBlendMode: "soft-light",
+                  }}
+                />
+              )}
+              {gradingOverlays.highlightTintOverlay && (
+                <div
+                  className="absolute inset-0 pointer-events-none z-10"
+                  style={{
+                    backgroundColor: gradingOverlays.highlightTintOverlay,
+                    mixBlendMode: "soft-light",
                   }}
                 />
               )}
@@ -875,7 +903,7 @@ export default function RetroWebcam({
                 <div
                   className="absolute inset-0 pointer-events-none z-20"
                   style={{
-                    background: `radial-gradient(circle at center, transparent 45%, rgba(0,0,0,${(
+                    background: `radial-gradient(circle at center, transparent ${vignetteInnerStop}%, rgba(0,0,0,${(
                       previewDarkVignette * 0.85
                     ).toFixed(2)}) 100%)`,
                   }}
@@ -885,7 +913,7 @@ export default function RetroWebcam({
                 <div
                   className="absolute inset-0 pointer-events-none z-20"
                   style={{
-                    background: `radial-gradient(circle at center, transparent 45%, rgba(255,250,240,${previewLightVignette.toFixed(
+                    background: `radial-gradient(circle at center, transparent ${vignetteInnerStop}%, rgba(255,250,240,${previewLightVignette.toFixed(
                       2
                     )}) 100%)`,
                   }}
@@ -895,7 +923,10 @@ export default function RetroWebcam({
               {/* Live ISO Film Grain overlay */}
               <div
                 className="absolute inset-0 pointer-events-none z-20 retro-grain"
-                style={{ opacity: Math.min(0.95, 0.25 * grainIntensity) }}
+                style={{
+                  opacity: Math.min(0.95, 0.25 * grainIntensity),
+                  ["--grain-size" as string]: `${grainPreviewSizePx}px`,
+                }}
               />
             </>
           )}

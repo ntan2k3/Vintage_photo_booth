@@ -7,6 +7,8 @@ import {
   FrameLayout,
   FrameSizeOption,
   FrameStylePreset,
+  HslChannelId,
+  HslMixMap,
 } from "./types";
 
 export const FILTERS: FilmFilter[] = [
@@ -3003,6 +3005,40 @@ export const DEFAULT_CAMERA_SETTINGS: CameraSettings = {
   kelvin: 5500,
 };
 
+export const HSL_CHANNELS: {
+  id: HslChannelId;
+  label: string;
+  hex: string;
+  centerHue: number;
+}[] = [
+  { id: "red", label: "Đỏ", hex: "#ef4444", centerHue: 0 },
+  { id: "orange", label: "Cam", hex: "#f97316", centerHue: 30 },
+  { id: "yellow", label: "Vàng", hex: "#eab308", centerHue: 60 },
+  { id: "green", label: "Lá", hex: "#22c55e", centerHue: 120 },
+  { id: "aqua", label: "Ngọc", hex: "#06b6d4", centerHue: 180 },
+  { id: "blue", label: "Lam", hex: "#3b82f6", centerHue: 225 },
+  { id: "purple", label: "Tím", hex: "#a855f7", centerHue: 275 },
+  { id: "magenta", label: "Hồng", hex: "#ec4899", centerHue: 320 },
+];
+
+/**
+ * Tạo bản sao cấu hình mặc định (tất cả về 0) cho 8 dải màu HSL trong Lightroom.
+ * @returns Đối tượng HslMixMap sạch với tất cả các kênh về 0
+ * Created by: ntan - 06/12/2026
+ */
+export function createDefaultHslMix(): HslMixMap {
+  return {
+    red: { hue: 0, sat: 0, lum: 0 },
+    orange: { hue: 0, sat: 0, lum: 0 },
+    yellow: { hue: 0, sat: 0, lum: 0 },
+    green: { hue: 0, sat: 0, lum: 0 },
+    aqua: { hue: 0, sat: 0, lum: 0 },
+    blue: { hue: 0, sat: 0, lum: 0 },
+    purple: { hue: 0, sat: 0, lum: 0 },
+    magenta: { hue: 0, sat: 0, lum: 0 },
+  };
+}
+
 export const DEFAULT_COLOR_GRADING: ColorGrading = {
   exposure: 0,
   contrast: 0,
@@ -3010,15 +3046,26 @@ export const DEFAULT_COLOR_GRADING: ColorGrading = {
   shadows: 0,
   whites: 0,
   blacks: 0,
+  fade: 0,
   temperature: 0,
   tint: 0,
   vibrance: 0,
   saturation: 0,
-  sharpness: 0,
+  hsl: createDefaultHslMix(),
+  shadowHue: 210,
+  shadowSat: 0,
+  highlightHue: 42,
+  highlightSat: 0,
+  colorBalance: 0,
+  texture: 0,
   clarity: 0,
   dehaze: 0,
+  sharpness: 0,
+  noiseReduction: 0,
   vignette: 0,
+  vignetteMidpoint: 50,
   grain: 0,
+  grainSize: 25,
 };
 
 export const FRAME_SIZES: FrameSizeOption[] = [
