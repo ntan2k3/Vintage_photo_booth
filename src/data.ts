@@ -5538,6 +5538,3686 @@ export const FILTERS: FilmFilter[] = [
       "fuji",
       "creative"
     ]
+  },
+  {
+    "id": "fp-vintage-vibe",
+    "name": "Vintage Vibe",
+    "vietnameseName": "Vintage Vibe",
+    "description": "Preset FreePresets.com (Vintage Vibe): độ mờ phim dịu mắt, hạt phim analog.",
+    "category": "freepresets",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#bbaa90",
+      "#856751"
+    ],
+    "grainMultiplier": 1.12,
+    "lightroomPreset": {
+      "highlights": -10,
+      "shadows": 20,
+      "whites": -10,
+      "blacks": 25,
+      "fade": 17,
+      "saturation": -5,
+      "hsl": {
+        "red": {
+          "hue": 22,
+          "sat": -13,
+          "lum": -14
+        },
+        "orange": {
+          "hue": 2,
+          "sat": -9,
+          "lum": 0
+        },
+        "yellow": {
+          "hue": 18,
+          "sat": -8,
+          "lum": 13
+        },
+        "green": {
+          "hue": 22,
+          "sat": -44,
+          "lum": 0
+        },
+        "aqua": {
+          "hue": 0,
+          "sat": -38,
+          "lum": 32
+        },
+        "blue": {
+          "hue": 5,
+          "sat": -12,
+          "lum": -18
+        },
+        "purple": {
+          "hue": 10,
+          "sat": -36,
+          "lum": 0
+        },
+        "magenta": {
+          "hue": 27,
+          "sat": -28,
+          "lum": 12
+        }
+      },
+      "noiseReduction": 10,
+      "grain": 45,
+      "grainSize": 20
+    },
+    "tags": [
+      "retro",
+      "creative",
+      "popular"
+    ],
+    "popular": true,
+    "fadeOverlay": "rgba(32, 30, 34, 0.18)"
+  },
+  {
+    "id": "fp-moody-lake",
+    "name": "Moody Lake",
+    "vietnameseName": "Moody Lake",
+    "description": "Preset FreePresets.com (Moody Lake): cân bằng màu sắc và đường cong ánh sáng hiện đại.",
+    "category": "freepresets",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#bbaa90",
+      "#6c5342"
+    ],
+    "grainMultiplier": 0.53,
+    "lightroomPreset": {
+      "highlights": -30,
+      "shadows": 30,
+      "whites": -19,
+      "blacks": 7,
+      "vibrance": 15,
+      "saturation": -29,
+      "hsl": {
+        "red": {
+          "hue": 10,
+          "sat": 9,
+          "lum": 14
+        },
+        "orange": {
+          "hue": 0,
+          "sat": 11,
+          "lum": 30
+        },
+        "yellow": {
+          "hue": -19,
+          "sat": -30,
+          "lum": 0
+        },
+        "green": {
+          "hue": 10,
+          "sat": -68,
+          "lum": 0
+        },
+        "aqua": {
+          "hue": -5,
+          "sat": 0,
+          "lum": 1
+        },
+        "blue": {
+          "hue": -5,
+          "sat": -20,
+          "lum": -17
+        },
+        "purple": {
+          "hue": 21,
+          "sat": -33,
+          "lum": 0
+        },
+        "magenta": {
+          "hue": 22,
+          "sat": -34,
+          "lum": 0
+        }
+      },
+      "clarity": 9,
+      "sharpness": 8,
+      "noiseReduction": 10,
+      "grain": 5,
+      "grainSize": 40
+    },
+    "tags": [
+      "cool",
+      "creative"
+    ]
+  },
+  {
+    "id": "fp-moody-35mm",
+    "name": "Moody 35mm",
+    "vietnameseName": "Moody 35mm",
+    "description": "Preset FreePresets.com (Moody 35mm): độ mờ phim dịu mắt.",
+    "category": "freepresets",
+    "cssFilter": "contrast(0.91)",
+    "swatchColors": [
+      "#bbaa90",
+      "#856751"
+    ],
+    "grainMultiplier": 0.57,
+    "lightroomPreset": {
+      "highlights": -8,
+      "shadows": 16,
+      "whites": -8,
+      "blacks": 4,
+      "fade": 45,
+      "saturation": -6,
+      "hsl": {
+        "red": {
+          "hue": 12,
+          "sat": -12,
+          "lum": -20
+        },
+        "orange": {
+          "hue": 0,
+          "sat": -13,
+          "lum": -8
+        },
+        "yellow": {
+          "hue": -4,
+          "sat": 0,
+          "lum": -20
+        },
+        "green": {
+          "hue": 0,
+          "sat": -26,
+          "lum": -24
+        },
+        "aqua": {
+          "hue": 20,
+          "sat": -16,
+          "lum": -12
+        },
+        "blue": {
+          "hue": -4,
+          "sat": -24,
+          "lum": -32
+        },
+        "purple": {
+          "hue": 24,
+          "sat": 0,
+          "lum": 0
+        },
+        "magenta": {
+          "hue": 0,
+          "sat": -36,
+          "lum": -16
+        }
+      },
+      "clarity": -8,
+      "noiseReduction": 9,
+      "grain": 8,
+      "grainSize": 10
+    },
+    "tags": [
+      "retro",
+      "cool",
+      "creative",
+      "popular"
+    ],
+    "popular": true,
+    "fadeOverlay": "rgba(32, 30, 34, 0.18)"
+  },
+  {
+    "id": "fp-kodak-gold-200",
+    "name": "Kodak Gold 200",
+    "vietnameseName": "Kodak Gold 200",
+    "description": "Preset FreePresets.com (Kodak Gold 200): cân bằng màu sắc và đường cong ánh sáng hiện đại.",
+    "category": "freepresets",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#bbaa90",
+      "#6c5342"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "highlights": -35,
+      "shadows": 26,
+      "whites": -26,
+      "blacks": 20,
+      "saturation": -3,
+      "hsl": {
+        "red": {
+          "hue": 6,
+          "sat": -23,
+          "lum": 4
+        },
+        "orange": {
+          "hue": -3,
+          "sat": -5,
+          "lum": 2
+        },
+        "yellow": {
+          "hue": 0,
+          "sat": -9,
+          "lum": 5
+        },
+        "green": {
+          "hue": 5,
+          "sat": -24,
+          "lum": 0
+        },
+        "aqua": {
+          "hue": 5,
+          "sat": -32,
+          "lum": 6
+        },
+        "blue": {
+          "hue": -5,
+          "sat": -20,
+          "lum": -16
+        },
+        "purple": {
+          "hue": 0,
+          "sat": -23,
+          "lum": 7
+        },
+        "magenta": {
+          "hue": 13,
+          "sat": -23,
+          "lum": 5
+        }
+      },
+      "noiseReduction": 6
+    },
+    "tags": [
+      "retro",
+      "warm",
+      "popular"
+    ],
+    "popular": true
+  },
+  {
+    "id": "fp-cali-color",
+    "name": "Cali Color",
+    "vietnameseName": "Cali Color",
+    "description": "Preset FreePresets.com (Cali Color): cân bằng màu sắc và đường cong ánh sáng hiện đại.",
+    "category": "freepresets",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#bbaa90",
+      "#70523d"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "highlights": -51,
+      "shadows": 43,
+      "whites": 20,
+      "blacks": -18,
+      "vibrance": 17,
+      "saturation": 3,
+      "shadowHue": 0,
+      "shadowSat": 6,
+      "sharpness": 30,
+      "noiseReduction": 17
+    },
+    "tags": [
+      "warm",
+      "popular"
+    ],
+    "popular": true
+  },
+  {
+    "id": "fp-pastel-film",
+    "name": "Pastel Film",
+    "vietnameseName": "Pastel Film",
+    "description": "Preset FreePresets.com (Pastel Film): hạt phim analog.",
+    "category": "freepresets",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#bbaa90",
+      "#6c5342"
+    ],
+    "grainMultiplier": 0.78,
+    "lightroomPreset": {
+      "highlights": -48,
+      "shadows": 32,
+      "whites": -18,
+      "blacks": 28,
+      "fade": 4,
+      "hsl": {
+        "red": {
+          "hue": 5,
+          "sat": -18,
+          "lum": 5
+        },
+        "orange": {
+          "hue": 8,
+          "sat": -20,
+          "lum": -2
+        },
+        "yellow": {
+          "hue": -2,
+          "sat": -20,
+          "lum": 8
+        },
+        "green": {
+          "hue": 8,
+          "sat": -35,
+          "lum": 2
+        },
+        "aqua": {
+          "hue": 8,
+          "sat": -39,
+          "lum": -2
+        },
+        "blue": {
+          "hue": 0,
+          "sat": -31,
+          "lum": -27
+        },
+        "purple": {
+          "hue": 18,
+          "sat": -47,
+          "lum": -16
+        },
+        "magenta": {
+          "hue": 31,
+          "sat": -46,
+          "lum": 1
+        }
+      },
+      "clarity": -5,
+      "grain": 22,
+      "grainSize": 33
+    },
+    "tags": [
+      "retro",
+      "cool",
+      "popular"
+    ],
+    "popular": true
+  },
+  {
+    "id": "fp-driftwood",
+    "name": "Driftwood",
+    "vietnameseName": "Driftwood",
+    "description": "Preset FreePresets.com (Driftwood): độ mờ phim dịu mắt, hạt phim analog.",
+    "category": "freepresets",
+    "cssFilter": "contrast(0.94)",
+    "swatchColors": [
+      "#bfab8d",
+      "#89664d"
+    ],
+    "grainMultiplier": 0.68,
+    "lightroomPreset": {
+      "contrast": 15,
+      "highlights": -29,
+      "shadows": 25,
+      "whites": -26,
+      "blacks": 15,
+      "fade": 29,
+      "vibrance": -9,
+      "saturation": -7,
+      "hsl": {
+        "red": {
+          "hue": 24,
+          "sat": -9,
+          "lum": 0
+        },
+        "orange": {
+          "hue": 0,
+          "sat": -24,
+          "lum": -16
+        },
+        "yellow": {
+          "hue": -37,
+          "sat": -17,
+          "lum": 0
+        },
+        "green": {
+          "hue": 0,
+          "sat": -54,
+          "lum": -28
+        },
+        "blue": {
+          "hue": 0,
+          "sat": -20,
+          "lum": -11
+        }
+      },
+      "shadowHue": 45,
+      "shadowSat": 5,
+      "highlightHue": 33,
+      "highlightSat": 5,
+      "texture": -14,
+      "clarity": -12,
+      "grain": 15,
+      "grainSize": 50
+    },
+    "tags": [
+      "creative"
+    ],
+    "fadeOverlay": "rgba(32, 30, 34, 0.18)"
+  },
+  {
+    "id": "fp-agfa-ultra",
+    "name": "Agfa Ultra",
+    "vietnameseName": "Agfa Ultra",
+    "description": "Preset FreePresets.com (Agfa Ultra): hạt phim analog.",
+    "category": "freepresets",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#bbaa90",
+      "#6c5342"
+    ],
+    "grainMultiplier": 0.81,
+    "lightroomPreset": {
+      "highlights": -22,
+      "shadows": 22,
+      "whites": -22,
+      "blacks": 30,
+      "hsl": {
+        "red": {
+          "hue": 5,
+          "sat": -12,
+          "lum": -17
+        },
+        "orange": {
+          "hue": 5,
+          "sat": -8,
+          "lum": -13
+        },
+        "yellow": {
+          "hue": 13,
+          "sat": -7,
+          "lum": -6
+        },
+        "green": {
+          "hue": 14,
+          "sat": -17,
+          "lum": -13
+        },
+        "aqua": {
+          "hue": 0,
+          "sat": -3,
+          "lum": -12
+        },
+        "blue": {
+          "hue": -12,
+          "sat": -12,
+          "lum": -16
+        },
+        "purple": {
+          "hue": 0,
+          "sat": -8,
+          "lum": -4
+        },
+        "magenta": {
+          "hue": 12,
+          "sat": -27,
+          "lum": -11
+        }
+      },
+      "noiseReduction": 10,
+      "grain": 24,
+      "grainSize": 22
+    },
+    "tags": [
+      "retro",
+      "popular"
+    ],
+    "popular": true
+  },
+  {
+    "id": "fp-fuji-film",
+    "name": "Fuji Film",
+    "vietnameseName": "Fuji Film",
+    "description": "Preset FreePresets.com (Fuji Film): cân bằng màu sắc và đường cong ánh sáng hiện đại.",
+    "category": "freepresets",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#bbaa90",
+      "#6c5342"
+    ],
+    "grainMultiplier": 0.6,
+    "lightroomPreset": {
+      "highlights": -24,
+      "shadows": 18,
+      "whites": -17,
+      "hsl": {
+        "red": {
+          "hue": 7,
+          "sat": 0,
+          "lum": -10
+        },
+        "yellow": {
+          "hue": 0,
+          "sat": 0,
+          "lum": 10
+        },
+        "green": {
+          "hue": 15,
+          "sat": -15,
+          "lum": 9
+        },
+        "aqua": {
+          "hue": 0,
+          "sat": -15,
+          "lum": -5
+        },
+        "blue": {
+          "hue": -15,
+          "sat": -10,
+          "lum": -16
+        },
+        "purple": {
+          "hue": 0,
+          "sat": -21,
+          "lum": -6
+        },
+        "magenta": {
+          "hue": 4,
+          "sat": -4,
+          "lum": 0
+        }
+      },
+      "sharpness": 9,
+      "noiseReduction": 9,
+      "grain": 10
+    },
+    "tags": [
+      "fuji",
+      "retro",
+      "popular"
+    ],
+    "popular": true
+  },
+  {
+    "id": "fp-kdk-portra",
+    "name": "KDK Portra",
+    "vietnameseName": "KDK Portra",
+    "description": "Preset FreePresets.com (KDK Portra): cân bằng màu sắc và đường cong ánh sáng hiện đại.",
+    "category": "freepresets",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#bbaa90",
+      "#6c5342"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "highlights": -10,
+      "shadows": 25,
+      "whites": -10,
+      "blacks": 25,
+      "saturation": -5,
+      "hsl": {
+        "red": {
+          "hue": 23,
+          "sat": -17,
+          "lum": -13
+        },
+        "orange": {
+          "hue": -2,
+          "sat": -3,
+          "lum": -10
+        },
+        "yellow": {
+          "hue": 14,
+          "sat": -7,
+          "lum": 0
+        },
+        "green": {
+          "hue": 28,
+          "sat": -52,
+          "lum": -8
+        },
+        "aqua": {
+          "hue": 0,
+          "sat": -37,
+          "lum": 0
+        },
+        "blue": {
+          "hue": -3,
+          "sat": -22,
+          "lum": -12
+        },
+        "purple": {
+          "hue": 14,
+          "sat": -43,
+          "lum": 10
+        },
+        "magenta": {
+          "hue": 38,
+          "sat": -30,
+          "lum": 0
+        }
+      },
+      "noiseReduction": 10
+    },
+    "tags": [
+      "retro",
+      "popular"
+    ],
+    "popular": true
+  },
+  {
+    "id": "fp-brooklyn-bridge",
+    "name": "Brooklyn Bridge",
+    "vietnameseName": "Brooklyn Bridge",
+    "description": "Preset FreePresets.com (Brooklyn Bridge): độ mờ phim dịu mắt, khử sương trong nét, hạt phim analog.",
+    "category": "freepresets",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#bbaa90",
+      "#856751"
+    ],
+    "grainMultiplier": 0.87,
+    "lightroomPreset": {
+      "contrast": 5,
+      "highlights": -10,
+      "shadows": 25,
+      "whites": -6,
+      "blacks": 25,
+      "fade": 16,
+      "saturation": -5,
+      "hsl": {
+        "red": {
+          "hue": 22,
+          "sat": -12,
+          "lum": 0
+        },
+        "orange": {
+          "hue": -1,
+          "sat": 1,
+          "lum": -7
+        },
+        "yellow": {
+          "hue": 11,
+          "sat": -17,
+          "lum": 0
+        },
+        "green": {
+          "hue": 22,
+          "sat": -52,
+          "lum": 0
+        },
+        "aqua": {
+          "hue": 0,
+          "sat": -28,
+          "lum": 13
+        },
+        "blue": {
+          "hue": -18,
+          "sat": -18,
+          "lum": 7
+        },
+        "purple": {
+          "hue": 18,
+          "sat": -48,
+          "lum": 18
+        },
+        "magenta": {
+          "hue": 39,
+          "sat": -18,
+          "lum": 0
+        }
+      },
+      "clarity": 5,
+      "dehaze": 16,
+      "noiseReduction": 10,
+      "grain": 28
+    },
+    "tags": [
+      "creative"
+    ],
+    "fadeOverlay": "rgba(32, 30, 34, 0.18)"
+  },
+  {
+    "id": "fp-insta-film",
+    "name": "Insta Film",
+    "vietnameseName": "Insta Film",
+    "description": "Preset FreePresets.com (Insta Film): sắc ấm rực rỡ.",
+    "category": "freepresets",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#c0ab8b",
+      "#6c5542"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "contrast": 8,
+      "highlights": -18,
+      "shadows": 18,
+      "fade": 9,
+      "temperature": 8,
+      "vibrance": 25,
+      "saturation": -5,
+      "hsl": {
+        "red": {
+          "hue": 27,
+          "sat": -18,
+          "lum": -12
+        },
+        "orange": {
+          "hue": 2,
+          "sat": -17,
+          "lum": 4
+        },
+        "yellow": {
+          "hue": -29,
+          "sat": -70,
+          "lum": 7
+        },
+        "green": {
+          "hue": -38,
+          "sat": -53,
+          "lum": 13
+        },
+        "aqua": {
+          "hue": 8,
+          "sat": -27,
+          "lum": 24
+        },
+        "blue": {
+          "hue": -3,
+          "sat": -22,
+          "lum": -1
+        },
+        "purple": {
+          "hue": 5,
+          "sat": -57,
+          "lum": 21
+        },
+        "magenta": {
+          "hue": 13,
+          "sat": -53,
+          "lum": 22
+        }
+      },
+      "clarity": -5,
+      "sharpness": 4
+    },
+    "tags": [
+      "retro",
+      "warm"
+    ]
+  },
+  {
+    "id": "fp-beautiful-sunrise",
+    "name": "Beautiful Sunrise",
+    "vietnameseName": "Beautiful Sunrise",
+    "description": "Preset FreePresets.com (Beautiful Sunrise): tông lạnh điện ảnh, độ mờ phim dịu mắt, phân màu sáng/tối tinh tế.",
+    "category": "freepresets",
+    "cssFilter": "contrast(1.06)",
+    "swatchColors": [
+      "#d2b07a",
+      "#3d5270"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "exposure": 0.45,
+      "contrast": 61,
+      "highlights": -35,
+      "shadows": 31,
+      "whites": 33,
+      "blacks": 60,
+      "fade": 14,
+      "temperature": -19,
+      "vibrance": 12,
+      "hsl": {
+        "red": {
+          "hue": 0,
+          "sat": 3,
+          "lum": 0
+        },
+        "orange": {
+          "hue": 0,
+          "sat": 17,
+          "lum": 0
+        },
+        "yellow": {
+          "hue": 0,
+          "sat": 4,
+          "lum": 0
+        },
+        "green": {
+          "hue": 0,
+          "sat": 0,
+          "lum": -1
+        }
+      },
+      "shadowHue": 225,
+      "shadowSat": 6,
+      "highlightHue": 37,
+      "highlightSat": 15,
+      "colorBalance": -26,
+      "clarity": 11,
+      "sharpness": 40,
+      "noiseReduction": 30
+    },
+    "tags": [
+      "warm",
+      "cool",
+      "creative",
+      "popular"
+    ],
+    "popular": true
+  },
+  {
+    "id": "fp-bali-mood",
+    "name": "Bali Mood",
+    "vietnameseName": "Bali Mood",
+    "description": "Preset FreePresets.com (Bali Mood): độ mờ phim dịu mắt.",
+    "category": "freepresets",
+    "cssFilter": "contrast(0.93)",
+    "swatchColors": [
+      "#bbaa90",
+      "#856751"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "contrast": 21,
+      "highlights": -37,
+      "shadows": 31,
+      "whites": -15,
+      "blacks": -4,
+      "fade": 37,
+      "vibrance": 4,
+      "saturation": -14,
+      "hsl": {
+        "red": {
+          "hue": 14,
+          "sat": -18,
+          "lum": -4
+        },
+        "orange": {
+          "hue": 11,
+          "sat": -22,
+          "lum": -28
+        },
+        "yellow": {
+          "hue": -21,
+          "sat": -39,
+          "lum": 14
+        },
+        "green": {
+          "hue": -21,
+          "sat": -11,
+          "lum": -35
+        },
+        "aqua": {
+          "hue": -4,
+          "sat": -66,
+          "lum": 11
+        },
+        "blue": {
+          "hue": 0,
+          "sat": 25,
+          "lum": -16
+        },
+        "purple": {
+          "hue": 7,
+          "sat": -4,
+          "lum": -7
+        },
+        "magenta": {
+          "hue": 21,
+          "sat": 4,
+          "lum": -11
+        }
+      },
+      "clarity": 7,
+      "noiseReduction": 7
+    },
+    "tags": [
+      "warm",
+      "creative",
+      "popular"
+    ],
+    "popular": true,
+    "fadeOverlay": "rgba(32, 30, 34, 0.18)"
+  },
+  {
+    "id": "fp-nyc-skyline",
+    "name": "NYC Skyline",
+    "vietnameseName": "NYC Skyline",
+    "description": "Preset FreePresets.com (NYC Skyline): khử sương trong nét, phân màu sáng/tối tinh tế, hạt phim analog.",
+    "category": "freepresets",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#cfaa7c",
+      "#2d6680"
+    ],
+    "grainMultiplier": 0.82,
+    "lightroomPreset": {
+      "contrast": 12,
+      "highlights": -37,
+      "shadows": 27,
+      "whites": -4,
+      "blacks": 4,
+      "hsl": {
+        "red": {
+          "hue": 9,
+          "sat": 31,
+          "lum": 0
+        },
+        "yellow": {
+          "hue": -19,
+          "sat": -21,
+          "lum": 0
+        },
+        "green": {
+          "hue": 9,
+          "sat": -69,
+          "lum": -49
+        },
+        "aqua": {
+          "hue": 21,
+          "sat": -21,
+          "lum": -41
+        },
+        "blue": {
+          "hue": -19,
+          "sat": 0,
+          "lum": -39
+        },
+        "purple": {
+          "hue": -1,
+          "sat": -20,
+          "lum": 0
+        }
+      },
+      "shadowHue": 199,
+      "shadowSat": 28,
+      "highlightHue": 33,
+      "highlightSat": 28,
+      "colorBalance": 50,
+      "dehaze": 9,
+      "noiseReduction": 20,
+      "grain": 25,
+      "grainSize": 10
+    },
+    "tags": [
+      "warm",
+      "creative"
+    ],
+    "tintColor": "rgba(219, 171, 112, 0.10)",
+    "tintBlend": "soft-light"
+  },
+  {
+    "id": "fp-polaroid-cinematic",
+    "name": "Polaroid Cinematic",
+    "vietnameseName": "Polaroid Cinematic",
+    "description": "Preset FreePresets.com (Polaroid Cinematic): cân bằng màu sắc và đường cong ánh sáng hiện đại.",
+    "category": "freepresets",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#bbaa90",
+      "#6c5342"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "highlights": -10,
+      "shadows": 10,
+      "whites": -10,
+      "blacks": 10,
+      "fade": 12,
+      "saturation": -10,
+      "hsl": {
+        "red": {
+          "hue": 12,
+          "sat": -17,
+          "lum": -17
+        },
+        "orange": {
+          "hue": 0,
+          "sat": -17,
+          "lum": -12
+        },
+        "yellow": {
+          "hue": -12,
+          "sat": 0,
+          "lum": -37
+        },
+        "green": {
+          "hue": -7,
+          "sat": -22,
+          "lum": -42
+        },
+        "aqua": {
+          "hue": -13,
+          "sat": -8,
+          "lum": -2
+        },
+        "blue": {
+          "hue": -32,
+          "sat": -28,
+          "lum": -18
+        },
+        "purple": {
+          "hue": 0,
+          "sat": -47,
+          "lum": 22
+        },
+        "magenta": {
+          "hue": 13,
+          "sat": -42,
+          "lum": 8
+        }
+      },
+      "noiseReduction": 10
+    },
+    "tags": [
+      "retro",
+      "creative"
+    ]
+  },
+  {
+    "id": "fp-vintage-city",
+    "name": "Vintage City",
+    "vietnameseName": "Vintage City",
+    "description": "Preset FreePresets.com (Vintage City): cân bằng màu sắc và đường cong ánh sáng hiện đại.",
+    "category": "freepresets",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#bbaa90",
+      "#6c5342"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "contrast": 10,
+      "highlights": -46,
+      "shadows": 25,
+      "whites": -10,
+      "blacks": 35,
+      "saturation": -5,
+      "hsl": {
+        "red": {
+          "hue": 10,
+          "sat": -28,
+          "lum": -22
+        },
+        "orange": {
+          "hue": 0,
+          "sat": 10,
+          "lum": -10
+        },
+        "yellow": {
+          "hue": -10,
+          "sat": 0,
+          "lum": -22
+        },
+        "green": {
+          "hue": 3,
+          "sat": -38,
+          "lum": -10
+        },
+        "aqua": {
+          "hue": 17,
+          "sat": -38,
+          "lum": -12
+        },
+        "blue": {
+          "hue": 3,
+          "sat": 11,
+          "lum": -18
+        },
+        "purple": {
+          "hue": 32,
+          "sat": -37,
+          "lum": 5
+        },
+        "magenta": {
+          "hue": 0,
+          "sat": -42,
+          "lum": -17
+        }
+      },
+      "sharpness": 15,
+      "noiseReduction": 10
+    },
+    "tags": [
+      "retro"
+    ]
+  },
+  {
+    "id": "fp-kodachrome-64",
+    "name": "Kodachrome 64",
+    "vietnameseName": "Kodachrome 64",
+    "description": "Preset FreePresets.com (Kodachrome 64): cân bằng màu sắc và đường cong ánh sáng hiện đại.",
+    "category": "freepresets",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#bbaa90",
+      "#6c5342"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "highlights": -36,
+      "shadows": 36,
+      "whites": -8,
+      "blacks": 27,
+      "vibrance": -8,
+      "saturation": -4,
+      "hsl": {
+        "red": {
+          "hue": 11,
+          "sat": -23,
+          "lum": -22
+        },
+        "orange": {
+          "hue": 3,
+          "sat": 2,
+          "lum": -6
+        },
+        "yellow": {
+          "hue": -5,
+          "sat": -1,
+          "lum": -14
+        },
+        "green": {
+          "hue": 5,
+          "sat": -30,
+          "lum": -6
+        },
+        "aqua": {
+          "hue": 0,
+          "sat": -23,
+          "lum": 0
+        },
+        "blue": {
+          "hue": 2,
+          "sat": 6,
+          "lum": -13
+        },
+        "purple": {
+          "hue": 0,
+          "sat": -27,
+          "lum": 0
+        },
+        "magenta": {
+          "hue": 2,
+          "sat": -27,
+          "lum": -14
+        }
+      }
+    },
+    "tags": [
+      "retro"
+    ]
+  },
+  {
+    "id": "fp-35mm-film",
+    "name": "35mm Film",
+    "vietnameseName": "35mm Film",
+    "description": "Preset FreePresets.com (35mm Film): khử sương trong nét.",
+    "category": "freepresets",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#bbaa90",
+      "#6c5342"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "contrast": 8,
+      "highlights": -34,
+      "shadows": 25,
+      "whites": -10,
+      "blacks": 25,
+      "saturation": -5,
+      "hsl": {
+        "red": {
+          "hue": 23,
+          "sat": -17,
+          "lum": -13
+        },
+        "orange": {
+          "hue": -2,
+          "sat": -3,
+          "lum": -10
+        },
+        "yellow": {
+          "hue": 14,
+          "sat": -7,
+          "lum": 0
+        },
+        "green": {
+          "hue": 28,
+          "sat": -52,
+          "lum": -8
+        },
+        "aqua": {
+          "hue": 0,
+          "sat": -37,
+          "lum": 0
+        },
+        "blue": {
+          "hue": -3,
+          "sat": -22,
+          "lum": -12
+        },
+        "purple": {
+          "hue": 14,
+          "sat": -43,
+          "lum": 10
+        },
+        "magenta": {
+          "hue": 38,
+          "sat": -30,
+          "lum": 0
+        }
+      },
+      "dehaze": 8,
+      "noiseReduction": 10
+    },
+    "tags": [
+      "retro",
+      "popular"
+    ],
+    "popular": true
+  },
+  {
+    "id": "fp-instant-100",
+    "name": "Instant 100",
+    "vietnameseName": "Instant 100",
+    "description": "Preset FreePresets.com (Instant 100): độ mờ phim dịu mắt.",
+    "category": "freepresets",
+    "cssFilter": "contrast(0.92)",
+    "swatchColors": [
+      "#bbaa90",
+      "#856751"
+    ],
+    "grainMultiplier": 0.56,
+    "lightroomPreset": {
+      "highlights": -7,
+      "shadows": 14,
+      "whites": -7,
+      "blacks": 3,
+      "fade": 40,
+      "saturation": -5,
+      "hsl": {
+        "red": {
+          "hue": 10,
+          "sat": -10,
+          "lum": -17
+        },
+        "orange": {
+          "hue": 0,
+          "sat": -11,
+          "lum": -7
+        },
+        "yellow": {
+          "hue": -3,
+          "sat": 0,
+          "lum": -17
+        },
+        "green": {
+          "hue": 0,
+          "sat": -23,
+          "lum": -21
+        },
+        "aqua": {
+          "hue": 17,
+          "sat": -14,
+          "lum": -10
+        },
+        "blue": {
+          "hue": -3,
+          "sat": -21,
+          "lum": -28
+        },
+        "purple": {
+          "hue": 21,
+          "sat": 0,
+          "lum": 0
+        },
+        "magenta": {
+          "hue": 0,
+          "sat": -31,
+          "lum": -14
+        }
+      },
+      "clarity": -7,
+      "noiseReduction": 8,
+      "grain": 7,
+      "grainSize": 10
+    },
+    "tags": [
+      "retro",
+      "creative"
+    ],
+    "fadeOverlay": "rgba(32, 30, 34, 0.18)"
+  },
+  {
+    "id": "fp-olive-earth",
+    "name": "Olive & Earth",
+    "vietnameseName": "Olive & Earth",
+    "description": "Preset FreePresets.com (Olive & Earth): độ mờ phim dịu mắt, hạt phim analog.",
+    "category": "freepresets",
+    "cssFilter": "contrast(0.95)",
+    "swatchColors": [
+      "#bbaa90",
+      "#856751"
+    ],
+    "grainMultiplier": 0.71,
+    "lightroomPreset": {
+      "highlights": -30,
+      "shadows": 13,
+      "whites": -13,
+      "blacks": 4,
+      "fade": 27,
+      "saturation": -4,
+      "hsl": {
+        "red": {
+          "hue": 4,
+          "sat": -9,
+          "lum": -17
+        },
+        "orange": {
+          "hue": 10,
+          "sat": 0,
+          "lum": 4
+        },
+        "yellow": {
+          "hue": 10,
+          "sat": 0,
+          "lum": 0
+        },
+        "green": {
+          "hue": 13,
+          "sat": -21,
+          "lum": 9
+        },
+        "aqua": {
+          "hue": 0,
+          "sat": -26,
+          "lum": 0
+        },
+        "blue": {
+          "hue": 0,
+          "sat": -9,
+          "lum": -9
+        },
+        "purple": {
+          "hue": 3,
+          "sat": -9,
+          "lum": -13
+        },
+        "magenta": {
+          "hue": 21,
+          "sat": -17,
+          "lum": 0
+        }
+      },
+      "clarity": -4,
+      "grain": 17,
+      "grainSize": 30
+    },
+    "tags": [
+      "warm",
+      "creative"
+    ],
+    "fadeOverlay": "rgba(32, 30, 34, 0.18)"
+  },
+  {
+    "id": "fp-fuji-pro",
+    "name": "Fuji Pro",
+    "vietnameseName": "Fuji Pro",
+    "description": "Preset FreePresets.com (Fuji Pro): hạt phim analog.",
+    "category": "freepresets",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#bbaa90",
+      "#6c5342"
+    ],
+    "grainMultiplier": 0.78,
+    "lightroomPreset": {
+      "highlights": -28,
+      "shadows": 21,
+      "whites": -15,
+      "blacks": 18,
+      "hsl": {
+        "red": {
+          "hue": 8,
+          "sat": 0,
+          "lum": -12
+        },
+        "yellow": {
+          "hue": 0,
+          "sat": 0,
+          "lum": 12
+        },
+        "green": {
+          "hue": 13,
+          "sat": -18,
+          "lum": 8
+        },
+        "aqua": {
+          "hue": 0,
+          "sat": -17,
+          "lum": -5
+        },
+        "blue": {
+          "hue": -17,
+          "sat": -8,
+          "lum": -19
+        },
+        "purple": {
+          "hue": 0,
+          "sat": -27,
+          "lum": -3
+        },
+        "magenta": {
+          "hue": 4,
+          "sat": -4,
+          "lum": 0
+        }
+      },
+      "noiseReduction": 10,
+      "grain": 22,
+      "grainSize": 33
+    },
+    "tags": [
+      "fuji",
+      "popular"
+    ],
+    "popular": true
+  },
+  {
+    "id": "fp-portrait",
+    "name": "Portrait ++",
+    "vietnameseName": "Portrait ++",
+    "description": "Preset FreePresets.com (Portrait ++): độ mờ phim dịu mắt, hạt phim analog.",
+    "category": "freepresets",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#bbaa90",
+      "#6c5342"
+    ],
+    "grainMultiplier": 0.78,
+    "lightroomPreset": {
+      "highlights": -18,
+      "shadows": 20,
+      "whites": -10,
+      "blacks": 22,
+      "fade": 14,
+      "saturation": -5,
+      "hsl": {
+        "red": {
+          "hue": 22,
+          "sat": -13,
+          "lum": -17
+        },
+        "orange": {
+          "hue": 0,
+          "sat": -6,
+          "lum": -9
+        },
+        "yellow": {
+          "hue": 17,
+          "sat": -7,
+          "lum": 0
+        },
+        "green": {
+          "hue": 27,
+          "sat": -51,
+          "lum": -12
+        },
+        "aqua": {
+          "hue": 0,
+          "sat": -38,
+          "lum": 0
+        },
+        "blue": {
+          "hue": -7,
+          "sat": -18,
+          "lum": -8
+        },
+        "purple": {
+          "hue": 17,
+          "sat": -38,
+          "lum": 9
+        },
+        "magenta": {
+          "hue": 38,
+          "sat": -32,
+          "lum": 0
+        }
+      },
+      "noiseReduction": 10,
+      "grain": 22
+    },
+    "tags": [
+      "retro",
+      "creative"
+    ]
+  },
+  {
+    "id": "fp-interior-design",
+    "name": "Interior Design",
+    "vietnameseName": "Interior Design",
+    "description": "Preset FreePresets.com (Interior Design): độ mờ phim dịu mắt.",
+    "category": "freepresets",
+    "cssFilter": "contrast(1.06)",
+    "swatchColors": [
+      "#bfab8d",
+      "#89664d"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "contrast": 60,
+      "highlights": -25,
+      "shadows": 52,
+      "whites": -68,
+      "blacks": 65,
+      "fade": 19,
+      "vibrance": 14,
+      "saturation": -7,
+      "hsl": {
+        "red": {
+          "hue": 20,
+          "sat": -35,
+          "lum": -46
+        },
+        "orange": {
+          "hue": 10,
+          "sat": -45,
+          "lum": -30
+        },
+        "yellow": {
+          "hue": -5,
+          "sat": -75,
+          "lum": 2
+        },
+        "green": {
+          "hue": 20,
+          "sat": -69,
+          "lum": -25
+        },
+        "aqua": {
+          "hue": 10,
+          "sat": -47,
+          "lum": -20
+        },
+        "blue": {
+          "hue": -15,
+          "sat": -22,
+          "lum": -30
+        },
+        "purple": {
+          "hue": 10,
+          "sat": -100,
+          "lum": -10
+        },
+        "magenta": {
+          "hue": 40,
+          "sat": -83,
+          "lum": -30
+        }
+      },
+      "shadowHue": 15,
+      "shadowSat": 5,
+      "highlightHue": 355,
+      "highlightSat": 5,
+      "texture": -5,
+      "clarity": 7,
+      "dehaze": 5,
+      "sharpness": 14,
+      "noiseReduction": 15
+    },
+    "tags": [
+      "creative"
+    ],
+    "fadeOverlay": "rgba(32, 30, 34, 0.18)"
+  },
+  {
+    "id": "fp-kodak-simulation",
+    "name": "Kodak Simulation",
+    "vietnameseName": "Kodak Simulation",
+    "description": "Preset FreePresets.com (Kodak Simulation): khử sương trong nét.",
+    "category": "freepresets",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#bbaa90",
+      "#6c5342"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "contrast": 10,
+      "highlights": -60,
+      "shadows": 45,
+      "whites": -10,
+      "blacks": 33,
+      "vibrance": -10,
+      "hsl": {
+        "red": {
+          "hue": 14,
+          "sat": -28,
+          "lum": -27
+        },
+        "orange": {
+          "hue": 4,
+          "sat": 3,
+          "lum": -8
+        },
+        "yellow": {
+          "hue": -6,
+          "sat": -1,
+          "lum": -17
+        },
+        "green": {
+          "hue": 6,
+          "sat": -37,
+          "lum": -8
+        },
+        "aqua": {
+          "hue": 0,
+          "sat": -28,
+          "lum": 0
+        },
+        "blue": {
+          "hue": 3,
+          "sat": 8,
+          "lum": -16
+        },
+        "purple": {
+          "hue": 0,
+          "sat": -33,
+          "lum": 0
+        },
+        "magenta": {
+          "hue": 2,
+          "sat": -33,
+          "lum": -17
+        }
+      },
+      "dehaze": 19,
+      "sharpness": 14,
+      "noiseReduction": 10
+    },
+    "tags": [
+      "retro"
+    ]
+  },
+  {
+    "id": "fp-coastal-film",
+    "name": "Coastal Film",
+    "vietnameseName": "Coastal Film",
+    "description": "Preset FreePresets.com (Coastal Film): hạt phim analog.",
+    "category": "freepresets",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#bbaa90",
+      "#6c5342"
+    ],
+    "grainMultiplier": 0.77,
+    "lightroomPreset": {
+      "contrast": 10,
+      "highlights": -21,
+      "shadows": 21,
+      "whites": -10,
+      "blacks": 26,
+      "fade": 11,
+      "saturation": -6,
+      "hsl": {
+        "red": {
+          "hue": 26,
+          "sat": -16,
+          "lum": -16
+        },
+        "orange": {
+          "hue": 0,
+          "sat": -6,
+          "lum": -9
+        },
+        "yellow": {
+          "hue": 16,
+          "sat": -6,
+          "lum": 0
+        },
+        "green": {
+          "hue": 31,
+          "sat": -52,
+          "lum": -10
+        },
+        "aqua": {
+          "hue": 0,
+          "sat": -42,
+          "lum": 0
+        },
+        "blue": {
+          "hue": -6,
+          "sat": -21,
+          "lum": -10
+        },
+        "purple": {
+          "hue": 16,
+          "sat": -42,
+          "lum": 9
+        },
+        "magenta": {
+          "hue": 42,
+          "sat": -31,
+          "lum": 0
+        }
+      },
+      "sharpness": 10,
+      "noiseReduction": 10,
+      "grain": 21
+    },
+    "tags": [
+      "retro",
+      "cool"
+    ]
+  },
+  {
+    "id": "fp-chroma",
+    "name": "Chroma",
+    "vietnameseName": "Chroma",
+    "description": "Preset FreePresets.com (Chroma): độ mờ phim dịu mắt.",
+    "category": "freepresets",
+    "cssFilter": "contrast(0.95)",
+    "swatchColors": [
+      "#bbaa90",
+      "#856751"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "contrast": 10,
+      "highlights": -25,
+      "shadows": 25,
+      "whites": -9,
+      "blacks": 32,
+      "fade": 23,
+      "hsl": {
+        "red": {
+          "hue": 12,
+          "sat": -17,
+          "lum": -17
+        },
+        "orange": {
+          "hue": 0,
+          "sat": -5,
+          "lum": -5
+        },
+        "yellow": {
+          "hue": 9,
+          "sat": 0,
+          "lum": -17
+        },
+        "green": {
+          "hue": 9,
+          "sat": -10,
+          "lum": -13
+        },
+        "aqua": {
+          "hue": 7,
+          "sat": 12,
+          "lum": -16
+        },
+        "blue": {
+          "hue": 3,
+          "sat": 17,
+          "lum": -17
+        },
+        "purple": {
+          "hue": 7,
+          "sat": -12,
+          "lum": -7
+        },
+        "magenta": {
+          "hue": 0,
+          "sat": -23,
+          "lum": -6
+        }
+      }
+    },
+    "tags": [
+      "creative"
+    ],
+    "fadeOverlay": "rgba(32, 30, 34, 0.18)"
+  },
+  {
+    "id": "fp-moody-film",
+    "name": "Moody Film",
+    "vietnameseName": "Moody Film",
+    "description": "Preset FreePresets.com (Moody Film): độ mờ phim dịu mắt, hạt phim analog.",
+    "category": "freepresets",
+    "cssFilter": "contrast(0.91)",
+    "swatchColors": [
+      "#bbaa90",
+      "#856751"
+    ],
+    "grainMultiplier": 0.72,
+    "lightroomPreset": {
+      "highlights": -22,
+      "shadows": 22,
+      "whites": -22,
+      "blacks": 22,
+      "fade": 47,
+      "hsl": {
+        "red": {
+          "hue": 10,
+          "sat": -18,
+          "lum": -18
+        },
+        "orange": {
+          "hue": 10,
+          "sat": -4,
+          "lum": 0
+        },
+        "yellow": {
+          "hue": 10,
+          "sat": -4,
+          "lum": 0
+        },
+        "green": {
+          "hue": 12,
+          "sat": -24,
+          "lum": 0
+        },
+        "aqua": {
+          "hue": 6,
+          "sat": -12,
+          "lum": 0
+        },
+        "blue": {
+          "hue": -4,
+          "sat": -10,
+          "lum": -12
+        },
+        "purple": {
+          "hue": 8,
+          "sat": 0,
+          "lum": 0
+        },
+        "magenta": {
+          "hue": 22,
+          "sat": -18,
+          "lum": 0
+        }
+      },
+      "noiseReduction": 10,
+      "grain": 18
+    },
+    "tags": [
+      "retro",
+      "cool",
+      "creative"
+    ],
+    "fadeOverlay": "rgba(32, 30, 34, 0.18)"
+  },
+  {
+    "id": "fp-when-in-rome",
+    "name": "When in Rome",
+    "vietnameseName": "When in Rome",
+    "description": "Preset FreePresets.com (When in Rome): khử sương trong nét.",
+    "category": "freepresets",
+    "cssFilter": "contrast(1.06)",
+    "swatchColors": [
+      "#bbaa90",
+      "#6c5342"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "exposure": 0.05,
+      "contrast": 20,
+      "highlights": -75,
+      "shadows": 52,
+      "whites": 14,
+      "blacks": 59,
+      "hsl": {
+        "green": {
+          "hue": 0,
+          "sat": 0,
+          "lum": -1
+        }
+      },
+      "clarity": 19,
+      "dehaze": 15,
+      "sharpness": 4,
+      "noiseReduction": 11,
+      "vignette": -12,
+      "vignetteMidpoint": 0
+    }
+  },
+  {
+    "id": "fp-bohemian-film",
+    "name": "Bohemian Film",
+    "vietnameseName": "Bohemian Film",
+    "description": "Preset FreePresets.com (Bohemian Film): độ mờ phim dịu mắt.",
+    "category": "freepresets",
+    "cssFilter": "contrast(0.95)",
+    "swatchColors": [
+      "#bbaa90",
+      "#856751"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "contrast": 10,
+      "highlights": -20,
+      "shadows": 16,
+      "fade": 27,
+      "vibrance": -15,
+      "saturation": -10,
+      "hsl": {
+        "red": {
+          "hue": 0,
+          "sat": -10,
+          "lum": -10
+        },
+        "orange": {
+          "hue": 0,
+          "sat": -15,
+          "lum": -15
+        },
+        "yellow": {
+          "hue": 0,
+          "sat": -45,
+          "lum": 0
+        },
+        "green": {
+          "hue": 5,
+          "sat": -15,
+          "lum": -10
+        },
+        "aqua": {
+          "hue": 0,
+          "sat": -70,
+          "lum": 0
+        },
+        "blue": {
+          "hue": 0,
+          "sat": -20,
+          "lum": -15
+        },
+        "purple": {
+          "hue": 0,
+          "sat": -10,
+          "lum": -10
+        },
+        "magenta": {
+          "hue": 0,
+          "sat": -10,
+          "lum": -10
+        }
+      },
+      "texture": -15,
+      "clarity": -15,
+      "sharpness": 14,
+      "noiseReduction": 15
+    },
+    "tags": [
+      "retro",
+      "creative"
+    ],
+    "fadeOverlay": "rgba(32, 30, 34, 0.18)"
+  },
+  {
+    "id": "fp-chill-out",
+    "name": "Chill Out",
+    "vietnameseName": "Chill Out",
+    "description": "Preset FreePresets.com (Chill Out): độ mờ phim dịu mắt.",
+    "category": "freepresets",
+    "cssFilter": "contrast(0.95)",
+    "swatchColors": [
+      "#bbaa90",
+      "#856751"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "exposure": -0.24,
+      "contrast": -4,
+      "highlights": -54,
+      "shadows": 28,
+      "whites": 53,
+      "blacks": -45,
+      "fade": 24,
+      "vibrance": 20,
+      "saturation": 6,
+      "hsl": {
+        "red": {
+          "hue": 13,
+          "sat": -13,
+          "lum": -22
+        },
+        "orange": {
+          "hue": 2,
+          "sat": -7,
+          "lum": -3
+        },
+        "yellow": {
+          "hue": 3,
+          "sat": -12,
+          "lum": -14
+        },
+        "green": {
+          "hue": 1,
+          "sat": -27,
+          "lum": -26
+        },
+        "aqua": {
+          "hue": -6,
+          "sat": -17,
+          "lum": -11
+        },
+        "blue": {
+          "hue": -6,
+          "sat": -7,
+          "lum": -13
+        },
+        "purple": {
+          "hue": -2,
+          "sat": 0,
+          "lum": -10
+        },
+        "magenta": {
+          "hue": 22,
+          "sat": -7,
+          "lum": -10
+        }
+      },
+      "sharpness": 25,
+      "noiseReduction": 10
+    },
+    "tags": [
+      "cool",
+      "creative"
+    ],
+    "fadeOverlay": "rgba(32, 30, 34, 0.18)"
+  },
+  {
+    "id": "fp-vellum-fade",
+    "name": "Vellum Fade",
+    "vietnameseName": "Vellum Fade",
+    "description": "Preset FreePresets.com (Vellum Fade): độ mờ phim dịu mắt.",
+    "category": "freepresets",
+    "cssFilter": "contrast(0.95)",
+    "swatchColors": [
+      "#bbaa90",
+      "#856751"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "contrast": 60,
+      "highlights": -32,
+      "shadows": 27,
+      "whites": -38,
+      "blacks": -18,
+      "fade": 24,
+      "vibrance": -21,
+      "saturation": -9,
+      "hsl": {
+        "red": {
+          "hue": 0,
+          "sat": -9,
+          "lum": -9
+        },
+        "orange": {
+          "hue": 0,
+          "sat": -14,
+          "lum": -9
+        },
+        "yellow": {
+          "hue": 0,
+          "sat": -27,
+          "lum": 0
+        },
+        "green": {
+          "hue": 0,
+          "sat": -18,
+          "lum": -24
+        },
+        "aqua": {
+          "hue": 0,
+          "sat": -49,
+          "lum": 0
+        },
+        "blue": {
+          "hue": 0,
+          "sat": -18,
+          "lum": -14
+        },
+        "purple": {
+          "hue": 0,
+          "sat": -9,
+          "lum": -9
+        },
+        "magenta": {
+          "hue": 0,
+          "sat": -12,
+          "lum": -9
+        }
+      },
+      "texture": -18,
+      "clarity": -14,
+      "dehaze": 5,
+      "sharpness": 13,
+      "noiseReduction": 23
+    },
+    "tags": [
+      "creative"
+    ],
+    "fadeOverlay": "rgba(32, 30, 34, 0.18)"
+  },
+  {
+    "id": "fp-analog-film",
+    "name": "Analog Film",
+    "vietnameseName": "Analog Film",
+    "description": "Preset FreePresets.com (Analog Film): độ mờ phim dịu mắt, hạt phim analog.",
+    "category": "freepresets",
+    "cssFilter": "contrast(0.95)",
+    "swatchColors": [
+      "#bbaa90",
+      "#856751"
+    ],
+    "grainMultiplier": 0.82,
+    "lightroomPreset": {
+      "highlights": -17,
+      "shadows": 21,
+      "whites": -8,
+      "blacks": 21,
+      "fade": 25,
+      "hsl": {
+        "red": {
+          "hue": 21,
+          "sat": -8,
+          "lum": 0
+        },
+        "orange": {
+          "hue": 0,
+          "sat": 0,
+          "lum": -7
+        },
+        "yellow": {
+          "hue": 8,
+          "sat": -13,
+          "lum": 0
+        },
+        "green": {
+          "hue": 17,
+          "sat": -42,
+          "lum": 0
+        },
+        "aqua": {
+          "hue": 0,
+          "sat": -25,
+          "lum": 8
+        },
+        "blue": {
+          "hue": -13,
+          "sat": -17,
+          "lum": 4
+        },
+        "purple": {
+          "hue": 13,
+          "sat": -42,
+          "lum": 17
+        },
+        "magenta": {
+          "hue": 34,
+          "sat": -17,
+          "lum": 0
+        }
+      },
+      "grain": 25
+    },
+    "tags": [
+      "retro",
+      "creative"
+    ],
+    "fadeOverlay": "rgba(32, 30, 34, 0.18)"
+  },
+  {
+    "id": "fp-chrome-heritage",
+    "name": "Chrome Heritage",
+    "vietnameseName": "Chrome Heritage",
+    "description": "Preset FreePresets.com (Chrome Heritage): độ mờ phim dịu mắt, phân màu sáng/tối tinh tế, hạt phim analog.",
+    "category": "freepresets",
+    "cssFilter": "contrast(0.95)",
+    "swatchColors": [
+      "#80ccaf",
+      "#406f96"
+    ],
+    "grainMultiplier": 0.95,
+    "lightroomPreset": {
+      "highlights": -23,
+      "shadows": 21,
+      "whites": -10,
+      "blacks": 29,
+      "fade": 24,
+      "saturation": -6,
+      "hsl": {
+        "red": {
+          "hue": 10,
+          "sat": -29,
+          "lum": -24
+        },
+        "orange": {
+          "hue": 2,
+          "sat": 5,
+          "lum": -5
+        },
+        "yellow": {
+          "hue": -8,
+          "sat": 0,
+          "lum": -19
+        },
+        "green": {
+          "hue": 14,
+          "sat": -38,
+          "lum": -10
+        },
+        "aqua": {
+          "hue": 14,
+          "sat": -43,
+          "lum": -10
+        },
+        "blue": {
+          "hue": 5,
+          "sat": 10,
+          "lum": -24
+        },
+        "purple": {
+          "hue": 29,
+          "sat": -38,
+          "lum": 5
+        },
+        "magenta": {
+          "hue": 0,
+          "sat": -38,
+          "lum": -14
+        }
+      },
+      "shadowHue": 207,
+      "shadowSat": 19,
+      "highlightHue": 157,
+      "highlightSat": 23,
+      "sharpness": 15,
+      "noiseReduction": 9,
+      "grain": 33
+    },
+    "tags": [
+      "retro",
+      "cool",
+      "creative"
+    ],
+    "fadeOverlay": "rgba(32, 30, 34, 0.18)",
+    "tintColor": "rgba(112, 219, 178, 0.10)",
+    "tintBlend": "soft-light"
+  },
+  {
+    "id": "fp-film-emulation",
+    "name": "Film Emulation",
+    "vietnameseName": "Film Emulation",
+    "description": "Preset FreePresets.com (Film Emulation): cân bằng màu sắc và đường cong ánh sáng hiện đại.",
+    "category": "freepresets",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#bbaa90",
+      "#6c5342"
+    ],
+    "grainMultiplier": 0.63,
+    "lightroomPreset": {
+      "contrast": 5,
+      "highlights": -28,
+      "shadows": 15,
+      "whites": -12,
+      "hsl": {
+        "red": {
+          "hue": 8,
+          "sat": 0,
+          "lum": -12
+        },
+        "yellow": {
+          "hue": 0,
+          "sat": 0,
+          "lum": 12
+        },
+        "green": {
+          "hue": 17,
+          "sat": -17,
+          "lum": 10
+        },
+        "aqua": {
+          "hue": 0,
+          "sat": -17,
+          "lum": -6
+        },
+        "blue": {
+          "hue": -17,
+          "sat": -11,
+          "lum": -18
+        },
+        "purple": {
+          "hue": 0,
+          "sat": -24,
+          "lum": -7
+        },
+        "magenta": {
+          "hue": 5,
+          "sat": -5,
+          "lum": 0
+        }
+      },
+      "noiseReduction": 10,
+      "grain": 12
+    },
+    "tags": [
+      "retro"
+    ]
+  },
+  {
+    "id": "fp-wild-wind",
+    "name": "Wild Wind",
+    "vietnameseName": "Wild Wind",
+    "description": "Preset FreePresets.com (Wild Wind): cân bằng màu sắc và đường cong ánh sáng hiện đại.",
+    "category": "freepresets",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#bbaa90",
+      "#6c5342"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "contrast": 12,
+      "highlights": -15,
+      "shadows": 20,
+      "whites": -10,
+      "blacks": 25,
+      "saturation": -5,
+      "hsl": {
+        "red": {
+          "hue": 13,
+          "sat": -6,
+          "lum": -22
+        },
+        "orange": {
+          "hue": 12,
+          "sat": -6,
+          "lum": -7
+        },
+        "yellow": {
+          "hue": 12,
+          "sat": -22,
+          "lum": 0
+        },
+        "green": {
+          "hue": 28,
+          "sat": -33,
+          "lum": 22
+        },
+        "aqua": {
+          "hue": 0,
+          "sat": -36,
+          "lum": 18
+        },
+        "blue": {
+          "hue": 1,
+          "sat": 0,
+          "lum": -1
+        },
+        "purple": {
+          "hue": 0,
+          "sat": -12,
+          "lum": 3
+        },
+        "magenta": {
+          "hue": 22,
+          "sat": -18,
+          "lum": -4
+        }
+      },
+      "noiseReduction": 10
+    }
+  },
+  {
+    "id": "fp-adventure",
+    "name": "Adventure",
+    "vietnameseName": "Adventure",
+    "description": "Preset FreePresets.com (Adventure): độ mờ phim dịu mắt.",
+    "category": "freepresets",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#bbaa90",
+      "#6c5342"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "contrast": 4,
+      "highlights": -77,
+      "shadows": 46,
+      "whites": 15,
+      "blacks": -20,
+      "fade": 14,
+      "vibrance": 20,
+      "saturation": 8,
+      "hsl": {
+        "red": {
+          "hue": 11,
+          "sat": -37,
+          "lum": 7
+        },
+        "orange": {
+          "hue": -6,
+          "sat": -9,
+          "lum": 3
+        },
+        "yellow": {
+          "hue": 0,
+          "sat": -20,
+          "lum": 10
+        },
+        "green": {
+          "hue": 12,
+          "sat": -39,
+          "lum": 1
+        },
+        "aqua": {
+          "hue": 9,
+          "sat": -44,
+          "lum": 8
+        },
+        "blue": {
+          "hue": -7,
+          "sat": -36,
+          "lum": -23
+        },
+        "purple": {
+          "hue": 0,
+          "sat": -45,
+          "lum": 14
+        },
+        "magenta": {
+          "hue": 15,
+          "sat": -42,
+          "lum": 4
+        }
+      },
+      "noiseReduction": 10
+    },
+    "tags": [
+      "creative"
+    ]
+  },
+  {
+    "id": "fp-summer-sun",
+    "name": "Summer Sun",
+    "vietnameseName": "Summer Sun",
+    "description": "Preset FreePresets.com (Summer Sun): độ mờ phim dịu mắt, phân màu sáng/tối tinh tế, hạt phim analog.",
+    "category": "freepresets",
+    "cssFilter": "contrast(0.93)",
+    "swatchColors": [
+      "#bbaa90",
+      "#957141"
+    ],
+    "grainMultiplier": 0.78,
+    "lightroomPreset": {
+      "highlights": -18,
+      "shadows": 18,
+      "fade": 33,
+      "saturation": 6,
+      "hsl": {
+        "red": {
+          "hue": 6,
+          "sat": -34,
+          "lum": 11
+        },
+        "orange": {
+          "hue": 0,
+          "sat": -23,
+          "lum": -34
+        },
+        "yellow": {
+          "hue": -14,
+          "sat": -18,
+          "lum": 10
+        },
+        "green": {
+          "hue": 15,
+          "sat": -38,
+          "lum": 2
+        },
+        "aqua": {
+          "hue": 0,
+          "sat": -27,
+          "lum": -2
+        },
+        "blue": {
+          "hue": 0,
+          "sat": -27,
+          "lum": -3
+        },
+        "purple": {
+          "hue": 5,
+          "sat": -11,
+          "lum": -14
+        },
+        "magenta": {
+          "hue": 27,
+          "sat": -10,
+          "lum": 25
+        }
+      },
+      "shadowHue": 34,
+      "shadowSat": 18,
+      "clarity": -5,
+      "dehaze": 5,
+      "sharpness": 13,
+      "noiseReduction": 10,
+      "grain": 22,
+      "grainSize": 32
+    },
+    "tags": [
+      "warm",
+      "creative"
+    ],
+    "fadeOverlay": "rgba(32, 30, 34, 0.18)",
+    "tintColor": "rgba(219, 172, 112, 0.10)",
+    "tintBlend": "soft-light"
+  },
+  {
+    "id": "fp-coastal-haze",
+    "name": "Coastal Haze",
+    "vietnameseName": "Coastal Haze",
+    "description": "Preset FreePresets.com (Coastal Haze): khử sương trong nét.",
+    "category": "freepresets",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#bbaa90",
+      "#6c5342"
+    ],
+    "grainMultiplier": 0.6,
+    "lightroomPreset": {
+      "contrast": -10,
+      "highlights": -22,
+      "shadows": 21,
+      "whites": 38,
+      "blacks": -3,
+      "dehaze": 16,
+      "noiseReduction": 10,
+      "grain": 10,
+      "grainSize": 23
+    },
+    "tags": [
+      "cool",
+      "creative"
+    ]
+  },
+  {
+    "id": "fp-movie-vibe",
+    "name": "Movie Vibe",
+    "vietnameseName": "Movie Vibe",
+    "description": "Preset FreePresets.com (Movie Vibe): cân bằng màu sắc và đường cong ánh sáng hiện đại.",
+    "category": "freepresets",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#bfab8d",
+      "#6e5340"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "contrast": 4,
+      "highlights": -11,
+      "shadows": 13,
+      "whites": -4,
+      "blacks": 4,
+      "fade": 7,
+      "hsl": {
+        "red": {
+          "hue": 7,
+          "sat": 0,
+          "lum": 4
+        },
+        "orange": {
+          "hue": -4,
+          "sat": 17,
+          "lum": 14
+        },
+        "yellow": {
+          "hue": -19,
+          "sat": -17,
+          "lum": 13
+        },
+        "green": {
+          "hue": 9,
+          "sat": -32,
+          "lum": -18
+        },
+        "aqua": {
+          "hue": -2,
+          "sat": 0,
+          "lum": 0
+        },
+        "blue": {
+          "hue": -12,
+          "sat": 0,
+          "lum": -18
+        },
+        "purple": {
+          "hue": 0,
+          "sat": -2,
+          "lum": 0
+        },
+        "magenta": {
+          "hue": 0,
+          "sat": -28,
+          "lum": 0
+        }
+      },
+      "shadowHue": 37,
+      "shadowSat": 3,
+      "highlightHue": 37,
+      "highlightSat": 5,
+      "sharpness": 14,
+      "noiseReduction": 18
+    },
+    "tags": [
+      "creative"
+    ]
+  },
+  {
+    "id": "fp-portra-film",
+    "name": "Portra Film",
+    "vietnameseName": "Portra Film",
+    "description": "Preset FreePresets.com (Portra Film): độ mờ phim dịu mắt, hạt phim analog.",
+    "category": "freepresets",
+    "cssFilter": "contrast(0.96)",
+    "swatchColors": [
+      "#89c2af",
+      "#856751"
+    ],
+    "grainMultiplier": 0.93,
+    "lightroomPreset": {
+      "highlights": -40,
+      "shadows": 10,
+      "whites": -7,
+      "blacks": 23,
+      "fade": 20,
+      "saturation": 4,
+      "hsl": {
+        "red": {
+          "hue": 7,
+          "sat": 3,
+          "lum": 7
+        },
+        "orange": {
+          "hue": 5,
+          "sat": -3,
+          "lum": 3
+        },
+        "yellow": {
+          "hue": 7,
+          "sat": -3,
+          "lum": 2
+        },
+        "green": {
+          "hue": 10,
+          "sat": -32,
+          "lum": -18
+        },
+        "aqua": {
+          "hue": 4,
+          "sat": -32,
+          "lum": 0
+        },
+        "blue": {
+          "hue": 0,
+          "sat": -7,
+          "lum": -10
+        },
+        "purple": {
+          "hue": 7,
+          "sat": -7,
+          "lum": 7
+        },
+        "magenta": {
+          "hue": 7,
+          "sat": 3,
+          "lum": 7
+        }
+      },
+      "highlightHue": 160,
+      "highlightSat": 10,
+      "colorBalance": -92,
+      "sharpness": 8,
+      "noiseReduction": 8,
+      "grain": 32
+    },
+    "tags": [
+      "retro",
+      "cool",
+      "creative",
+      "popular"
+    ],
+    "popular": true,
+    "fadeOverlay": "rgba(32, 30, 34, 0.18)"
+  },
+  {
+    "id": "fp-fuji-astia",
+    "name": "Fuji Astia",
+    "vietnameseName": "Fuji Astia",
+    "description": "Preset FreePresets.com (Fuji Astia): cân bằng màu sắc và đường cong ánh sáng hiện đại.",
+    "category": "freepresets",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#bbaa90",
+      "#6c5342"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "contrast": -20,
+      "highlights": -22,
+      "shadows": 22,
+      "whites": -12,
+      "blacks": 22,
+      "hsl": {
+        "red": {
+          "hue": 10,
+          "sat": -8,
+          "lum": -22
+        },
+        "orange": {
+          "hue": -2,
+          "sat": -4,
+          "lum": 0
+        },
+        "green": {
+          "hue": 16,
+          "sat": -28,
+          "lum": -17
+        },
+        "aqua": {
+          "hue": 0,
+          "sat": -18,
+          "lum": 0
+        },
+        "blue": {
+          "hue": 5,
+          "sat": 0,
+          "lum": -8
+        },
+        "purple": {
+          "hue": 28,
+          "sat": -8,
+          "lum": -12
+        },
+        "magenta": {
+          "hue": 13,
+          "sat": -18,
+          "lum": -23
+        }
+      },
+      "sharpness": 15,
+      "noiseReduction": 10
+    },
+    "tags": [
+      "fuji"
+    ]
+  },
+  {
+    "id": "fp-moody-stock",
+    "name": "Moody Stock",
+    "vietnameseName": "Moody Stock",
+    "description": "Preset FreePresets.com (Moody Stock): khử sương trong nét.",
+    "category": "freepresets",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#bbaa90",
+      "#6c5342"
+    ],
+    "grainMultiplier": 0.53,
+    "lightroomPreset": {
+      "contrast": 13,
+      "highlights": -44,
+      "shadows": 37,
+      "whites": -3,
+      "blacks": 8,
+      "vibrance": -9,
+      "saturation": -29,
+      "hsl": {
+        "red": {
+          "hue": 10,
+          "sat": 9,
+          "lum": 14
+        },
+        "orange": {
+          "hue": 0,
+          "sat": 11,
+          "lum": 30
+        },
+        "yellow": {
+          "hue": -19,
+          "sat": -30,
+          "lum": 0
+        },
+        "green": {
+          "hue": 10,
+          "sat": -68,
+          "lum": 0
+        },
+        "aqua": {
+          "hue": -5,
+          "sat": 0,
+          "lum": 1
+        },
+        "blue": {
+          "hue": -5,
+          "sat": -20,
+          "lum": -17
+        },
+        "purple": {
+          "hue": 21,
+          "sat": -33,
+          "lum": 0
+        },
+        "magenta": {
+          "hue": 22,
+          "sat": -34,
+          "lum": 0
+        }
+      },
+      "clarity": 10,
+      "dehaze": 21,
+      "sharpness": 8,
+      "noiseReduction": 10,
+      "grain": 5,
+      "grainSize": 40
+    },
+    "tags": [
+      "cool",
+      "creative"
+    ]
+  },
+  {
+    "id": "fp-cinematic-fade",
+    "name": "Cinematic Fade",
+    "vietnameseName": "Cinematic Fade",
+    "description": "Preset FreePresets.com (Cinematic Fade): cân bằng màu sắc và đường cong ánh sáng hiện đại.",
+    "category": "freepresets",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#bbaa90",
+      "#6c5342"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "highlights": -10,
+      "shadows": 9,
+      "whites": -8,
+      "blacks": 9,
+      "fade": 13,
+      "saturation": -8,
+      "hsl": {
+        "red": {
+          "hue": 9,
+          "sat": -13,
+          "lum": -13
+        },
+        "orange": {
+          "hue": 0,
+          "sat": -13,
+          "lum": -9
+        },
+        "yellow": {
+          "hue": -9,
+          "sat": 0,
+          "lum": -28
+        },
+        "green": {
+          "hue": -5,
+          "sat": -17,
+          "lum": -32
+        },
+        "aqua": {
+          "hue": -10,
+          "sat": -6,
+          "lum": -2
+        },
+        "blue": {
+          "hue": -25,
+          "sat": -22,
+          "lum": -14
+        },
+        "purple": {
+          "hue": 0,
+          "sat": -36,
+          "lum": 17
+        },
+        "magenta": {
+          "hue": 10,
+          "sat": -32,
+          "lum": 6
+        }
+      },
+      "sharpness": 8,
+      "noiseReduction": 8
+    },
+    "tags": [
+      "creative",
+      "popular"
+    ],
+    "popular": true
+  },
+  {
+    "id": "fp-35mm-slide",
+    "name": "35mm Slide",
+    "vietnameseName": "35mm Slide",
+    "description": "Preset FreePresets.com (35mm Slide): hạt phim analog.",
+    "category": "freepresets",
+    "cssFilter": "contrast(1.06)",
+    "swatchColors": [
+      "#bbaa90",
+      "#6c5342"
+    ],
+    "grainMultiplier": 0.72,
+    "lightroomPreset": {
+      "contrast": 40,
+      "highlights": -20,
+      "shadows": 20,
+      "whites": -10,
+      "blacks": 10,
+      "fade": 12,
+      "saturation": -6,
+      "clarity": 15,
+      "noiseReduction": 10,
+      "grain": 18
+    },
+    "tags": [
+      "retro"
+    ]
+  },
+  {
+    "id": "fp-agfa-vista",
+    "name": "Agfa Vista",
+    "vietnameseName": "Agfa Vista",
+    "description": "Preset FreePresets.com (Agfa Vista): cân bằng màu sắc và đường cong ánh sáng hiện đại.",
+    "category": "freepresets",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#bbaa90",
+      "#6c5342"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "highlights": -48,
+      "shadows": 44,
+      "whites": -33,
+      "blacks": 24,
+      "saturation": -4,
+      "hsl": {
+        "red": {
+          "hue": 2,
+          "sat": -19,
+          "lum": 5
+        },
+        "orange": {
+          "hue": 4,
+          "sat": -19,
+          "lum": 2
+        },
+        "yellow": {
+          "hue": -2,
+          "sat": -17,
+          "lum": 10
+        },
+        "green": {
+          "hue": 9,
+          "sat": -33,
+          "lum": 0
+        },
+        "aqua": {
+          "hue": 6,
+          "sat": -33,
+          "lum": 2
+        },
+        "blue": {
+          "hue": 0,
+          "sat": -24,
+          "lum": -20
+        },
+        "purple": {
+          "hue": 16,
+          "sat": -37,
+          "lum": -13
+        },
+        "magenta": {
+          "hue": 24,
+          "sat": -43,
+          "lum": 0
+        }
+      },
+      "clarity": -4,
+      "noiseReduction": 9
+    },
+    "tags": [
+      "retro"
+    ]
+  },
+  {
+    "id": "fp-north",
+    "name": "North",
+    "vietnameseName": "North",
+    "description": "Preset FreePresets.com (North): cân bằng màu sắc và đường cong ánh sáng hiện đại.",
+    "category": "freepresets",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#bbaa90",
+      "#6c5342"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "contrast": 7,
+      "highlights": -17,
+      "shadows": 17,
+      "saturation": -9,
+      "hsl": {
+        "red": {
+          "hue": 23,
+          "sat": -18,
+          "lum": -10
+        },
+        "orange": {
+          "hue": 2,
+          "sat": -37,
+          "lum": -28
+        },
+        "yellow": {
+          "hue": -26,
+          "sat": -65,
+          "lum": -52
+        },
+        "green": {
+          "hue": -20,
+          "sat": -11,
+          "lum": 33
+        },
+        "aqua": {
+          "hue": -38,
+          "sat": -28,
+          "lum": 21
+        },
+        "blue": {
+          "hue": 12,
+          "sat": -24,
+          "lum": -2
+        },
+        "purple": {
+          "hue": 6,
+          "sat": -53,
+          "lum": 17
+        },
+        "magenta": {
+          "hue": 15,
+          "sat": -46,
+          "lum": 19
+        }
+      },
+      "clarity": -5,
+      "sharpness": 4,
+      "noiseReduction": 9
+    },
+    "tags": [
+      "cool"
+    ]
+  },
+  {
+    "id": "fp-35mm-color",
+    "name": "35mm Color",
+    "vietnameseName": "35mm Color",
+    "description": "Preset FreePresets.com (35mm Color): cân bằng màu sắc và đường cong ánh sáng hiện đại.",
+    "category": "freepresets",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#bbaa90",
+      "#6c5342"
+    ],
+    "grainMultiplier": 0.66,
+    "lightroomPreset": {
+      "contrast": 4,
+      "highlights": -28,
+      "shadows": 27,
+      "whites": -30,
+      "blacks": 20,
+      "vibrance": 9,
+      "hsl": {
+        "red": {
+          "hue": 6,
+          "sat": -14,
+          "lum": -14
+        },
+        "orange": {
+          "hue": 0,
+          "sat": -10,
+          "lum": -7
+        },
+        "yellow": {
+          "hue": -8,
+          "sat": -18,
+          "lum": -10
+        },
+        "green": {
+          "hue": -11,
+          "sat": -7,
+          "lum": -15
+        },
+        "aqua": {
+          "hue": 8,
+          "sat": -10,
+          "lum": -9
+        },
+        "blue": {
+          "hue": 9,
+          "sat": -9,
+          "lum": -18
+        },
+        "purple": {
+          "hue": 19,
+          "sat": -14,
+          "lum": -9
+        },
+        "magenta": {
+          "hue": 14,
+          "sat": -27,
+          "lum": 0
+        }
+      },
+      "clarity": 9,
+      "sharpness": 8,
+      "noiseReduction": 8,
+      "grain": 14,
+      "grainSize": 20
+    },
+    "tags": [
+      "retro"
+    ]
+  },
+  {
+    "id": "fp-honey-roll",
+    "name": "Honey Roll",
+    "vietnameseName": "Honey Roll",
+    "description": "Preset FreePresets.com (Honey Roll): hạt phim analog.",
+    "category": "freepresets",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#bbaa90",
+      "#6c5342"
+    ],
+    "grainMultiplier": 0.77,
+    "lightroomPreset": {
+      "highlights": -20,
+      "shadows": 20,
+      "whites": -5,
+      "blacks": 20,
+      "fade": 9,
+      "saturation": 4,
+      "hsl": {
+        "red": {
+          "hue": 18,
+          "sat": -11,
+          "lum": -10
+        },
+        "orange": {
+          "hue": 2,
+          "sat": -2,
+          "lum": -5
+        },
+        "yellow": {
+          "hue": 14,
+          "sat": -27,
+          "lum": 0
+        },
+        "green": {
+          "hue": 26,
+          "sat": -42,
+          "lum": -10
+        },
+        "aqua": {
+          "hue": 2,
+          "sat": -22,
+          "lum": -8
+        },
+        "blue": {
+          "hue": -10,
+          "sat": -18,
+          "lum": -26
+        },
+        "purple": {
+          "hue": 6,
+          "sat": -30,
+          "lum": 0
+        },
+        "magenta": {
+          "hue": 22,
+          "sat": -22,
+          "lum": -6
+        }
+      },
+      "grain": 21
+    },
+    "tags": [
+      "warm"
+    ]
+  },
+  {
+    "id": "fp-iceland",
+    "name": "Iceland",
+    "vietnameseName": "Iceland",
+    "description": "Preset FreePresets.com (Iceland): độ mờ phim dịu mắt, khử sương trong nét.",
+    "category": "freepresets",
+    "cssFilter": "contrast(0.95)",
+    "swatchColors": [
+      "#bbaa90",
+      "#856751"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "contrast": 25,
+      "highlights": -57,
+      "shadows": 32,
+      "whites": 9,
+      "blacks": -16,
+      "fade": 25,
+      "vibrance": 9,
+      "saturation": -18,
+      "hsl": {
+        "red": {
+          "hue": 0,
+          "sat": 0,
+          "lum": -17
+        },
+        "orange": {
+          "hue": 0,
+          "sat": -19,
+          "lum": -15
+        },
+        "yellow": {
+          "hue": -9,
+          "sat": -23,
+          "lum": 0
+        },
+        "green": {
+          "hue": 14,
+          "sat": -36,
+          "lum": -19
+        },
+        "aqua": {
+          "hue": -3,
+          "sat": 3,
+          "lum": -49
+        },
+        "blue": {
+          "hue": -14,
+          "sat": -14,
+          "lum": 10
+        },
+        "purple": {
+          "hue": 0,
+          "sat": 0,
+          "lum": -12
+        },
+        "magenta": {
+          "hue": 0,
+          "sat": 0,
+          "lum": -12
+        }
+      },
+      "texture": -9,
+      "clarity": 12,
+      "dehaze": 20,
+      "sharpness": 12,
+      "noiseReduction": 13
+    },
+    "tags": [
+      "cool",
+      "creative"
+    ],
+    "fadeOverlay": "rgba(32, 30, 34, 0.18)"
+  },
+  {
+    "id": "fp-western",
+    "name": "Western",
+    "vietnameseName": "Western",
+    "description": "Preset FreePresets.com (Western): độ mờ phim dịu mắt, phân màu sáng/tối tinh tế.",
+    "category": "freepresets",
+    "cssFilter": "contrast(0.95)",
+    "swatchColors": [
+      "#ccbca4",
+      "#955741"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "whites": -12,
+      "blacks": -29,
+      "fade": 24,
+      "vibrance": -8,
+      "saturation": -2,
+      "hsl": {
+        "red": {
+          "hue": -29,
+          "sat": -1,
+          "lum": 50
+        },
+        "orange": {
+          "hue": 8,
+          "sat": 5,
+          "lum": -4
+        },
+        "yellow": {
+          "hue": 0,
+          "sat": -6,
+          "lum": 4
+        },
+        "green": {
+          "hue": -20,
+          "sat": 17,
+          "lum": 36
+        },
+        "aqua": {
+          "hue": -6,
+          "sat": -13,
+          "lum": 64
+        },
+        "blue": {
+          "hue": -23,
+          "sat": -40,
+          "lum": 60
+        },
+        "purple": {
+          "hue": -12,
+          "sat": -7,
+          "lum": 12
+        },
+        "magenta": {
+          "hue": -4,
+          "sat": -4,
+          "lum": 21
+        }
+      },
+      "shadowHue": 16,
+      "shadowSat": 18,
+      "highlightHue": 190,
+      "highlightSat": 5,
+      "texture": 16,
+      "clarity": 16
+    },
+    "tags": [
+      "warm",
+      "creative"
+    ],
+    "fadeOverlay": "rgba(32, 30, 34, 0.18)",
+    "tintColor": "rgba(219, 140, 112, 0.10)",
+    "tintBlend": "soft-light"
+  },
+  {
+    "id": "fp-scenic-bold",
+    "name": "Scenic Bold",
+    "vietnameseName": "Scenic Bold",
+    "description": "Preset FreePresets.com (Scenic Bold): cân bằng màu sắc và đường cong ánh sáng hiện đại.",
+    "category": "freepresets",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#bbaa90",
+      "#6c5342"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "highlights": -22,
+      "shadows": 22,
+      "blacks": 22,
+      "saturation": 5,
+      "hsl": {
+        "red": {
+          "hue": 8,
+          "sat": -3,
+          "lum": -18
+        },
+        "orange": {
+          "hue": 2,
+          "sat": 0,
+          "lum": -8
+        },
+        "yellow": {
+          "hue": -8,
+          "sat": 0,
+          "lum": -13
+        },
+        "green": {
+          "hue": 0,
+          "sat": -8,
+          "lum": -8
+        },
+        "aqua": {
+          "hue": 5,
+          "sat": 0,
+          "lum": -3
+        },
+        "blue": {
+          "hue": 10,
+          "sat": 3,
+          "lum": -13
+        },
+        "purple": {
+          "hue": 12,
+          "sat": -2,
+          "lum": 0
+        },
+        "magenta": {
+          "hue": 13,
+          "sat": -32,
+          "lum": -23
+        }
+      },
+      "sharpness": 14,
+      "noiseReduction": 10
+    }
+  },
+  {
+    "id": "fp-elite-chrome",
+    "name": "Elite Chrome",
+    "vietnameseName": "Elite Chrome",
+    "description": "Preset FreePresets.com (Elite Chrome): cân bằng màu sắc và đường cong ánh sáng hiện đại.",
+    "category": "freepresets",
+    "cssFilter": "none",
+    "swatchColors": [
+      "#bbaa90",
+      "#6c5342"
+    ],
+    "grainMultiplier": 0.63,
+    "lightroomPreset": {
+      "highlights": -33,
+      "shadows": 23,
+      "whites": -32,
+      "blacks": 38,
+      "saturation": -8,
+      "hsl": {
+        "red": {
+          "hue": 6,
+          "sat": -13,
+          "lum": -22
+        },
+        "orange": {
+          "hue": 6,
+          "sat": 0,
+          "lum": -8
+        },
+        "yellow": {
+          "hue": 0,
+          "sat": 0,
+          "lum": -2
+        },
+        "green": {
+          "hue": 12,
+          "sat": 0,
+          "lum": -7
+        },
+        "aqua": {
+          "hue": 0,
+          "sat": 0,
+          "lum": -3
+        },
+        "blue": {
+          "hue": 16,
+          "sat": 0,
+          "lum": -13
+        },
+        "purple": {
+          "hue": 0,
+          "sat": -12,
+          "lum": -6
+        },
+        "magenta": {
+          "hue": 0,
+          "sat": -8,
+          "lum": 0
+        }
+      },
+      "noiseReduction": 10,
+      "grain": 12,
+      "grainSize": 12
+    },
+    "tags": [
+      "retro"
+    ]
+  },
+  {
+    "id": "fp-lifestyle",
+    "name": "Lifestyle",
+    "vietnameseName": "Lifestyle",
+    "description": "Preset FreePresets.com (Lifestyle): độ mờ phim dịu mắt.",
+    "category": "freepresets",
+    "cssFilter": "contrast(0.91)",
+    "swatchColors": [
+      "#bbaa90",
+      "#856751"
+    ],
+    "grainMultiplier": 0.45,
+    "lightroomPreset": {
+      "contrast": 15,
+      "highlights": -20,
+      "shadows": 22,
+      "whites": -6,
+      "blacks": 9,
+      "fade": 43,
+      "vibrance": 25,
+      "saturation": -20,
+      "hsl": {
+        "red": {
+          "hue": 20,
+          "sat": -25,
+          "lum": -30
+        },
+        "orange": {
+          "hue": 15,
+          "sat": -20,
+          "lum": -40
+        },
+        "yellow": {
+          "hue": -30,
+          "sat": -45,
+          "lum": 15
+        },
+        "green": {
+          "hue": -35,
+          "sat": -20,
+          "lum": -60
+        },
+        "aqua": {
+          "hue": 40,
+          "sat": 10,
+          "lum": -30
+        },
+        "blue": {
+          "hue": 45,
+          "sat": 15,
+          "lum": -10
+        },
+        "purple": {
+          "hue": 10,
+          "sat": 0,
+          "lum": -25
+        },
+        "magenta": {
+          "hue": 30,
+          "sat": 10,
+          "lum": -50
+        }
+      },
+      "clarity": 26,
+      "sharpness": 14,
+      "vignette": -25,
+      "vignetteMidpoint": 40
+    },
+    "tags": [
+      "creative"
+    ],
+    "vignette": true,
+    "vignetteStrength": 0.25,
+    "fadeOverlay": "rgba(32, 30, 34, 0.18)"
+  },
+  {
+    "id": "fp-35mm",
+    "name": "35mm ++",
+    "vietnameseName": "35mm ++",
+    "description": "Preset FreePresets.com (35mm ++): độ mờ phim dịu mắt.",
+    "category": "freepresets",
+    "cssFilter": "contrast(0.91)",
+    "swatchColors": [
+      "#bbaa90",
+      "#856751"
+    ],
+    "grainMultiplier": 0.57,
+    "lightroomPreset": {
+      "highlights": -10,
+      "shadows": 10,
+      "whites": -10,
+      "blacks": 5,
+      "fade": 44,
+      "saturation": -5,
+      "hsl": {
+        "red": {
+          "hue": -12,
+          "sat": 0,
+          "lum": -33
+        },
+        "orange": {
+          "hue": 0,
+          "sat": -6,
+          "lum": 0
+        },
+        "yellow": {
+          "hue": 2,
+          "sat": 7,
+          "lum": -11
+        },
+        "green": {
+          "hue": -7,
+          "sat": -10,
+          "lum": -23
+        },
+        "aqua": {
+          "hue": 0,
+          "sat": -27,
+          "lum": -3
+        },
+        "blue": {
+          "hue": 2,
+          "sat": -19,
+          "lum": -28
+        },
+        "purple": {
+          "hue": -2,
+          "sat": -16,
+          "lum": 8
+        },
+        "magenta": {
+          "hue": 17,
+          "sat": -22,
+          "lum": -17
+        }
+      },
+      "clarity": -10,
+      "noiseReduction": 10,
+      "grain": 8,
+      "grainSize": 63
+    },
+    "tags": [
+      "retro",
+      "creative"
+    ],
+    "fadeOverlay": "rgba(32, 30, 34, 0.18)"
   }
 ];
 

@@ -1,9 +1,10 @@
 export type FilterCategory =
   | "popular"
   | "vsco"
-  | "pretty"
-  | "fuji"
   | "retro"
+  | "pretty"
+  | "freepresets"
+  | "fuji"
   | "warm"
   | "cool"
   | "bw"

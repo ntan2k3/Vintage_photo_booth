@@ -189,6 +189,7 @@ const CATEGORY_TABS: { id: "all" | FilterCategory; label: string }[] = [
   { id: "vsco", label: "VSCO Film" },
   { id: "retro", label: "RNI & Retro" },
   { id: "pretty", label: "Pretty & Wedding" },
+  { id: "freepresets", label: "FreePresets" },
   { id: "fuji", label: "Fujifilm" },
   { id: "warm", label: "Ấm áp" },
   { id: "cool", label: "Lạnh / Pastel" },
