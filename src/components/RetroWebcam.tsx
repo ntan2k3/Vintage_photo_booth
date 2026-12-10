@@ -5,6 +5,7 @@ import {
   ChevronDown,
   Eye,
   Film,
+  FlipHorizontal2,
   Layers,
   RefreshCw,
   Sliders,
@@ -85,6 +86,10 @@ export default function RetroWebcam({
   const [streamError, setStreamError] = useState<string | null>(null);
   const [devices, setDevices] = useState<MediaDeviceInfo[]>([]);
   const [selectedDeviceId, setSelectedDeviceId] = useState<string>("");
+  const [activeFacingMode, setActiveFacingMode] = useState<"user" | "environment">("user");
+  const [isMirrored, setIsMirrored] = useState<boolean>(true);
+  const isMirroredRef = useRef<boolean>(true);
+  const frontCameraMirrorPrefRef = useRef<boolean>(true);
   const [isCameraActive, setIsCameraActive] = useState<boolean>(false);
   const [isStartingCamera, setIsStartingCamera] = useState<boolean>(false);
 
@@ -152,11 +157,47 @@ export default function RetroWebcam({
   };
 
   /**
-   * Khởi tạo luồng camera từ trình duyệt, gắn vào thẻ video và liệt kê danh sách thiết bị khả dụng.
+   * Suy đoán hướng ống kính (trước hay sau) dựa trên tên thiết bị camera.
+   * @param label Tên thiết bị camera từ trình duyệt
+   * @returns "user" (camera trước), "environment" (camera sau) hoặc null nếu không rõ
+   * Created by: ntan - 10/12/2026
+   */
+  const inferFacingFromLabel = (label?: string): "user" | "environment" | null => {
+    if (!label) return null;
+    if (/\b(back|rear|environment|world|sau|triple|dual|telephoto|ultra\s*wide|macro)\b/i.test(label) || /facing\s*back/i.test(label)) {
+      return "environment";
+    }
+    if (/\b(front|user|selfie|facetime|trước|true\s*depth)\b/i.test(label) || /facing\s*front/i.test(label)) {
+      return "user";
+    }
+    return null;
+  };
+
+  /**
+   * Bật/tắt chế độ lật gương (mirror) cho khung hình camera và ảnh chụp thực tế.
+   * Created by: ntan - 10/12/2026
+   */
+  const toggleMirrorMode = () => {
+    setIsMirrored((prev) => {
+      const next = !prev;
+      isMirroredRef.current = next;
+      if (activeFacingMode === "user") {
+        frontCameraMirrorPrefRef.current = next;
+      }
+      return next;
+    });
+  };
+
+  /**
+   * Khởi tạo luồng camera từ trình duyệt, gắn vào thẻ video, tự động nhận diện camera trước/sau và thiết lập lật gương phù hợp.
    * @param preferredDeviceId ID camera ưu tiên nếu người dùng chuyển đổi ống kính
+   * @param preferredFacing Hướng camera ưu tiên ("user" hoặc "environment")
    * Created by: ntan - 06/12/2026
    */
-  const startCamera = async (preferredDeviceId?: string) => {
+  const startCamera = async (
+    preferredDeviceId?: string,
+    preferredFacing: "user" | "environment" = "user"
+  ) => {
     stopCamera();
     setStreamError(null);
     setIsStartingCamera(true);
@@ -179,7 +220,7 @@ export default function RetroWebcam({
               height: { ideal: 1080 },
             }
           : {
-              facingMode: "user",
+              facingMode: preferredFacing,
               width: { ideal: 1920 },
               height: { ideal: 1080 },
             },
@@ -191,7 +232,14 @@ export default function RetroWebcam({
       } catch (constraintErr: unknown) {
         const errName = constraintErr instanceof Error ? constraintErr.name : "";
         if (errName === "OverconstrainedError" || errName === "NotFoundError") {
-          stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+          try {
+            stream = await navigator.mediaDevices.getUserMedia({
+              video: { facingMode: preferredFacing },
+              audio: false,
+            });
+          } catch {
+            stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+          }
         } else {
           throw constraintErr;
         }
@@ -240,21 +288,46 @@ export default function RetroWebcam({
 
       setIsCameraActive(true);
 
+      let resolvedFacing: "user" | "environment" = preferredFacing;
+      const trackSettings = videoTrack?.getSettings?.();
+      if (trackSettings?.facingMode === "user" || trackSettings?.facingMode === "environment") {
+        resolvedFacing = trackSettings.facingMode;
+      } else {
+        const labelFacing = inferFacingFromLabel(videoTrack?.label);
+        if (labelFacing) {
+          resolvedFacing = labelFacing;
+        }
+      }
+
       try {
         const devicesInfo = await navigator.mediaDevices.enumerateDevices();
         const videoDevices = devicesInfo.filter((d) => d.kind === "videoinput");
         setDevices(videoDevices);
-        const activeTrackDeviceId = stream.getVideoTracks()[0]?.getSettings()?.deviceId;
-        if (activeTrackDeviceId) {
-          setSelectedDeviceId(activeTrackDeviceId);
-        } else if (preferredDeviceId) {
-          setSelectedDeviceId(preferredDeviceId);
-        } else if (videoDevices.length > 0) {
-          setSelectedDeviceId(videoDevices[0].deviceId);
+        const activeTrackDeviceId = trackSettings?.deviceId;
+        const resolvedDeviceId =
+          activeTrackDeviceId ||
+          preferredDeviceId ||
+          (videoDevices.length > 0 ? videoDevices[0].deviceId : "");
+        if (resolvedDeviceId) {
+          setSelectedDeviceId(resolvedDeviceId);
+        }
+
+        if (trackSettings?.facingMode !== "user" && trackSettings?.facingMode !== "environment") {
+          const matched = videoDevices.find((d) => d.deviceId === resolvedDeviceId);
+          const matchedFacing = inferFacingFromLabel(matched?.label);
+          if (matchedFacing) {
+            resolvedFacing = matchedFacing;
+          }
         }
       } catch (enumErr) {
         console.warn("Could not enumerate cameras:", enumErr);
       }
+
+      setActiveFacingMode(resolvedFacing);
+      const nextMirrored =
+        resolvedFacing === "environment" ? false : frontCameraMirrorPrefRef.current;
+      isMirroredRef.current = nextMirrored;
+      setIsMirrored(nextMirrored);
     } catch (err: unknown) {
       console.error("Camera permission denied or error:", err);
       setStreamError(
@@ -283,16 +356,35 @@ export default function RetroWebcam({
   }, []);
 
   /**
-   * Chuyển đổi vòng tròn sang camera tiếp theo khi thiết bị có nhiều hơn một camera.
+   * Chuyển đổi nhanh giữa camera trước và camera sau trên thiết bị di động (hoặc vòng tròn các ống kính khả dụng).
    * Created by: ntan - 06/12/2026
    */
   const switchCamera = () => {
     if (devices.length < 2 || capturing) return;
+    const targetFacing: "user" | "environment" =
+      activeFacingMode === "user" ? "environment" : "user";
+
+    const matchingDevices = devices.filter(
+      (d) => inferFacingFromLabel(d.label) === targetFacing
+    );
+
+    if (matchingDevices.length > 0) {
+      const preferred =
+        targetFacing === "environment"
+          ? matchingDevices.find(
+              (d) => !/\b(ultra|tele|macro|depth|0\.5)\b/i.test(d.label)
+            ) || matchingDevices[0]
+          : matchingDevices[0];
+      setSelectedDeviceId(preferred.deviceId);
+      startCamera(preferred.deviceId, targetFacing);
+      return;
+    }
+
     const currentIndex = devices.findIndex((d) => d.deviceId === selectedDeviceId);
     const nextIndex = (currentIndex + 1) % devices.length;
     const nextDeviceId = devices[nextIndex].deviceId;
     setSelectedDeviceId(nextDeviceId);
-    startCamera(nextDeviceId);
+    startCamera(nextDeviceId, targetFacing);
   };
 
   /**
@@ -384,27 +476,31 @@ export default function RetroWebcam({
   };
 
   /**
-   * Vẽ một khung hình video đã lật gương theo chiều ngang lên canvas chụp ảnh.
+   * Vẽ một khung hình video lên canvas chụp ảnh (tùy chọn lật gương theo chiều ngang nếu đang ở chế độ mirror).
    * @param ctx Ngữ cảnh vẽ 2D của canvas chụp
    * @param video Phần tử video nguồn
    * @param width Chiều rộng canvas
    * @param height Chiều cao canvas
    * @param alpha Độ trong suốt dùng khi chồng ảnh tốc độ màn trập chậm
+   * @param mirrored Cờ xác định có lật gương theo chiều ngang hay không
    * Created by: ntan - 06/12/2026
    */
-  const drawMirroredVideoFrame = (
+  const drawVideoFrame = (
     ctx: CanvasRenderingContext2D,
     video: HTMLVideoElement,
     width: number,
     height: number,
-    alpha: number = 1
+    alpha: number = 1,
+    mirrored: boolean = isMirroredRef.current
   ) => {
     ctx.save();
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "high";
     ctx.globalAlpha = alpha;
-    ctx.translate(width, 0);
-    ctx.scale(-1, 1);
+    if (mirrored) {
+      ctx.translate(width, 0);
+      ctx.scale(-1, 1);
+    }
     ctx.drawImage(video, 0, 0, width, height);
     ctx.restore();
   };
@@ -476,7 +572,7 @@ export default function RetroWebcam({
         canvas.width = video.videoWidth;
         canvas.height = video.videoHeight;
 
-        drawMirroredVideoFrame(ctx, video, canvas.width, canvas.height, 1);
+        drawVideoFrame(ctx, video, canvas.width, canvas.height, 1, isMirroredRef.current);
 
         // Slow shutter speed multi-frame motion trail exposure
         if (slowShutterFactor > 0) {
@@ -484,12 +580,13 @@ export default function RetroWebcam({
           for (let f = 0; f < blendFrames; f++) {
             await new Promise((resolve) => setTimeout(resolve, 65));
             if (cancelledRef.current) return;
-            drawMirroredVideoFrame(
+            drawVideoFrame(
               ctx,
               video,
               canvas.width,
               canvas.height,
-              0.38 * slowShutterFactor
+              0.38 * slowShutterFactor,
+              isMirroredRef.current
             );
           }
         }
@@ -612,7 +709,7 @@ export default function RetroWebcam({
       thumbCanvas.height = 110;
       const tCtx = thumbCanvas.getContext("2d");
       if (!tCtx) return;
-      drawMirroredVideoFrame(tCtx, video, thumbCanvas.width, thumbCanvas.height, 1);
+      drawVideoFrame(tCtx, video, thumbCanvas.width, thumbCanvas.height, 1, isMirroredRef.current);
       setLiveThumbSrc(thumbCanvas.toDataURL("image/jpeg", 0.65));
     } catch {
       // Bỏ qua nếu luồng video chưa sẵn sàng
@@ -795,17 +892,35 @@ export default function RetroWebcam({
               </div>
             </div>
 
-            {devices.length > 1 && !capturing && (
-              <button
-                type="button"
-                onClick={switchCamera}
-                aria-label="Đổi Camera"
-                title="Đổi Camera"
-                className="w-9 h-9 rounded-xl bg-[#18181c] border border-[#2a2a32] hover:border-amber-500/60 active:scale-95 text-amber-300 flex items-center justify-center shrink-0 transition"
-              >
-                <RefreshCw className="w-4 h-4" />
-              </button>
-            )}
+            <div className="flex items-center gap-1.5 shrink-0">
+              {isCameraActive && !capturing && (
+                <button
+                  type="button"
+                  onClick={toggleMirrorMode}
+                  aria-label={isMirrored ? "Tắt lật gương" : "Bật lật gương"}
+                  title={isMirrored ? "Đang lật gương (nhấn để tắt)" : "Chế độ thường (nhấn để lật gương)"}
+                  className={`w-9 h-9 rounded-xl border active:scale-95 flex items-center justify-center shrink-0 transition ${
+                    isMirrored
+                      ? "bg-amber-500/15 border-amber-400/70 text-amber-300"
+                      : "bg-[#18181c] border-[#2a2a32] text-zinc-300 hover:border-amber-500/60"
+                  }`}
+                >
+                  <FlipHorizontal2 className="w-4 h-4" />
+                </button>
+              )}
+
+              {devices.length > 1 && !capturing && (
+                <button
+                  type="button"
+                  onClick={switchCamera}
+                  aria-label="Đổi Camera"
+                  title="Đổi Camera"
+                  className="w-9 h-9 rounded-xl bg-[#18181c] border border-[#2a2a32] hover:border-amber-500/60 active:scale-95 text-amber-300 flex items-center justify-center shrink-0 transition"
+                >
+                  <RefreshCw className="w-4 h-4" />
+                </button>
+              )}
+            </div>
           </div>
 
           {/* Dominant Optical Viewfinder Viewport */}
@@ -840,7 +955,7 @@ export default function RetroWebcam({
               }`}
               style={{
                 filter: isComparingOriginal ? "none" : combinedCssFilter,
-                transform: "scaleX(-1)",
+                transform: isMirrored ? "scaleX(-1)" : "none",
               }}
             />
 
@@ -1101,8 +1216,24 @@ export default function RetroWebcam({
             })}
           </div>
 
-          {/* Right Action Cluster: Switch Cam, Hold Before/After, Upload Shortcut, Shutter CTA */}
+          {/* Right Action Cluster: Mirror Flip, Switch Cam, Hold Before/After, Upload Shortcut, Shutter CTA */}
           <div className="flex items-center gap-2 shrink-0">
+            {isCameraActive && !capturing && (
+              <button
+                type="button"
+                onClick={toggleMirrorMode}
+                className={`h-9 px-2.5 border rounded-lg text-xs flex items-center gap-1.5 transition whitespace-nowrap ${
+                  isMirrored
+                    ? "bg-amber-500/15 border-amber-400/70 text-amber-300"
+                    : "bg-[#18181c] border-[#2a2a32] hover:border-zinc-500 text-zinc-200"
+                }`}
+                title={isMirrored ? "Đang lật gương (nhấn để tắt)" : "Chế độ thường (nhấn để lật gương)"}
+              >
+                <FlipHorizontal2 className="w-3.5 h-3.5" />
+                <span>Lật gương</span>
+              </button>
+            )}
+
             {devices.length > 1 && !capturing && (
               <button
                 type="button"
